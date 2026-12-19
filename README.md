@@ -75,8 +75,15 @@ tools/simulate.js     simulatore di bilanciamento (opzionale, richiede Node)
 ### Pixel art
 
 Tutto il gioco è disegnato in un buffer a bassa risoluzione (1 pixel d'arte = 2 px CSS) e poi ingrandito con
-nearest-neighbor: da qui l'aspetto a blocchi netti. Lo sprite dell'eroe è un array di caratteri con palette in
-`game.js` (`HERO_SPRITE` / `HERO_PAL`), l'HUD usa un font bitmap 3x5 disegnato a mano (`FONT`), non testo del browser.
+nearest-neighbor: da qui l'aspetto a blocchi netti.
+
+- **Eroe**: `HERO_SPRITE` / `HERO_PAL`, griglia 20x26 di caratteri con palette.
+- **Nemici**: `ENEMY_ART`, nove sprite (14x12 fino a 28x28) con palette dedicata per tipo; ogni sprite viene
+  pre-renderizzato in un canvas una volta sola all'avvio e poi blittato, con una versione bianca per il flash
+  dei colpi.
+- **HUD**: font bitmap 3x5 disegnato a mano (`FONT`), non testo del browser.
+- **Mondi**: ogni area ha pavimento, due tonalità di detriti e decorazioni (rocce, ciottoli) generate da un hash
+  sulle coordinate, quindi stabili mentre ti muovi.
 
 ## Bilanciamento (opzionale)
 

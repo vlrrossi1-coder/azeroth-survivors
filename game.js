@@ -44,6 +44,211 @@
     G: '#ceff82', h: '#9e94ac', d: '#282030', r: '#7c2436'
   };
 
+  var ENEMY_ART = {
+    murloc: {
+      w: 14, h: 12, scale: 1,
+      pal: { K: '#0e2a3a', D: '#1f6b7a', B: '#3aa8b8', L: '#7fe0e8', G: '#bffcff', E: '#0a1a22' },
+      rows: [
+      '....KK..KK....',
+      '...KLDKKDLK...',
+      '...KDDKKDDK...',
+      '...KDDBBDDK...',
+      '...KBBBBBBBK..',
+      '..KBBEBBEBBBK.',
+      '..KBBBBBBBBBK.',
+      '..KBBLLLLLBBK.',
+      '..KBLLLLLLLBK.',
+      '..KDDDLLDDDBK.',
+      '..KDDDGGDDDK..',
+      '...KKKGGBKK...'
+      ]
+    },
+    kobold: {
+      w: 14, h: 14, scale: 1,
+      pal: { K: '#2a1a0a', D: '#6b4a1f', B: '#a8762f', L: '#d8a24a', G: '#ffd98a', E: '#1a1006' },
+      rows: [
+      '......KGK.....',
+      '.....KGGGK....',
+      '.....KGGGK....',
+      '.....KKKKK....',
+      '....KDDDDDK...',
+      '....KEDDEDK...',
+      '...KDDDDDDDK..',
+      '..K.KDDDDDKK..',
+      '.KDKKDDDDDKDK.',
+      '.KDKKBBBBBKDK.',
+      '.KDKBBBBBBBDK.',
+      '.KDKBBBBBBBDK.',
+      '.KDKBBBBBBBDK.',
+      '..K.KDBBBDKK..'
+      ]
+    },
+    defias: {
+      w: 14, h: 16, scale: 1,
+      pal: { K: '#1a0a0a', D: '#5a1a1a', B: '#8f2f2f', L: '#c25b5b', G: '#ff9a6a', E: '#0f0606' },
+      rows: [
+      '..............',
+      '......KKK.....',
+      '.....KDDDK....',
+      '....KDDDDDK...',
+      '...KDEBBBEDK..',
+      '...KDBBBBBDK..',
+      '....KDDDDDK...',
+      '...KKLLLLLKK..',
+      '..KBBLLLLLBBK.',
+      '..KBBDDBDDBBK.',
+      '..KBBDDBDDBBK.',
+      '..KBBDDBDDBBK.',
+      '..KBBDDBDDBBK.',
+      '...KKDDDDDKK..',
+      '....KDKKKDK...',
+      '....KDK.KDK...'
+      ]
+    },
+    felhound: {
+      w: 16, h: 12, scale: 1,
+      pal: { K: '#10240a', D: '#2c5a12', B: '#4e9e1e', L: '#7ceb3a', G: '#ceff82', E: '#0a1a06' },
+      rows: [
+      '................',
+      '....K.K.KK......',
+      'K..KGKGKGGK.....',
+      'LK.KLKLKLLKKKK..',
+      'KLK.K.KKKKEBEBK.',
+      'KLK.KKBBBBBBBBBK',
+      '.KLKBBBBBBBBBBBK',
+      '..KKBBBBBBBBDDK.',
+      '...KBBBBBBBBBK..',
+      '...KDBDBBDBDBK..',
+      '...KDKDBBDBDK...',
+      '...KDKDKKDKDK...'
+      ]
+    },
+    infernal: {
+      w: 16, h: 16, scale: 2,
+      pal: { K: '#241008', D: '#6b2a10', B: '#b8541c', L: '#ff7a3c', G: '#ffd06b', E: '#ffcf3a' },
+      rows: [
+      '................',
+      '................',
+      '.......KKK......',
+      '.KK..KKDDDKK....',
+      'KDDKKDDDDDDDK...',
+      'KDDKDDBBGBBDDK..',
+      'KDDDDGBBBGBBDDK.',
+      '.KKDBBEBBLEBBDK.',
+      '..KDBBGBLBGBBDK.',
+      '..KDBBBGLBGBBDDK',
+      '..KDBBBLBBBBBDDK',
+      '..KDDBLBBBBBDDDK',
+      '...KDDBBBBBDDKK.',
+      '....KDDDDDDDK...',
+      '.....KKDDDKK....',
+      '.......KKK......'
+      ]
+    },
+    abomination: {
+      w: 18, h: 16, scale: 2,
+      pal: { K: '#14200f', D: '#3d5c33', B: '#6f9e5f', L: '#9fd6a0', G: '#d8ffc0', E: '#c04040' },
+      rows: [
+      '..................',
+      '.......KKKKK......',
+      '......KBBBBBK.....',
+      '......KBEBEBK.....',
+      '......KBBBBBK.....',
+      '..KK.KBBBBBBBK.KK.',
+      '.KDDKBGGGGGGGBKDDK',
+      '.KDDBDLLLLLLLDBDDK',
+      '.KDDBDLDLLLLLDBDDK',
+      '.KDDBDLLLLLLLDBDDK',
+      '.KDDBDLLLLLDLDBDDK',
+      '.KDDBDLLLLLLLDBDDK',
+      '..KKBDLLDLLLLDBKK.',
+      '....KBBLLLLLBBK...',
+      '.....KBBBBBBBK....',
+      '......KKBBBKK.....'
+      ]
+    },
+    warlock: {
+      w: 14, h: 16, scale: 1,
+      pal: { K: '#140a24', D: '#3a2464', B: '#6b4a9e', L: '#b58bff', G: '#e0ccff', E: '#ff3f8e' },
+      rows: [
+      '..............',
+      '.......K......',
+      '.....KKDKK....',
+      '....KDDDDDK...',
+      '....KDEDDEKK..',
+      '...KDKKKKKDGK.',
+      '....KDDDDDKDK.',
+      '...KBBBBBBBDK.',
+      '...KGBBLBBGDK.',
+      '...KBBBLBBBDK.',
+      '...KBBBLBBBDK.',
+      '...KBBBLBBBDK.',
+      '...KBBBLBBBDK.',
+      '...KBBBLBBBDK.',
+      '...KBBBBBBBDK.',
+      '....KDKKKDKK..'
+      ]
+    },
+    lich: {
+      w: 14, h: 18, scale: 1,
+      pal: { K: '#0a1826', D: '#1f3c56', B: '#3f7a9e', L: '#8fd7ff', G: '#e0f6ff', E: '#7ceb3a' },
+      rows: [
+      '...KGKGKGKGK..',
+      '...KGKGLGKGK..',
+      '....KLLLLLK...',
+      '...KLLELLELK..',
+      '...KLLLLLLLK..',
+      '....KDDDDDK...',
+      '...KBBBBBBBK..',
+      '...KGBBLBBGK..',
+      '..KDBBBLBBBDK.',
+      '..KDBBBLBBBDK.',
+      '..KDBBBLBBBDK.',
+      '..KDBBBLBBBDK.',
+      '..KDBBBLBBBDK.',
+      '..KDBBBLBBBDK.',
+      '...KBBBLBBBK..',
+      '...KBBBBBBBK..',
+      '....KKKKKKK...',
+      '..............'
+      ]
+    },
+    boss: {
+      w: 28, h: 28, scale: 2,
+      pal: { K: '#200606', D: '#5e1010', B: '#a02020', L: '#ff4d4d', G: '#ffb0b0', E: '#ffd23f' },
+      rows: [
+      '......KLK..........KLK......',
+      '......KLK..........KLK......',
+      '.......KLK........KLK.......',
+      '........KLK......KLK........',
+      '........KLK......KLK........',
+      '.KK......KLK....KLK......KK.',
+      'KDDKK.....KLKKKKLK.....KKDDK',
+      'KDKDDKK....KBBBBK....KKDDKDK',
+      'KDKKDDDK..KBBBBBBK..KDDDKKDK',
+      'DKKDDDDDKKBBEBBEBBKKDDDDDKKD',
+      'DKKDDDDDKKBBBBBBBBKKDDDDDKKD',
+      'DKDDDDDDDKKBBBBBBKKDDDDDDDKD',
+      'DDDDDDDDDDKBBBBBBKDDDDDDDDDD',
+      'KKDDDDDDDDKBBBBBBKDDDDDDDDKK',
+      '..KDDDDDKLLLLLLLLLLKDDDDDK..',
+      '.KDDDDDDKKBBBDBBBBKKDDDDDDK.',
+      '.KDBBBBDKBBBBDBBBBBKDBBBBDK.',
+      '.KDBBBBKDBBBBDBBBBBDKBBBBDK.',
+      '.KDKKKKKBBBBBDBBBBBBKKKKKDK.',
+      '..K.....KBBBBDBBBBBK.....K..',
+      '........KBBBBDBBBBBK........',
+      '.........KBBBDBBBBK.........',
+      '..........KBBDBBBK..........',
+      '.........KDDDKKDDDK.........',
+      '.........KDDDKKDDDK.........',
+      '.........KDDDKKDDDK.........',
+      '.........KDDDKKDDDK.........',
+      '..........KKK..KKK..........'
+      ]
+    },
+  };
+
   var FONT = {
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111',
     '3': '111001111001111', '4': '101101111001001', '5': '111100111001111',
@@ -113,22 +318,22 @@
   var STAGE_TIME = 150;
   var STAGES = [
     {
-      name: 'DUROTAR', floor: '#33241b', tile: 'rgba(226,180,110,0.045)',
+      name: 'DUROTAR', floor: '#33241b', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: 'rgba(226,180,110,0.045)',
       tileDim: 'rgba(190,140,80,0.022)', accent: 'rgba(255,170,80,0.55)',
       pool: ['kobold', 'murloc', 'defias']
     },
     {
-      name: 'FEL OUTLAND', floor: '#1c2a17', tile: 'rgba(150,240,120,0.045)',
+      name: 'FEL OUTLAND', floor: '#1c2a17', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: 'rgba(150,240,120,0.045)',
       tileDim: 'rgba(110,200,90,0.022)', accent: 'rgba(124,235,58,0.55)',
       pool: ['felhound', 'kobold', 'defias', 'warlock']
     },
     {
-      name: 'CORONA DI GHIACCIO', floor: '#1a2431', tile: 'rgba(150,210,255,0.05)',
+      name: 'CORONA DI GHIACCIO', floor: '#1a2431', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: 'rgba(150,210,255,0.05)',
       tileDim: 'rgba(110,170,230,0.024)', accent: 'rgba(160,220,255,0.55)',
       pool: ['lich', 'felhound', 'infernal', 'warlock']
     },
     {
-      name: 'TEMPIO NERO', floor: '#1f1629', tile: 'rgba(180,130,255,0.05)',
+      name: 'TEMPIO NERO', floor: '#1f1629', 'propDark': '#332347', 'propLight': '#4a3266', tile: 'rgba(180,130,255,0.05)',
       tileDim: 'rgba(140,100,220,0.024)', accent: 'rgba(190,130,255,0.55)',
       pool: ['abomination', 'infernal', 'lich', 'warlock', 'felhound']
     }
@@ -423,6 +628,7 @@
       spd: tdef.spd, dmg: tdef.dmg, xp: tdef.xp,
       col: tdef.col, dark: tdef.dark,
       ranged: !!tdef.ranged, boss: !!tdef.boss,
+      art: typeKey === 'dragon' ? 'boss' : typeKey,
       flash: 0, dead: false, shootCd: rand(0.6, 2), wob: rand(0, TAU)
     };
     if (e.boss) {
@@ -846,6 +1052,43 @@
   }
   var heroCanvas = null;
 
+  var enemyCanvas = {};
+  var enemyWhite = {};
+
+  function buildEnemyArt() {
+    for (var key in ENEMY_ART) {
+      var a = ENEMY_ART[key];
+      var c = document.createElement('canvas');
+      c.width = a.w;
+      c.height = a.h;
+      var ec = c.getContext('2d');
+      if (!ec) { continue; }
+      ec.imageSmoothingEnabled = false;
+      for (var y = 0; y < a.h; y++) {
+        var row = a.rows[y] || '';
+        for (var x = 0; x < a.w; x++) {
+          var col = a.pal[row.charAt(x)];
+          if (!col) { continue; }
+          ec.fillStyle = col;
+          ec.fillRect(x, y, 1, 1);
+        }
+      }
+      enemyCanvas[key] = c;
+
+      var wc = document.createElement('canvas');
+      wc.width = a.w;
+      wc.height = a.h;
+      var wc2 = wc.getContext('2d');
+      if (wc2) {
+        wc2.drawImage(c, 0, 0);
+        wc2.globalCompositeOperation = 'source-in';
+        wc2.fillStyle = '#ffffff';
+        wc2.fillRect(0, 0, a.w, a.h);
+      }
+      enemyWhite[key] = wc;
+    }
+  }
+
   function pxText(str, x, y, color, scale) {
     scale = scale || 1;
     g2.fillStyle = color;
@@ -890,38 +1133,50 @@
           g2.fillRect(sx + 14, sy + 14, TILE - 30, TILE - 30);
           g2.globalAlpha = 1;
         }
+
+        var d = hash2(gx * 7 + 11, gy * 13 + 5);
+        if (d > 0.84) {
+          var rx = sx + 8 + Math.floor(d * 42);
+          var ry = sy + 10 + Math.floor(hash2(gy + 3, gx + 7) * 42);
+          g2.fillStyle = st.propDark;
+          g2.fillRect(rx, ry, 12, 7);
+          g2.fillStyle = st.propLight;
+          g2.fillRect(rx + 3, ry - 3, 6, 4);
+        } else if (d < 0.09) {
+          g2.fillStyle = st.propLight;
+          g2.fillRect(sx + 22, sy + 34, 3, 3);
+          g2.fillRect(sx + 28, sy + 39, 2, 2);
+          g2.fillRect(sx + 18, sy + 41, 2, 2);
+        }
       }
     }
   }
 
   function drawEnemy(e) {
     var sx = e.x - cam.x, sy = e.y - cam.y;
-    if (sx < -80 || sy < -80 || sx > W + 80 || sy > H + 80) { return; }
-    var r = e.r;
-    var col = e.flash > 0 ? '#ffffff' : e.col;
+    if (sx < -100 || sy < -100 || sx > W + 100 || sy > H + 100) { return; }
+    var a = ENEMY_ART[e.art];
+    if (!a) { return; }
 
-    g2.fillStyle = 'rgba(8,6,14,0.45)';
-    g2.beginPath(); g2.arc(sx, sy + r * 0.25, r + 2, 0, TAU); g2.fill();
+    g2.fillStyle = 'rgba(6,5,12,0.38)';
+    g2.beginPath();
+    g2.arc(sx, sy + e.r * 0.55, e.r * 0.95, 0, TAU);
+    g2.fill();
 
-    g2.fillStyle = col;
-    g2.beginPath(); g2.arc(sx, sy, r, 0, TAU); g2.fill();
-
-    g2.strokeStyle = e.dark;
-    g2.lineWidth = 2.5;
-    g2.beginPath(); g2.arc(sx, sy, r - 1, 0, TAU); g2.stroke();
-
-    g2.fillStyle = 'rgba(255,255,255,0.20)';
-    g2.beginPath(); g2.arc(sx - r * 0.3, sy - r * 0.35, r * 0.32, 0, TAU); g2.fill();
-
-    var ew = Math.max(2, Math.round(r * 0.3));
-    g2.fillStyle = '#0a0710';
-    g2.fillRect(Math.round(sx - r * 0.52), Math.round(sy - r * 0.1), ew, ew);
-    g2.fillRect(Math.round(sx + r * 0.24), Math.round(sy - r * 0.1), ew, ew);
+    var step = ART * a.scale;
+    var w = a.w * step;
+    var h = a.h * step;
+    var ox = Math.round((sx - w / 2) / ART) * ART;
+    var oy = Math.round((sy - h / 2 + e.r * 0.5) / ART) * ART;
+    var img = e.flash > 0 ? enemyWhite[e.art] : enemyCanvas[e.art];
+    if (img) { g2.drawImage(img, ox, oy, w, h); }
 
     if (e.boss) {
-      g2.strokeStyle = 'rgba(255,70,70,0.75)';
-      g2.lineWidth = 3;
-      g2.beginPath(); g2.arc(sx, sy, r + 8, 0, TAU); g2.stroke();
+      g2.strokeStyle = 'rgba(255,70,70,0.5)';
+      g2.lineWidth = 2;
+      g2.beginPath();
+      g2.arc(sx, sy, e.r + 12, 0, TAU);
+      g2.stroke();
     }
   }
 
@@ -978,7 +1233,7 @@
     pxText(tt, Math.round(AW / 2 - textW(tt, 2) / 2), 3, '#ffffff', 2);
 
     var stn = STAGES[S.stage].name;
-    pxText(stn, Math.round(AW / 2 - textW(stn) / 2), 16, '#b9a6f0');
+    pxText(stn, Math.round(AW / 2 - textW(stn) / 2), AH - 9, STAGES[S.stage].accentName || '#b9a6f0');
 
     if (S.stageBanner > 0) {
       g2.globalAlpha = Math.min(1, S.stageBanner / 0.7);
@@ -999,7 +1254,7 @@
     }
 
     var ix = 4;
-    var iy = AH - 10;
+    var iy = AH - 24;
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
       var wc = WEAPONS[wp.id].col;
@@ -1060,9 +1315,9 @@
 
     for (i = 0; i < zones.length; i++) {
       var z = zones[i];
-      g2.fillStyle = 'rgba(255,215,107,0.10)';
+      g2.fillStyle = 'rgba(255,215,107,0.06)';
       g2.beginPath(); g2.arc(z.x - cam.x, z.y - cam.y, z.r, 0, TAU); g2.fill();
-      g2.strokeStyle = 'rgba(255,215,107,0.55)';
+      g2.strokeStyle = 'rgba(255,215,107,0.40)';
       g2.lineWidth = 2;
       g2.beginPath(); g2.arc(z.x - cam.x, z.y - cam.y, z.r, 0, TAU); g2.stroke();
     }
@@ -1318,6 +1573,7 @@
 
   function boot() {
     heroCanvas = buildHeroCanvas();
+    buildEnemyArt();
     resize();
     cam.x = -W / 2;
     cam.y = -H / 2;
