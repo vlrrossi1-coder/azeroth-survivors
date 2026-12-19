@@ -249,6 +249,264 @@
     },
   };
 
+  var ICON_ART = {
+    glaive: { pal: { K: '#122e0c', B: '#7ceb3a', L: '#ceff82', D: '#2c5a12' },
+      rows: [
+      '............',
+      '............',
+      '....KKKKK...',
+      '..KKLLLLLKK.',
+      '.KBLLBBBLLBK',
+      '.KLBBKKKBBLK',
+      'KBLBK...KBBB',
+      '.KBKDK...KBK',
+      '..KDK.....K.',
+      '.KDK........',
+      'KDK.........',
+      '.K..........'
+      ] },
+    fireball: { pal: { K: '#3c1406', B: '#ff7a3c', L: '#ffd06b', D: '#b8541c' },
+      rows: [
+      '......K.....',
+      '.....KDK....',
+      '....KLDLK...',
+      '.....KDK....',
+      '....KBBBK...',
+      '...KLLLBBK..',
+      '..KBLLLBBBK.',
+      '..KBLLLBBBK.',
+      '..KBBBBBBBK.',
+      '...KBBBBBK..',
+      '....KBBBK...',
+      '.....KKK....'
+      ] },
+    whirlwind: { pal: { K: '#0e2c38', B: '#78dcff', L: '#e0faff', D: '#2c7896' },
+      rows: [
+      '............',
+      '............',
+      '....KKKKK...',
+      '...KLLLLLK..',
+      '..KLLLLLLK..',
+      '..KLLLKLLK..',
+      '...KKKDKK.K.',
+      '..KK..K..KBK',
+      '.KBBK...KBBB',
+      '.KBBBKKKBBBK',
+      '..KBBBBBBBK.',
+      '...KBBBBBK..'
+      ] },
+    holynova: { pal: { K: '#3c3008', B: '#ffe89a', L: '#ffffdc', D: '#c8aa3c' },
+      rows: [
+      '......K.....',
+      '.....KLK....',
+      '....KBLBK...',
+      '...KBBBBBK..',
+      '..KBBKKKBBK.',
+      '.KBBKLLLKBBK',
+      'KLLBKLLLKBLL',
+      '.KBBKLLLKBBK',
+      '..KBBKKKBBK.',
+      '...KBBBBBK..',
+      '....KBLBK...',
+      '.....KLK....'
+      ] },
+    chain: { pal: { K: '#0c1e3c', B: '#7cc6ff', L: '#e0f6ff', D: '#285aa0' },
+      rows: [
+      '....KBLK....',
+      '...KBLK.....',
+      '...KBLK.....',
+      '..KBLK......',
+      '..KBLK......',
+      '.KBLLKKK....',
+      '..KKBLBLK...',
+      '....KBLK....',
+      '....KBLK....',
+      '...KBLK.....',
+      '...KBLK.....',
+      '..KBLK......'
+      ] },
+    shadow: { pal: { K: '#1c0c2e', B: '#b58bff', L: '#e8d6ff', D: '#5a3296' },
+      rows: [
+      '..........K.',
+      '.........KLK',
+      '........KBK.',
+      '....KKKKDK..',
+      '...KBBBDK...',
+      '..KBBBBBK...',
+      '.KBBKBKBBK..',
+      '.KBBBBBBBK..',
+      '.KBBBBBBBK..',
+      '..KBBBBBK...',
+      '...KBBBK....',
+      '....KKK.....'
+      ] },
+    conse: { pal: { K: '#3a2c0a', B: '#ffd76b', L: '#fff5c8', D: '#be9628' },
+      rows: [
+      '............',
+      '......K.....',
+      '...K.KLK.K..',
+      '..KLKKLKKLK.',
+      '..KLKKLKKLK.',
+      '..KLBBLBBLK.',
+      '.KBLKKKKKLBK',
+      '.KBK.....KBK',
+      '.KBBKKKKKBBK',
+      '..KKBBBBBKK.',
+      '....KKKKK...',
+      '............'
+      ] },
+    might: { pal: { K: '#380c0c', B: '#ff5c5c', L: '#ffc8c8', D: '#a02828' },
+      rows: [
+      '............',
+      '.....KK.....',
+      '....KLLK....',
+      '....KBBK....',
+      '...KBBBBK...',
+      '...KBBBBK...',
+      '..KLKBBKLK..',
+      '.KLKKBBKKLK.',
+      '.KLKKBBKKLK.',
+      'KLK.KBBK.KLK',
+      '.K..KBBK..K.',
+      '.....KK.....'
+      ] },
+    haste: { pal: { K: '#3a2c08', B: '#ffe05a', L: '#fffac8', D: '#be961e' },
+      rows: [
+      '............',
+      '...K...K....',
+      '..KBK.KBK...',
+      '...KBK.KBK..',
+      '.K..KBK.KBK.',
+      'KLK..KBK.KBK',
+      '.KLK..KBK.KB',
+      '..K..KBK.KBK',
+      '....KBK.KBK.',
+      '...KBK.KBK..',
+      '..KBK.KBK...',
+      '...K...K....'
+      ] },
+    area: { pal: { K: '#0e2838', B: '#8cd6ff', L: '#e6faff', D: '#28648c' },
+      rows: [
+      '.....KKK....',
+      '...KKDDDKK..',
+      '..KDDDDDDDK.',
+      '.KDDDBBBDDDK',
+      '.KDDBKKKBDDK',
+      'KDDBKLLLKBDD',
+      'KDDBKLLLKBDD',
+      'KDDBKLLLKBDD',
+      '.KDDBKKKBDDK',
+      '.KDDDBBBDDDK',
+      '..KDDDDDDDK.',
+      '...KKDDDKK..'
+      ] },
+    velocity: { pal: { K: '#1e2236', B: '#c8dcff', L: '#ffffff', D: '#6e82b4' },
+      rows: [
+      '............',
+      '........KK..',
+      '......KKBBK.',
+      '....KKBBBKDK',
+      '..KKBBKBKKDK',
+      '.KBBKKKBKLDK',
+      'KBKK.KBLLKDK',
+      '.K.KKLLKK.K.',
+      '.KKLLKK.....',
+      'KLLKK.......',
+      '.KK.........',
+      '............'
+      ] },
+    magnet: { pal: { K: '#0c2e2c', B: '#6ee3c8', L: '#d2fff6', D: '#226e64' },
+      rows: [
+      '......K.....',
+      '.....KLK....',
+      '....KKKKK...',
+      '...KBBBBBK..',
+      '..KBBBBBBBK.',
+      '.KBBBKKKBBBK',
+      '.KBBK...KBBK',
+      '.KBBK...KBBK',
+      '.KBK....KBK.',
+      '.KBK....KBK.',
+      '.KLK....KLK.',
+      '..K......K..'
+      ] },
+    armor: { pal: { K: '#181c26', B: '#a8b4c8', L: '#e2ecfa', D: '#5a6478' },
+      rows: [
+      '..KKKKKKKKK.',
+      '.KBBBBBBBBBK',
+      '.KBBBBBBBBBK',
+      '.KBBBBLBBBBK',
+      '.KBBBBLBBBBK',
+      '.KBBLLLLLBBK',
+      '.KBBBBLBBBBK',
+      '.KBBBBLBBBBK',
+      '..KBBBLBBBK.',
+      '...KBBDBBK..',
+      '....KBBBK...',
+      '.....KKK....'
+      ] },
+    vitality: { pal: { K: '#3a0c18', B: '#ff5c78', L: '#ffbecd', D: '#a0283c' },
+      rows: [
+      '............',
+      '............',
+      '...KKK.KKK..',
+      '..KBLBKBBBK.',
+      '.KBLBBBBBBBK',
+      '.KBBBBBBBBBK',
+      'KBBBBBBBBBBB',
+      '.KBBBBBBBBBK',
+      '..KBBBBBBBK.',
+      '...KBBBBBK..',
+      '....KBBBK...',
+      '.....KKK....'
+      ] },
+    wisdom: { pal: { K: '#101c3a', B: '#8cb4ff', L: '#e1ecff', D: '#3250a0' },
+      rows: [
+      '............',
+      '.KK......KK.',
+      'KLLK.KK.KLLK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      'KBBBKDDKBBBK',
+      '.KKK.KK.KKK.',
+      '............'
+      ] },
+    regen: { pal: { K: '#0c2e14', B: '#7ceb8c', L: '#d6ffdc', D: '#28783c' },
+      rows: [
+      '............',
+      '.....KK.....',
+      '....KBBK....',
+      '..KKKLBKKK..',
+      '.KBLBBBBBBK.',
+      '.KBBBBBBBBK.',
+      '..KKKBBKKK..',
+      '....KBBK....',
+      '....KBBK....',
+      '....KBBK....',
+      '.....KK.....',
+      '............'
+      ] },
+    shard: { pal: { K: '#1e0e34', B: '#b078ff', L: '#ecd6ff', D: '#6032aa' },
+      rows: [
+      '............',
+      '.....KK.....',
+      '....KBBK....',
+      '...KBBLBK...',
+      '..KBBLBBBK..',
+      '.KBBBLBBBBK.',
+      'KBBBBBBBBBBK',
+      '.KBBBBBBBBK.',
+      '..KBBBBBBK..',
+      '...KBBBBK...',
+      '....KBBK....',
+      '.....KK.....'
+      ] },
+  };
+
   var FONT = {
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111',
     '3': '111001111001111', '4': '101101111001001', '5': '111100111001111',
@@ -359,6 +617,11 @@
   var $ovKills = document.getElementById('ov-kills');
   var $ovLevel = document.getElementById('ov-level');
   var $ovBest = document.getElementById('ov-best');
+  var $ovShards = document.getElementById('ov-shards');
+  var $hubShards = document.getElementById('hub-shards');
+  var $shopWeapons = document.getElementById('shop-weapons');
+  var $shopArmor = document.getElementById('shop-armor');
+  var $shopFountain = document.getElementById('shop-fountain');
 
   var W = 320, H = 560, DPR = 1;
 
@@ -405,6 +668,50 @@
   var _dbg = { contact: 0, shot: 0, hits: 0 };
   var best = 0;
   try { best = parseInt(localStorage.getItem('azeroth.best.v1') || '0', 10) || 0; } catch (e) { best = 0; }
+
+  var META_KEY = 'azeroth.meta.v1';
+  var META_TALENTS = {
+    vigor: { name: 'Vigore', icon: 'vitality', max: 5, desc: '+12 vita massima', cost: [30, 60, 100, 150, 220] },
+    force: { name: 'Furia', icon: 'might', max: 5, desc: '+6% danno', cost: [40, 70, 110, 160, 230] },
+    alacrity: { name: 'Alacrita', icon: 'haste', max: 5, desc: '+4% velocita attacco', cost: [40, 70, 110, 160, 230] },
+    swift: { name: 'Prestanza', icon: 'velocity', max: 5, desc: '+3% movimento', cost: [25, 50, 80, 120, 170] },
+    hunger: { name: 'Fame', icon: 'magnet', max: 5, desc: '+15% raccolta XP', cost: [25, 50, 80, 120, 170] },
+    greed: { name: 'Cupidigia', icon: 'shard', max: 5, desc: '+10% frammenti', cost: [35, 65, 100, 150, 210] }
+  };
+  var ARM_MAX = 10;
+  var meta = { shards: 0, weapon: 0, armor: 0, talents: {} };
+  try {
+    var metaRaw = localStorage.getItem(META_KEY);
+    if (metaRaw) {
+      var metaParsed = JSON.parse(metaRaw);
+      if (metaParsed && typeof metaParsed === 'object') {
+        meta.shards = metaParsed.shards || 0;
+        meta.weapon = metaParsed.weapon || 0;
+        meta.armor = metaParsed.armor || 0;
+        meta.talents = metaParsed.talents || {};
+      }
+    }
+  } catch (e) {}
+
+  function saveMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  function metaMods() {
+    var t = meta.talents || {};
+    return {
+      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0),
+      hp: 10 * meta.armor + 12 * (t.vigor || 0),
+      armor: Math.min(0.45, 0.02 * meta.armor),
+      haste: 1 + 0.04 * (t.alacrity || 0),
+      speed: 1 + 0.03 * (t.swift || 0),
+      magnet: 1 + 0.15 * (t.hunger || 0),
+      greed: 1 + 0.10 * (t.greed || 0)
+    };
+  }
+
+  function weaponCost() { return 60 + 40 * meta.weapon; }
+  function armorCost() { return 50 + 35 * meta.armor; }
 
   var endlessUnlocked = false;
   try { endlessUnlocked = localStorage.getItem('azeroth.endless') === '1'; } catch (e) { endlessUnlocked = false; }
@@ -481,12 +788,13 @@
 
   function recalc() {
     var p = P.pass;
-    P.might = 1 + 0.12 * (p.might || 0);
-    P.haste = 1 + 0.08 * (p.haste || 0);
+    var mm = metaMods();
+    P.might = (1 + 0.12 * (p.might || 0)) * mm.dmg;
+    P.haste = (1 + 0.08 * (p.haste || 0)) * mm.haste;
     P.area = 1 + 0.10 * (p.area || 0);
-    P.speed = P.baseSpeed * (1 + 0.07 * (p.velocity || 0));
-    P.magnet = 1 + 0.25 * (p.magnet || 0);
-    P.armor = 0.07 * (p.armor || 0);
+    P.speed = P.baseSpeed * (1 + 0.07 * (p.velocity || 0)) * mm.speed;
+    P.magnet = (1 + 0.25 * (p.magnet || 0)) * mm.magnet;
+    P.armor = Math.min(0.6, 0.07 * (p.armor || 0) + mm.armor);
     P.xpMul = 1 + 0.12 * (p.wisdom || 0);
     P.regen = 0.35 + 0.7 * (p.regen || 0);
     var newMax = P.baseHp + 20 * (p.vitality || 0);
@@ -513,10 +821,10 @@
   function startRun(clsKey, runMode) {
     var c = CLASSES[clsKey] || CLASSES.illidan;
     P.cls = clsKey;
-    P.baseHp = c.hp;
+    P.baseHp = c.hp + metaMods().hp;
     P.baseSpeed = c.speed;
-    P.maxHp = c.hp;
-    P.hp = c.hp;
+    P.maxHp = P.baseHp;
+    P.hp = P.baseHp;
     P.x = 0; P.y = 0; P.face = 1;
     P.lvl = 1; P.xp = 0; P.xpNext = 5; P.invuln = 0;
     P.weapons = [{ id: c.start, lvl: 1, cd: 0.35 }];
@@ -550,10 +858,15 @@
       endlessUnlocked = true;
       try { localStorage.setItem('azeroth.endless', '1'); } catch (e) {}
       refreshEndlessButton();
+    renderHub();
     }
     joystick.active = false;
     joystick.id = null;
     var survived = Math.min(S.t, RUN_TIME);
+    var gain = Math.round((S.kills / 8 + S.t / 6 + (win ? 60 : 0)) * metaMods().greed);
+    meta.shards += gain;
+    S.lastGain = gain;
+    saveMeta();
     if (survived > best) {
       best = survived;
       try { localStorage.setItem('azeroth.best.v1', String(Math.round(best))); } catch (e) {}
@@ -563,6 +876,8 @@
     $ovTime.textContent = fmtTime(survived);
     $ovKills.textContent = String(S.kills);
     $ovLevel.textContent = String(P.lvl);
+    if ($ovShards) { $ovShards.textContent = '+' + S.lastGain; }
+    renderHub();
     $ovBest.textContent = fmtTime(best);
     $over.classList.remove('hidden');
     if (win) { sfx.level(); } else { sfx.over(); }
@@ -1149,6 +1464,31 @@
   }
   var heroCanvas = null;
 
+  var iconCache = {};
+
+  function iconCanvas(id) {
+    if (iconCache[id]) { return iconCache[id]; }
+    var a = ICON_ART[id];
+    if (!a) { return null; }
+    var c = document.createElement('canvas');
+    c.width = 12;
+    c.height = 12;
+    var cx = c.getContext('2d');
+    if (!cx) { return null; }
+    cx.imageSmoothingEnabled = false;
+    for (var y = 0; y < 12; y++) {
+      var row = a.rows[y] || '';
+      for (var x = 0; x < 12; x++) {
+        var col = a.pal[row.charAt(x)];
+        if (!col) { continue; }
+        cx.fillStyle = col;
+        cx.fillRect(x, y, 1, 1);
+      }
+    }
+    iconCache[id] = c;
+    return c;
+  }
+
   var enemyCanvas = {};
   var enemyWhite = {};
 
@@ -1350,28 +1690,27 @@
       }
     }
 
-    var ix = 4;
-    var iy = AH - 24;
+    var ix = 3;
+    var iy = AH - 28;
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
-      var wc = WEAPONS[wp.id].col;
-      g2.fillStyle = wc;
-      g2.fillRect(ix, iy, 6, 6);
-      g2.fillStyle = 'rgba(0,0,0,0.55)';
-      g2.fillRect(ix, iy + 5, 6, 1);
-      g2.fillStyle = wc;
-      g2.fillRect(ix, iy + 5, Math.round(6 * (wp.lvl / WEAPONS[wp.id].max)), 1);
-      ix += 8;
+      var wic = iconCanvas(wp.id);
+      if (wic) { g2.drawImage(wic, ix, iy, 12, 12); }
+      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      g2.fillRect(ix, iy + 13, 12, 2);
+      g2.fillStyle = wp.evo ? '#ffd76b' : '#7fe8ff';
+      g2.fillRect(ix, iy + 13, Math.round(12 * (Math.min(6, wp.lvl) / 6)), 2);
+      ix += 12;
     }
-    ix += 4;
+    ix += 6;
     for (var tk in P.pass) {
-      var tl = P.pass[tk];
-      g2.fillStyle = 'rgba(143,215,255,0.30)';
-      g2.fillRect(ix, iy, 6, 6);
+      var tic = iconCanvas(tk);
+      if (tic) { g2.drawImage(tic, ix, iy, 12, 12); }
+      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      g2.fillRect(ix, iy + 13, 12, 2);
       g2.fillStyle = '#8fd7ff';
-      g2.fillRect(ix, iy, 6, 1);
-      g2.fillRect(ix, iy + 5, Math.round(6 * (tl / PASSIVES[tk].max)), 1);
-      ix += 8;
+      g2.fillRect(ix, iy + 13, Math.round(12 * (P.pass[tk] / PASSIVES[tk].max)), 2);
+      ix += 12;
     }
   }
 
@@ -1659,13 +1998,19 @@
         var el = document.createElement('button');
         el.className = 'card';
         el.setAttribute('data-id', (isW ? 'w:' : 'p:') + opt.id);
-        var col = isW ? meta.col : '#8fd7ff';
-        el.innerHTML =
-          '<span class="card-dot" style="background:' + col + '"></span>' +
-          '<span class="card-body"><b>' + meta.name + '</b>' +
+        var cardIco = iconCanvas(opt.id);
+        if (cardIco) {
+          cardIco.className = 'card-ico';
+          el.appendChild(cardIco);
+        }
+        var body = document.createElement('span');
+        body.className = 'card-body';
+        body.innerHTML =
+          '<b>' + meta.name + '</b>' +
           '<em>' + (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO')) + ' &middot; ' +
             (opt.kind === 'evo' ? 'MAX' : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl)) + '</em>' +
-          '<span>' + meta.desc + '</span></span>';
+          '<span>' + meta.desc + '</span>';
+        el.appendChild(body);
         el.addEventListener('click', function () { applyUpgrade(opt); });
         $cards.appendChild(el);
       })(opts[i]);
@@ -1750,6 +2095,77 @@
     if (document.hidden && S.mode === 'play') { S.paused = true; }
   });
 
+  function pipsText(lvl, max) {
+    var out = '';
+    for (var i = 0; i < max; i++) { out += i < lvl ? '\u25CF' : '\u25CB'; }
+    return out;
+  }
+
+  function shopRow(iconId, name, desc, lvl, max, cost, onBuy) {
+    var row = document.createElement('div');
+    row.className = 'shop-row';
+
+    var ic = iconCanvas(iconId);
+    if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
+
+    var txt = document.createElement('div');
+    txt.className = 'shop-txt';
+    txt.innerHTML = '<b>' + name + '</b><span>' + desc + '</span>';
+    row.appendChild(txt);
+
+    var pips = document.createElement('div');
+    pips.className = 'pips';
+    pips.textContent = pipsText(lvl, max);
+    row.appendChild(pips);
+
+    var btn = document.createElement('button');
+    var maxed = lvl >= max;
+    btn.className = (maxed || meta.shards < cost) ? 'buy off' : 'buy';
+    btn.textContent = maxed ? 'MAX' : String(cost);
+    btn.addEventListener('click', function () {
+      if (maxed) { return; }
+      if (meta.shards < cost) { return; }
+      meta.shards -= cost;
+      onBuy();
+      saveMeta();
+      renderHub();
+      sfx.pick();
+    });
+    row.appendChild(btn);
+
+    return row;
+  }
+
+  function renderHub() {
+    if ($hubShards) { $hubShards.textContent = String(meta.shards); }
+
+    if ($shopWeapons) {
+      $shopWeapons.innerHTML = '';
+      $shopWeapons.appendChild(shopRow('glaive', 'Fucina delle Lame',
+        '+' + (meta.weapon * 5) + '% danno permanente', meta.weapon, ARM_MAX, weaponCost(),
+        function () { meta.weapon++; }));
+    }
+
+    if ($shopArmor) {
+      $shopArmor.innerHTML = '';
+      $shopArmor.appendChild(shopRow('armor', 'Armeria del Crocevia',
+        '+' + (meta.armor * 10) + ' vita, -' + (meta.armor * 2) + '% danni', meta.armor, ARM_MAX, armorCost(),
+        function () { meta.armor++; }));
+    }
+
+    if ($shopFountain) {
+      $shopFountain.innerHTML = '';
+      Object.keys(META_TALENTS).forEach(function (id) {
+        var t = META_TALENTS[id];
+        var lvl = meta.talents[id] || 0;
+        var cost = lvl >= t.max ? 0 : t.cost[lvl];
+        $shopFountain.appendChild(shopRow(t.icon, t.name, t.desc, lvl, t.max, cost, function () {
+          meta.talents[id] = lvl + 1;
+        }));
+      });
+    }
+  }
+
   function refreshEndlessButton() {
     var b = document.getElementById('btn-endless');
     var lock = document.getElementById('endless-lock');
@@ -1772,6 +2188,7 @@
     if (S.mode === 'over' || S.mode === 'win') {
       $over.classList.add('hidden');
       $start.classList.remove('hidden');
+      renderHub();
       S.mode = 'menu';
     }
   });
@@ -1818,6 +2235,7 @@
     try { S.tutorial = localStorage.getItem('azeroth.tutorial') === '1' ? 0 : 7; } catch (e) { S.tutorial = 7; }
     try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
     refreshEndlessButton();
+    renderHub();
     resize();
     cam.x = -W / 2;
     cam.y = -H / 2;
