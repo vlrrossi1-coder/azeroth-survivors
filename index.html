@@ -51,6 +51,13 @@
     border:0;border-bottom:4px solid #2f6d12;
     box-shadow:0 0 26px rgba(124,235,58,.45)}
   .play:active{transform:translateY(2px);border-bottom-width:2px}
+  .modes{display:flex;flex-direction:column;gap:8px;width:100%;max-width:330px}
+  .play{width:100%;padding:13px 10px;font-size:13.5px;letter-spacing:.16em}
+  .play.ghost{background:linear-gradient(180deg,#2b3a5e,#1b2540);color:#cfe0ff;
+    border-bottom-color:#0d1526;box-shadow:0 0 18px rgba(90,140,255,.22)}
+  .play.locked{opacity:.45;filter:grayscale(.6)}
+  .lock{font-size:10.5px;line-height:1.6;letter-spacing:.04em;color:#6f7fa4;max-width:300px}
+  .lock.hidden{display:none}
 
   .cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px}
   .card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px;
@@ -91,8 +98,12 @@
     <div class="hero-name">ILLIDAN</div>
     <div class="hero-sub">l'Eletto &middot; Cacciatore di Demoni</div>
   </div>
-  <p class="sub">Sopravvivi <b>10 minuti</b>. I warglaive attaccano da soli:<br />tu muovi e scegli i poteri a ogni livello.</p>
-  <button class="play" data-cls="illidan">GIOCA</button>
+  <p class="sub">Le armi attaccano da sole: tu muovi e scegli<br />abilità e talenti a ogni livello.</p>
+  <div class="modes">
+    <button class="play" data-cls="illidan" data-mode="story">STORIA &middot; 10:00</button>
+    <button class="play ghost locked" id="btn-endless" data-cls="illidan" data-mode="endless">ENDLESS</button>
+  </div>
+  <p class="lock" id="endless-lock">Vinci la storia una volta per sbloccare Endless:<br />5 mondi a rotazione, senza fine.</p>
   <p class="foot hidden" id="install-hint">Installa sulla Home: Condividi &rarr; Aggiungi a Home</p>
 </div>
 
