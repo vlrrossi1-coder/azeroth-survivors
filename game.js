@@ -2466,16 +2466,16 @@
   };
 
   var HUB_STATIONS = [
-    { id: 'forge', icon: 'wblade', name: 'FUCINA DELLE LAME', kind: 'frost',
-      sub: 'L ombra del Re Lich forgia lame nel ghiaccio: le armi che compri non si perdono.',
-      x: 100, y: 268, ax: 104, ay: 336, npc: 'lichking',
+    { id: 'forge', icon: 'wblade', name: 'FUCINA DELLE LAME', kind: 'throne',
+      sub: 'Il Re Lich siede sul Trono Gelido e vende armi: quelle che compri non si perdono.',
+      x: 100, y: 300, nx: 100, ny: 292, ax: 104, ay: 378, npc: 'lichking',
       talk: 'Ogni lama ha gia scelto il suo padrone.' },
     { id: 'armory', icon: 'armor', name: 'ARMERIA', kind: 'armory',
       sub: 'Garrosh vende ferro da guerra: piu vita, piu armatura, meno pieta.',
       x: 344, y: 268, ax: 340, ay: 336, npc: 'garrosh',
       talk: 'Chi non ha corazza non ha futuro.' },
-    { id: 'fountain', icon: 'vitality', name: 'FONTANA FEL', kind: 'fountain',
-      sub: 'L acqua ricorda ogni caduta: qui compri i talenti che restano per sempre.',
+    { id: 'fountain', icon: 'vitality', name: 'MOONWELL', kind: 'fountain',
+      sub: 'L acqua lunare ricorda ogni caduta: qui compri i talenti che restano per sempre.',
       x: 220, y: 470, ax: 220, ay: 528, npc: null, talk: '' },
     { id: 'gate', icon: 'glaive', name: 'PORTALE DEL FEL', kind: 'gate', gate: true,
       sub: 'Oltre il varco scegli la modalita e parti per Azeroth.',
@@ -2512,78 +2512,80 @@
 
   var HUB_NPC_ART = {
     garrosh: {
-      w: 24, h: 30,
-      pal: { K: '#0d1109', S: '#6d8a3c', s: '#4d6526', H: '#171714', h: '#0b0b09',
-        C: '#932323', c: '#541111', M: '#4d5360', m: '#2a2e37', G: '#c9a94a',
-        T: '#e8e8d8', E: '#ff7a4a' },
+      w: 26, h: 31,
+      pal: { K: '#120d09', S: '#a5622c', s: '#7d451c', H: '#171310', h: '#0a0806',
+        C: '#8f2222', c: '#541111', M: '#4a5160', m: '#282e39', G: '#c9a94a',
+        B: '#d8cdb4', T: '#f0ecd8', E: '#ffd24a' },
       rows: [
-        '........................',
-        '.......KKKKKKKKKK.......',
-        '.......KHHHHHHHHK.......',
-        '.......KHHHHHHHHK.......',
-        '......KSSEESSEEssK......',
-        '......KSSSSSSSSssK......',
-        '......KSSSKKKKSssK......',
-        '......KSSSTSSTSssK......',
-        '.......KssssssssK.......',
-        '......KMMMMMMMMMMK......',
-        '.....KMMMMMMMMMMMMK.....',
-        '.....KCCCCCCCCCCccK.....',
-        '.....KCMMMMMMMMMMcK.....',
-        '..KKK.KMMMMMMMMMMK.KKK..',
-        '..KmK.KCCGGGGGGCcK.KMK..',
-        '..KmK.KCCGGGGGGCcK.KMK..',
-        '..KmK.KCCCcGGcCCcK.KMK..',
-        '..KmK.KCCCcGGcCCcK.KMK..',
-        '..KmK.KCCCccccCCcK.KMK..',
-        '..KmK.KccccccccccK.KMK..',
-        '..KmK.KcccKKKKcccK.KMK..',
-        '..KSK.KccK....KccK.KSK..',
-        '..KKK.KccK....KccK.KKK..',
-        '......KccK....KccK......',
-        '......KccK....KccK......',
-        '......KccK....KccK......',
-        '......KccK....KccK......',
-        '......KmmK....KmmK......',
-        '......KKKK....KKKK......',
-        '........................'
+        '...........KKKK...........',
+        '...........KHHK...........',
+        '........KKKHHHHKKK........',
+        '........KHHHHHHHHK........',
+        '........KHHHhhHHHK........',
+        '.......KHHEEHHEEHHK.......',
+        '.......KSSSSSSSSssK.......',
+        '.......KSSSSSSSSssK.......',
+        '.......KSSSKKKKSssK.......',
+        '.......KSSTSSSSTssK.......',
+        '......K.KssssssssK.K......',
+        '.....K.KSsssssssssK.K.....',
+        '....KMKMMMMMMMMMMMMKMK....',
+        '....KmmmmmmmmmmmmmmmmK....',
+        '....KmmmmmmmmmmmmmmmmK....',
+        '....KmmmSSCSSSSCssmmmK....',
+        '....KMGMSSCSSSSCssMGMK....',
+        '.....KSSSSCSSSSCssSSK.....',
+        '.....KSSCCCCCCCCCCSSK.....',
+        '....KCCCCCCCCCCCCCCCCK....',
+        '....KCCCSSCSSSSCssCCCK....',
+        '....KCCCSSCSSSSCssCCCK....',
+        '....KCCCSSCSSSSCssCCCK....',
+        '....KMMMSSCSSSSCssMMMK....',
+        '....KMMMSSCSSSSCssMMMK....',
+        '....KMMMCCCCGGCCCCMMMK....',
+        '....KMMMCCCCKKCCCCMMMK....',
+        '.....KKccccK..KccccKK.....',
+        '.......KcccK..KcccK.......',
+        '.......KKKKK..KKKKK.......',
+        '..........................'
       ]
     },
     lichking: {
-      w: 24, h: 30,
-      pal: { K: '#080c12', M: '#4a5468', m: '#28303e', I: '#93bcd8', i: '#4d7088',
-        G: '#7fe8ff', E: '#e0fbff' },
+      w: 26, h: 31,
+      pal: { K: '#070b11', M: '#4a5c70', m: '#26313f', I: '#9ec6e2', i: '#5a7c96',
+        G: '#7fe8ff', E: '#e6feff' },
       rows: [
-        '........................',
-        '.......KKKKKKKKKK.......',
-        '......K.KMMMMMMK.K......',
-        '........KmmmmmmK........',
-        '........KMMMMMMK........',
-        '........KKKKKKKK........',
-        '........KKEEKEKK........',
-        '........KKKKKKKK........',
-        '.......KMMMMMMMMK.......',
-        '......KMKKKKKKKKMK......',
-        '......KK........KK......',
-        '.....KMMKKKKKKKKMMK.....',
-        '.....KMMMMMMMMMMMMK.....',
-        '.....KMMMMMMMMMMMMK.....',
-        '...KKmIIIIIIIIIIiiMKK...',
-        '...KmmIIIMMMMMMIiiMMK...',
-        '...KmmIIIMmmmmMIiiMMK...',
-        '...KmmIIIMmGGmMIiiMMK...',
-        '...KmmIIIMmGGmMIiiMMK...',
-        '...KmmIIIMmmmmMIiiMMK...',
-        '...KmmIIIMMMMMMIiiMMK...',
-        '...KmmIIIIIIIIIIiiMMK...',
-        '...KiimmmmmmmmmmmmiiK...',
-        '...KKKmmmmKKKKmmmmKKK...',
-        '......KiiK....KiiK......',
-        '......KiiK....KiiK......',
-        '......KiiK....KiiK......',
-        '......KiiK....KiiK......',
-        '......KKKK....KKKK......',
-        '........................'
+        '........K........K........',
+        '.......K.KKKKKKKK.K.......',
+        '........KMmmmmmmmK........',
+        '.........KmmmmmmK.........',
+        '.........KMMMMMMK.........',
+        '.........KKKKKKKK.........',
+        '.........KKEEKEEK.........',
+        '.........KKKKKKKK.........',
+        '.........KKKKKKKK.........',
+        '......K..KmmmmmmK...K.....',
+        '.....K.K.KMMMMMMK..K.K....',
+        '.....KKMKMMMMMMMMKKMK.....',
+        '.....KMMMMMMMMMMMMMMK.....',
+        '.....KMMMMMMMMMMMMMMK.....',
+        '.....KMMIIIIIIIIiiMMK.....',
+        '.....KMmIIIIIIIIiimMK.....',
+        '......KMMIMMMMMMiMMK......',
+        '......KMMIMMGGMMiMMK......',
+        '......KMMIMMGGMMiMMK......',
+        '......KMMIMMGGMMiMMK......',
+        '......KMMIMMGGMMiMMK......',
+        '......KMMIMMMMMMiMMK......',
+        '......KMMIMMMMMMiMMK......',
+        '......KMMIIIIIIIiMMK......',
+        '......KIIIIIIIIIIIIK......',
+        '......KIIIIIIIIIIIIK......',
+        '......KIIIKKKKKKIIIK......',
+        '......KiiK......KiiK......',
+        '......KiiK......KiiK......',
+        '......KiiK......KiiK......',
+        '......KKKK......KKKK......'
       ]
     }
   };
@@ -2894,62 +2896,67 @@
   }
 
   function drawHubFountain(x, y) {
-    g2.fillStyle = 'rgba(124,235,58,0.05)';
-    g2.beginPath(); g2.ellipse(x, y + 10, 60, 20); g2.fill();
-    hubShadow(x, y + 12, 46);
+    g2.fillStyle = 'rgba(120,230,255,0.05)';
+    g2.beginPath(); g2.ellipse(x, y + 12, 64, 22); g2.fill();
+    hubShadow(x, y + 14, 48);
 
-    g2.fillStyle = '#0b0e15';
-    g2.beginPath(); g2.ellipse(x, y, 50, 22); g2.fill();
-    g2.fillStyle = '#2b3040';
-    g2.beginPath(); g2.ellipse(x, y - 2, 48, 20); g2.fill();
-    g2.fillStyle = '#3d4357';
-    g2.beginPath(); g2.ellipse(x, y - 4, 44, 17); g2.fill();
-    g2.fillStyle = '#171b26';
-    g2.beginPath(); g2.ellipse(x, y - 4, 38, 14); g2.fill();
-    g2.fillStyle = '#14584a';
-    g2.beginPath(); g2.ellipse(x, y - 4, 36, 12); g2.fill();
-    g2.fillStyle = '#22996f';
-    g2.beginPath(); g2.ellipse(x, y - 5, 33, 10); g2.fill();
+    g2.fillStyle = '#10161d';
+    g2.beginPath(); g2.ellipse(x, y + 2, 54, 24); g2.fill();
+    g2.fillStyle = '#6d7482';
+    g2.beginPath(); g2.ellipse(x, y, 52, 22); g2.fill();
+    g2.fillStyle = '#8d95a6';
+    g2.beginPath(); g2.ellipse(x, y - 3, 50, 20); g2.fill();
+    g2.fillStyle = '#a8b0c0';
+    g2.beginPath(); g2.ellipse(x, y - 5, 46, 17); g2.fill();
 
-    g2.fillStyle = 'rgba(210,255,230,0.35)';
-    for (var i = 0; i < 3; i++) {
-      var rw = 12 + i * 9 + Math.sin(hubT * 1.6 + i) * 2;
-      g2.fillRect(x - rw, y - 6 + i * 3, rw * 2, 1);
+    g2.fillStyle = '#123041';
+    g2.beginPath(); g2.ellipse(x, y - 4, 40, 14); g2.fill();
+    g2.fillStyle = '#1d6f96';
+    g2.beginPath(); g2.ellipse(x, y - 5, 37, 12); g2.fill();
+    g2.fillStyle = '#2fa8cf';
+    g2.beginPath(); g2.ellipse(x, y - 5, 32, 10); g2.fill();
+    g2.fillStyle = '#6ee6ff';
+    g2.beginPath(); g2.ellipse(x, y - 6, 24, 7); g2.fill();
+    g2.fillStyle = '#c8f8ff';
+    g2.beginPath(); g2.ellipse(x, y - 6, 14, 4); g2.fill();
+
+    g2.fillStyle = 'rgba(220,252,255,0.55)';
+    for (var i = 0; i < 4; i++) {
+      var rw = 10 + i * 8 + Math.sin(hubT * 1.5 + i) * 2;
+      g2.fillRect(x - rw, y - 8 + i * 3, rw * 2, 1);
     }
-    for (var i2 = 0; i2 < 6; i2++) {
-      g2.fillStyle = 'rgba(220,255,240,0.45)';
-      g2.fillRect(x - 28 + i2 * 11 + Math.sin(hubT + i2) * 2, y - 8 + Math.sin(hubT * 2 + i2) * 2, 3, 1);
+    for (var s2 = 0; s2 < 8; s2++) {
+      var st2 = (hubT * 0.5 + s2 * 0.13) % 1;
+      var a2 = s2 * 2.39;
+      g2.fillStyle = 'rgba(200,250,255,' + (0.7 * (1 - st2)).toFixed(2) + ')';
+      g2.fillRect(x + Math.cos(a2) * (8 + st2 * 24), y - 8 - st2 * 22, 2, 2);
     }
 
-    g2.fillStyle = '#0d1017';
-    g2.fillRect(x - 7, y - 36, 14, 30);
-    g2.fillStyle = '#39415a';
-    g2.fillRect(x - 5, y - 36, 4, 30);
-    g2.fillStyle = '#0d1017';
-    g2.beginPath(); g2.ellipse(x, y - 38, 17, 6); g2.fill();
-    g2.fillStyle = '#3a4155';
-    g2.beginPath(); g2.ellipse(x, y - 39, 15, 5); g2.fill();
-    g2.fillStyle = 'rgba(124,235,58,0.6)';
-    g2.fillRect(x - 12, y - 40, 24, 1);
-
-    g2.fillStyle = '#1d4a12';
-    g2.fillRect(x - 6, y - 58, 12, 20);
-    g2.fillStyle = '#7ceb3a';
-    g2.fillRect(x - 5, y - 57, 10, 18);
-    g2.fillStyle = '#ceff82';
-    g2.fillRect(x - 2, y - 55, 4, 13);
-    g2.fillStyle = 'rgba(206,255,130,0.5)';
-    g2.fillRect(x - 1, y - 62, 2, 4);
-
-    for (var j = 0; j < 6; j++) {
-      var t2 = ((hubT * 0.8 + j / 6) % 1);
-      var a2 = (j / 6) * TAU;
-      var rr = 6 + t2 * 26;
-      var px2 = x + Math.cos(a2) * rr;
-      var py2 = y - 44 + 10 * t2 * t2 + Math.sin(a2) * rr * 0.35;
-      g2.fillStyle = 'rgba(180,255,214,' + (0.75 - 0.6 * t2).toFixed(2) + ')';
-      g2.fillRect(Math.round(px2), Math.round(py2), 2, 2);
+    g2.fillStyle = '#8d95a6';
+    g2.fillRect(x - 46, y - 14, 6, 16);
+    g2.fillRect(x + 40, y - 14, 6, 16);
+    for (var r = 0; r < 10; r++) {
+      var ra = (r / 10) * TAU;
+      g2.fillStyle = r % 2 ? 'rgba(127,232,255,0.5)' : 'rgba(201,169,74,0.35)';
+      g2.fillRect(Math.round(x + Math.cos(ra) * 43) - 1, Math.round(y - 6 + Math.sin(ra) * 16) - 1, 2, 2);
     }
+
+    g2.fillStyle = '#3a2a18';
+    g2.fillRect(x - 30, y - 58, 6, 52);
+    g2.fillRect(x + 24, y - 58, 6, 52);
+    g2.fillStyle = '#6a4c14';
+    g2.fillRect(x - 32, y - 62, 10, 6);
+    g2.fillRect(x + 22, y - 62, 10, 6);
+    g2.fillStyle = '#4a3520';
+    g2.fillRect(x - 30, y - 64, 60, 5);
+    g2.fillStyle = '#7fe8ff';
+    g2.fillRect(x - 7, y - 74, 14, 12);
+    g2.fillStyle = '#0a0e14';
+    g2.fillRect(x - 3, y - 72, 6, 8);
+    g2.fillStyle = '#d8f8ff';
+    g2.fillRect(x - 6, y - 73, 3, 3);
+    g2.fillStyle = 'rgba(127,232,255,0.18)';
+    g2.beginPath(); g2.arc(x, y - 68, 22 + Math.sin(hubT * 2) * 2, 0, TAU); g2.fill();
   }
 
   function drawHubForge(x, y) {
@@ -3004,43 +3011,61 @@
   }
 
   function drawHubThrone(x, y) {
-    g2.fillStyle = 'rgba(120,200,255,0.10)';
-    g2.beginPath(); g2.ellipse(x, y + 6, 58, 24); g2.fill();
-    hubShadow(x, y + 8, 44);
-    hubBox(x - 34, y - 10, 68, 16, '#1b2430', '#0a0e14');
-    g2.fillStyle = '#2a3a4c';
-    g2.fillRect(x - 32, y - 8, 64, 3);
-    hubBox(x - 28, y - 88, 56, 80, '#26313f', '#0a0e14');
-    g2.fillStyle = '#33424f';
-    g2.fillRect(x - 26, y - 86, 52, 4);
-    g2.fillStyle = '#1b2530';
-    g2.fillRect(x - 22, y - 78, 44, 60);
-    g2.fillStyle = '#152029';
-    g2.fillRect(x - 18, y - 74, 36, 52);
+    g2.fillStyle = 'rgba(110,200,255,0.10)';
+    g2.beginPath(); g2.ellipse(x, y + 10, 58, 20); g2.fill();
+    hubShadow(x, y + 12, 44);
 
-    g2.fillStyle = '#7fa8c8';
-    g2.fillRect(x - 30, y - 96, 6, 14);
-    g2.fillRect(x + 24, y - 96, 6, 14);
-    g2.fillStyle = '#d8f8ff';
-    g2.fillRect(x - 28, y - 94, 2, 8);
-    g2.fillRect(x + 26, y - 94, 2, 8);
+    g2.fillStyle = '#0a0e14';
+    g2.fillRect(x - 40, y - 4, 80, 14);
+    g2.fillStyle = '#26313f';
+    g2.fillRect(x - 38, y - 6, 76, 12);
+    g2.fillStyle = '#3b4a5c';
+    g2.fillRect(x - 36, y - 8, 72, 4);
 
-    for (var i = 0; i < 6; i++) {
-      var h = 10 + ((i * 7 + Math.floor(hubT * 6)) % 16);
-      g2.fillStyle = 'rgba(127,232,255,' + (0.30 + (i % 3) * 0.12).toFixed(2) + ')';
-      g2.fillRect(x - 24 + i * 9, y - 74, 3, h);
+    g2.fillStyle = '#101922';
+    g2.fillRect(x - 34, y - 86, 68, 80);
+    g2.fillStyle = '#26313f';
+    g2.fillRect(x - 32, y - 84, 64, 76);
+    g2.fillStyle = '#33414f';
+    g2.fillRect(x - 28, y - 80, 56, 68);
+    g2.fillStyle = '#1a2531';
+    g2.fillRect(x - 24, y - 76, 48, 60);
+
+    for (var i = 0; i < 4; i++) {
+      var hh = 14 + ((i * 9 + Math.floor(hubT * 5)) % 20);
+      g2.fillStyle = 'rgba(127,232,255,0.26)';
+      g2.fillRect(x - 20 + i * 13, y - 74, 3, hh);
     }
-    g2.fillStyle = 'rgba(127,232,255,0.14)';
-    g2.beginPath(); g2.arc(x, y - 52, 26 + Math.sin(hubT * 1.8) * 3, 0, TAU); g2.fill();
 
-    g2.fillStyle = '#1c2a36';
-    g2.fillRect(x + 44, y - 70, 6, 70);
-    g2.fillStyle = '#7fa8c8';
-    g2.fillRect(x + 41, y - 98, 12, 30);
-    g2.fillStyle = '#d8f8ff';
-    g2.fillRect(x + 45, y - 96, 4, 22);
-    g2.fillStyle = '#2a3a4c';
-    g2.fillRect(x + 36, y - 62, 22, 5);
+    g2.fillStyle = '#2b3a4a';
+    g2.fillRect(x - 34, y - 94, 68, 10);
+    g2.fillStyle = '#3f5266';
+    g2.fillRect(x - 30, y - 98, 60, 6);
+    var spikes = [[-32, -104], [-22, -112], [-12, -108], [0, -116], [12, -108], [22, -112], [32, -104]];
+    for (var k = 0; k < spikes.length; k++) {
+      g2.fillStyle = '#8fb8d8';
+      g2.fillRect(x + spikes[k][0] - 2, y + spikes[k][1], 4, 14);
+      g2.fillStyle = '#d8f8ff';
+      g2.fillRect(x + spikes[k][0] - 1, y + spikes[k][1], 2, 9);
+    }
+    g2.fillStyle = 'rgba(127,232,255,0.20)';
+    g2.beginPath(); g2.arc(x, y - 108, 18 + Math.sin(hubT * 2) * 3, 0, TAU); g2.fill();
+
+    g2.fillStyle = '#2b3a4a';
+    g2.fillRect(x - 40, y - 34, 12, 30);
+    g2.fillRect(x + 28, y - 34, 12, 30);
+    g2.fillStyle = '#3f5266';
+    g2.fillRect(x - 42, y - 38, 16, 7);
+    g2.fillRect(x + 26, y - 38, 16, 7);
+    g2.fillStyle = '#8fb8d8';
+    g2.fillRect(x - 44, y - 40, 4, 8);
+    g2.fillRect(x + 40, y - 40, 4, 8);
+
+    for (var f = 0; f < 10; f++) {
+      var ft = (hubT * 0.12 + f * 0.1) % 1;
+      g2.fillStyle = 'rgba(220,246,255,' + (0.5 * (1 - ft)).toFixed(2) + ')';
+      g2.fillRect(x - 34 + ((f * 37) % 68), y - 34 + ft * 34, 2, 2);
+    }
   }
 
   function drawHubArmory(x, y) {
@@ -3291,7 +3316,8 @@
     var img = npcCanvas[st.npc];
     if (!img) { return; }
     var def = HUB_NPC_ART[st.npc];
-    var x = st.ax - HUB.cx, y = st.ay - HUB.cy;
+    var x = (st.nx === undefined ? st.ax : st.nx) - HUB.cx;
+    var y = (st.ny === undefined ? st.ay : st.ny) - HUB.cy;
     if (x < -90 || y < -110 || x > W + 90 || y > H + 90) { return; }
     var bob = Math.sin(hubT * 1.8 + st.ax) * 1;
     hubShadow(x, y + 2, 16);
