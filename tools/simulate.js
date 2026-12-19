@@ -77,7 +77,10 @@ function build(runSeconds, clsKey, mode) {
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame(f) { rafCb = f; return 1; },
     localStorage: {
-      _d: mode === 'endless' ? { 'azeroth.endless': '1' } : {},
+      _d: Object.assign(
+        mode === 'endless' ? { 'azeroth.endless': '1' } : {},
+        META ? { 'azeroth.meta.v1': JSON.stringify(META) } : {}
+      ),
       getItem(k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
       setItem(k, v) { this._d[k] = String(v); }
     },
@@ -197,6 +200,7 @@ function build(runSeconds, clsKey, mode) {
 const SECS = Number(process.argv[2] || 600);
 const RUNS = Number(process.argv[3] || 1);
 const MODE = process.argv[4] === 'endless' ? 'endless' : 'story';
+const META = process.env.AZ_META ? JSON.parse(process.env.AZ_META) : null;
 const rows = [];
 
 for (const cls of ['illidan']) {
