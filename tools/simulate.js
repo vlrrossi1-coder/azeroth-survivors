@@ -104,7 +104,7 @@ function build(runSeconds, clsKey, mode) {
   const cardsEl = ids['cards'];
 
   const chosen = classButtons.find((b) => b.getAttribute('data-mode') === mode) || classButtons[0];
-  chosen.click();
+  if (win.__AZ && win.__AZ.startRun) { win.__AZ.startRun('illidan', mode); } else { chosen.click(); }
 
   const fire = (type, ev) => (canvas.listeners[type] || []).forEach((f) => f(ev));
   const pd = (x, y) => fire('pointerdown', { pointerId: 1, clientX: x, clientY: y, preventDefault() {} });

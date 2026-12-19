@@ -61,6 +61,16 @@
   .buy.off{background:linear-gradient(180deg,#39405a,#252b40);color:#6f7fa4;border-bottom-color:#161a28}
   .buy:active{transform:translateY(1px)}
 
+  .shop-row.on{background:rgba(124,235,58,.10);border:1px solid rgba(124,235,58,.35);padding:5px 6px}
+
+  .tier{display:grid;grid-template-columns:16px 1fr;gap:6px;align-items:center;padding:4px 0}
+  .tier + .tier{border-top:1px dashed rgba(130,170,255,.14)}
+  .tier.locked{opacity:.45}
+  .tier-label{font-size:9px;font-weight:800;color:#7ceb3a;letter-spacing:.06em;text-align:center}
+  .tier.locked .tier-label{color:#6f7fa4}
+  .tier-nodes{display:grid;grid-template-columns:1fr;gap:5px}
+  .tier-nodes .shop-row{border:1px solid rgba(130,170,255,.12);padding:4px 6px}
+
   h1{font-size:clamp(22px,7.4vw,34px);font-weight:800;letter-spacing:.06em;line-height:1.05;
     color:#f2f7ff;text-shadow:0 2px 0 #5c2f8f,0 4px 0 #2a1240,0 0 22px rgba(124,235,58,.25)}
   h1 span{color:#7ceb3a;text-shadow:0 2px 0 #2c5d12,0 4px 0 #14290a,0 0 24px rgba(124,235,58,.55)}
@@ -113,6 +123,26 @@
   .cta{margin-top:4px;font-size:11.5px;letter-spacing:.22em;color:#7ceb3a;
     text-shadow:0 0 14px rgba(124,235,58,.5);animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  #station{justify-content:flex-start;gap:8px;
+    padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+    background:linear-gradient(180deg,rgba(6,9,18,.42) 0%,rgba(6,9,18,.86) 34%,rgba(6,9,18,.97) 100%)}
+  #station .hub-head{max-width:400px}
+  #st-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    background:rgba(124,235,58,.10);border:2px solid rgba(124,235,58,.35)}
+  #st-ico .shop-ico.big{width:32px;height:32px}
+  #station .panel{max-width:400px;display:flex;flex-direction:column;gap:2px}
+  .sec{font-size:9px;letter-spacing:.2em;color:#7ceb3a;text-transform:uppercase;
+    margin-top:2px;padding:6px 0 4px;border-bottom:1px solid rgba(124,235,58,.22)}
+  .sec:first-child{margin-top:0}
+  .note{font-size:10.5px;line-height:1.55;color:#8c99b8;padding:7px 0 2px}
+  .note b{color:#ffd76b}
+  .statline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:5px 0;border-top:1px solid rgba(130,170,255,.08);font-size:11px}
+  .statline:first-of-type{border-top:0}
+  .statline span{color:#8c99b8;letter-spacing:.04em}
+  .statline b{color:#eaf2ff;font-size:12px;text-align:right}
+  #st-close{max-width:400px;margin-top:2px}
   .foot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
     font-size:10px;color:#5b688a;letter-spacing:.05em;text-align:center;padding:0 24px}
   .foot.hidden{display:none}
@@ -121,38 +151,17 @@
 <body>
 <canvas id="game"></canvas>
 
-<div id="start" class="screen hub">
+<div id="station" class="screen hidden">
   <div class="hub-head">
-    <img id="hero-art" src="hero.png" alt="Illidan" width="20" height="26" />
+    <div id="st-ico"></div>
     <div class="hub-title">
-      <h1>IL CROCEVIA</h1>
+      <h1 id="st-title">IL CROCEVIA</h1>
       <div class="shards"><span id="hub-shards">0</span> <em>FRAMMENTI</em></div>
     </div>
   </div>
-
-  <p class="sub">Torni qui ogni volta che cadi. Quello che compri <b>resta</b>;<br />le abilità raccolte in corsa no.</p>
-
-  <section class="panel">
-    <h2>Fucina delle Lame</h2>
-    <div id="shop-weapons"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Armeria</h2>
-    <div id="shop-armor"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Fontana Fel <em>talenti permanenti</em></h2>
-    <div id="shop-fountain"></div>
-  </section>
-
-  <div class="modes">
-    <button class="play" data-cls="illidan" data-mode="story">STORIA &middot; 10:00</button>
-    <button class="play ghost locked" id="btn-endless" data-cls="illidan" data-mode="endless">ENDLESS</button>
-  </div>
-  <p class="lock" id="endless-lock">Vinci la storia una volta per sbloccare Endless:<br />i cinque mondi ruotano senza fine.</p>
-  <p class="foot hidden" id="install-hint">Installa sulla Home: Condividi &rarr; Aggiungi a Home</p>
+  <p class="sub" id="st-sub"></p>
+  <section class="panel" id="st-body"></section>
+  <button class="play ghost" id="st-close">TORNA AL CROCEVIA</button>
 </div>
 
 <div id="levelup" class="screen hidden">

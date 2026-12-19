@@ -505,6 +505,144 @@
       '....KBBK....',
       '.....KK.....'
       ] },
+    wblade: { pal: { K: '#3a0e0e', B: '#ff5c5c', L: '#ffcdcd', D: '#a02828' },
+      rows: [
+      '.....KLK....',
+      '....KLBK....',
+      '....KLBK....',
+      '....KBBK....',
+      '....KBBK....',
+      '...KKBBKK...',
+      '..KDDDDDDK..',
+      '...KKBBKK...',
+      '....KBBK....',
+      '....KDDK....',
+      '....KDDK....',
+      '.....KK.....'
+      ] },
+    wflame: { pal: { K: '#3a1a08', B: '#ff963c', L: '#ffe096', D: '#964614' },
+      rows: [
+      '.......KLK..',
+      '......KBBBK.',
+      '.....KDBLBK.',
+      '......KBLBK.',
+      '......KBBBK.',
+      '......KDDK..',
+      '.....KDDK...',
+      '....KDDK....',
+      '....KDDK....',
+      '...KDDK.....',
+      '..KDDK......',
+      '.KDDK.......'
+      ] },
+    wmoon: { pal: { K: '#282842', B: '#c8e0ff', L: '#f5faff', D: '#6e82b4' },
+      rows: [
+      '......KLLLLL',
+      '.....KLLLKLK',
+      '....KLBLK.K.',
+      '....KLLK....',
+      '....KLBLKKK.',
+      '.....KLLLDLK',
+      '......KLLLLL',
+      '.....KDDLLLK',
+      '....KDDKKKK.',
+      '...KDDK.....',
+      '..KDDK......',
+      '.KDDK.......'
+      ] },
+    wtome: { pal: { K: '#1c0c30', B: '#aa78ff', L: '#e2d0ff', D: '#6032aa' },
+      rows: [
+      '............',
+      '............',
+      '.....KK.....',
+      '.KKKKDDKKKK.',
+      'KDBBBDDBBBDK',
+      'KDLLLDDLLLDK',
+      'KDLKLDDLKLDK',
+      'KDLLLDDLLLDK',
+      'KDLLLDDLLLDK',
+      'KDBBBDDBBBDK',
+      '.KKKKDDKKKK.',
+      '.....KK.....'
+      ] },
+    wscythe: { pal: { K: '#122a14', B: '#8ce68c', L: '#dcffdc', D: '#326e3c' },
+      rows: [
+      '.....KLLLLBK',
+      '....KLLBBBK.',
+      '....KLBKDK..',
+      '....KLBDK...',
+      '....KLBDK...',
+      '.....KDK....',
+      '.....KDK....',
+      '....KDK.....',
+      '...KDK......',
+      '..KKDK......',
+      '.KDDK.......',
+      '.KDDK.......'
+      ] },
+  };
+
+  var PROJ_ART = {
+    pfire: { pal: { K: '#3c1406', B: '#ff8a3c', L: '#ffe2a0', D: '#c85a1e' },
+      rows: [
+      '.......K....',
+      '...KKKKDK...',
+      '..KBBBDK....',
+      '.KBLLBBK....',
+      '.KLLLBBK....',
+      '.KBLLBBK....',
+      '.KBBBBBK....',
+      '..KBBBK.....',
+      '...KKK......',
+      '............',
+      '............',
+      '............'
+      ] },
+    pshadow: { pal: { K: '#1c0c2e', B: '#b58bff', L: '#ecdcff', D: '#5a3296' },
+      rows: [
+      '.K..........',
+      'KDK.........',
+      'DBLK........',
+      'KKBLKK......',
+      '..KBLLK.....',
+      '...KKBLK....',
+      '.....KLLK...',
+      '.....KLLDK..',
+      '......KKK...',
+      '............',
+      '............',
+      '............'
+      ] },
+    pglaive: { pal: { K: '#122e0c', B: '#7ceb3a', L: '#ceff82', D: '#2c5a12' },
+      rows: [
+      '...KKLLLKK..',
+      '..KLLLBLLLK.',
+      '.KLLBBKBBLLK',
+      '.KLBKK.KKBLK',
+      '..KBK...KBK.',
+      '...K.....K..',
+      '............',
+      '...KK.......',
+      '..KDDK......',
+      '.KDDK.......',
+      '.KDDK.......',
+      'KDDK........'
+      ] },
+    penemy: { pal: { K: '#380c1e', B: '#ff5c8c', L: '#ffcde1', D: '#a02850' },
+      rows: [
+      '............',
+      '............',
+      '.....KKK....',
+      '....KBBBK...',
+      '...KBLLBBK..',
+      '...KBLLBBK..',
+      '...KBBBBBK..',
+      '....KBBBK...',
+      '.....KDK....',
+      '....KDKDK...',
+      '.....KDK....',
+      '......K.....'
+      ] },
   };
 
   var FONT = {
@@ -536,25 +674,25 @@
   }
 
   var WEAPONS = {
-    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 6, cd: 0.95, dmg: 16, desc: 'Lame fel che tornano indietro' },
-    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 6, cd: 1.15, dmg: 16, desc: 'Esplode a impatto, danno ad area' },
-    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 6, cd: 0.6, dmg: 11, desc: 'Colpisce tutti intorno a te' },
-    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 6, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande' },
-    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 6, cd: 1.5, dmg: 17, desc: 'Rimbalza tra i nemici vicini' },
-    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 6, cd: 1.0, dmg: 14, desc: 'Perfora la fila dei nemici' },
-    conse: { name: 'Consacrazione', col: '#ffd76b', max: 6, cd: 2.6, dmg: 9, desc: 'Terra sacra che brucia a lungo' }
+    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 6, cd: 0.95, dmg: 16, desc: 'Lame che inseguono il nemico piu vicino e tornano indietro trapassando la fila.' },
+    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 6, cd: 1.15, dmg: 16, desc: 'Orbe infuocato che esplode a impatto: danno ad area.' },
+    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 6, cd: 0.6, dmg: 11, desc: 'Turbine di lame attorno a te: colpisce tutti i nemici vicini.' },
+    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 6, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande e travolge i gruppi.' },
+    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 6, cd: 1.5, dmg: 17, desc: 'Fulmine che salta da un nemico all altro: il danno cala a ogni salto.' },
+    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 6, cd: 1.0, dmg: 14, desc: 'Dardo d ombra che perfora la fila senza fermarsi.' },
+    conse: { name: 'Consacrazione', col: '#ffd76b', max: 6, cd: 2.6, dmg: 9, desc: 'Terra consacrata: brucia chiunque ci passi sopra per 4 secondi.' }
   };
 
   var PASSIVES = {
-    might: { name: 'Forza', max: 5, desc: '+12% danno' },
-    haste: { name: 'Rapidità', max: 5, desc: '-8% ricarica' },
-    area: { name: 'Ampiezza', max: 5, desc: '+10% area' },
-    velocity: { name: 'Velocità', max: 5, desc: '+7% movimento' },
-    magnet: { name: 'Richiamo', max: 5, desc: '+25% raccolta XP' },
+    might: { name: 'Forza', max: 5, desc: '+12% danno a tutte le abilita' },
+    haste: { name: 'Rapidità', max: 5, desc: '-8% tempo di ricarica delle abilita' },
+    area: { name: 'Ampiezza', max: 5, desc: '+10% area di tutti gli effetti' },
+    velocity: { name: 'Velocità', max: 5, desc: '+7% velocita di movimento' },
+    magnet: { name: 'Richiamo', max: 5, desc: '+25% raggio di raccolta delle gemme' },
     armor: { name: 'Armatura', max: 5, desc: '-7% danni subiti' },
     vitality: { name: 'Vitalità', max: 5, desc: '+20 vita massima' },
-    wisdom: { name: 'Sapienza', max: 5, desc: '+12% esperienza' },
-    regen: { name: 'Rigenerazione', max: 5, desc: '+0.7 vita/s (base 0.35)' }
+    wisdom: { name: 'Sapienza', max: 5, desc: '+12% esperienza raccolta' },
+    regen: { name: 'Rigenerazione', max: 5, desc: '+0.7 vita al secondo (la base di Illidan e 0.35)' }
   };
 
   var CLASSES = {
@@ -576,27 +714,27 @@
   var STAGE_TIME = 120;
   var STAGES = [
     {
-      name: 'DUROTAR', floor: '#33241b', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: 'rgba(226,180,110,0.045)',
+      name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#33241b', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: 'rgba(226,180,110,0.045)',
       tileDim: 'rgba(190,140,80,0.022)', accent: 'rgba(255,170,80,0.55)',
       pool: ['kobold', 'murloc', 'defias']
     },
     {
-      name: 'FEL OUTLAND', floor: '#1c2a17', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: 'rgba(150,240,120,0.045)',
+      name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#1c2a17', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: 'rgba(150,240,120,0.045)',
       tileDim: 'rgba(110,200,90,0.022)', accent: 'rgba(124,235,58,0.55)',
       pool: ['felhound', 'kobold', 'defias', 'warlock']
     },
     {
-      name: 'CORONA DI GHIACCIO', floor: '#1a2431', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: 'rgba(150,210,255,0.05)',
+      name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#1a2431', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: 'rgba(150,210,255,0.05)',
       tileDim: 'rgba(110,170,230,0.024)', accent: 'rgba(160,220,255,0.55)',
       pool: ['lich', 'felhound', 'infernal', 'warlock']
     },
     {
-      name: 'TEMPIO NERO', floor: '#1f1629', 'propDark': '#332347', 'propLight': '#4a3266', tile: 'rgba(180,130,255,0.05)',
+      name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#1f1629', 'propDark': '#332347', 'propLight': '#4a3266', tile: 'rgba(180,130,255,0.05)',
       tileDim: 'rgba(140,100,220,0.024)', accent: 'rgba(190,130,255,0.55)',
       pool: ['abomination', 'infernal', 'lich', 'warlock', 'felhound']
     },
     {
-      name: 'ZANGARMARSH', floor: '#12252a', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: 'rgba(120,220,210,0.045)',
+      name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#12252a', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: 'rgba(120,220,210,0.045)',
       tileDim: 'rgba(90,180,175,0.022)', accent: 'rgba(120,230,210,0.55)',
       pool: ['murloc', 'warlock', 'lich', 'abomination']
     }
@@ -607,7 +745,12 @@
   var actx = art.getContext('2d', { alpha: false });
   var g2 = actx;
   var AW = 1, AH = 1;
-  var $start = document.getElementById('start');
+  var $station = document.getElementById('station');
+  var $stTitle = document.getElementById('st-title');
+  var $stSub = document.getElementById('st-sub');
+  var $stIco = document.getElementById('st-ico');
+  var $stBody = document.getElementById('st-body');
+  var $stClose = document.getElementById('st-close');
   var $levelup = document.getElementById('levelup');
   var $cards = document.getElementById('cards');
   var $lvlNum = document.getElementById('lvl-num');
@@ -619,14 +762,11 @@
   var $ovBest = document.getElementById('ov-best');
   var $ovShards = document.getElementById('ov-shards');
   var $hubShards = document.getElementById('hub-shards');
-  var $shopWeapons = document.getElementById('shop-weapons');
-  var $shopArmor = document.getElementById('shop-armor');
-  var $shopFountain = document.getElementById('shop-fountain');
 
   var W = 320, H = 560, DPR = 1;
 
   var S = {
-    mode: 'menu',
+    mode: 'hub',
     t: 0,
     kills: 0,
     pendingLevels: 0,
@@ -671,15 +811,36 @@
 
   var META_KEY = 'azeroth.meta.v1';
   var META_TALENTS = {
-    vigor: { name: 'Vigore', icon: 'vitality', max: 5, desc: '+12 vita massima', cost: [30, 60, 100, 150, 220] },
-    force: { name: 'Furia', icon: 'might', max: 5, desc: '+6% danno', cost: [40, 70, 110, 160, 230] },
-    alacrity: { name: 'Alacrita', icon: 'haste', max: 5, desc: '+4% velocita attacco', cost: [40, 70, 110, 160, 230] },
-    swift: { name: 'Prestanza', icon: 'velocity', max: 5, desc: '+3% movimento', cost: [25, 50, 80, 120, 170] },
-    hunger: { name: 'Fame', icon: 'magnet', max: 5, desc: '+15% raccolta XP', cost: [25, 50, 80, 120, 170] },
-    greed: { name: 'Cupidigia', icon: 'shard', max: 5, desc: '+10% frammenti', cost: [35, 65, 100, 150, 210] }
+    vigor: { name: 'Vigore', icon: 'vitality', tier: 0, max: 5, desc: '+12 vita massima', cost: [30, 60, 100, 150, 220] },
+    force: { name: 'Furia', icon: 'might', tier: 0, max: 5, desc: '+6% danno', cost: [40, 70, 110, 160, 230] },
+    alacrity: { name: 'Alacrita', icon: 'haste', tier: 1, max: 5, desc: '+4% velocita attacco', cost: [40, 70, 110, 160, 230] },
+    swift: { name: 'Prestanza', icon: 'velocity', tier: 1, max: 5, desc: '+3% movimento', cost: [25, 50, 80, 120, 170] },
+    hunger: { name: 'Fame', icon: 'magnet', tier: 2, max: 5, desc: '+15% raccolta XP', cost: [25, 50, 80, 120, 170] },
+    greed: { name: 'Cupidigia', icon: 'shard', tier: 2, max: 5, desc: '+10% frammenti', cost: [35, 65, 100, 150, 210] }
   };
+  var TALENT_TIERS = [
+    { label: 'I', ids: ['vigor', 'force'], need: 0 },
+    { label: 'II', ids: ['alacrity', 'swift'], need: 2 },
+    { label: 'III', ids: ['hunger', 'greed'], need: 2 }
+  ];
+
+  var RACK = {
+    glaive: { name: 'Warglaive del Traditore', ability: 'glaive', icon: 'wblade', hp: 160, speed: 166, cost: 0,
+      desc: 'Lame che inseguono e tornano: equilibrato, perdona gli errori.' },
+    chaos: { name: 'Spada del Caos', ability: 'whirlwind', icon: 'wblade', hp: 200, speed: 152, cost: 0,
+      desc: 'Turbine attorno a te. Tanta vita, poco raggio: devi stargli addosso.' },
+    flame: { name: 'Bastone della Fiamma', ability: 'fireball', icon: 'wflame', hp: 145, speed: 174, cost: 120,
+      desc: 'Orbe che esplode. Il piu veloce, ma fragile: vivi a distanza.' },
+    moon: { name: 'Luna Argentea', ability: 'holynova', icon: 'wmoon', hp: 156, speed: 164, cost: 160,
+      desc: 'Ondate che si espandono: pulisci i gruppi senza mirare.' },
+    void: { name: 'Tomo del Vuoto', ability: 'chain', icon: 'wtome', hp: 150, speed: 160, cost: 200,
+      desc: 'Fulmini che saltano di nemico in nemico: forte contro le orde.' },
+    soul: { name: 'Falce dell Anima', ability: 'shadow', icon: 'wscythe', hp: 150, speed: 170, cost: 200,
+      desc: 'Dardi perforanti a lunga gittata: colpisci intere file.' }
+  };
+  var RACK_ORDER = ['glaive', 'chaos', 'flame', 'moon', 'void', 'soul'];
   var ARM_MAX = 10;
-  var meta = { shards: 0, weapon: 0, armor: 0, talents: {} };
+  var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
   try {
     var metaRaw = localStorage.getItem(META_KEY);
     if (metaRaw) {
@@ -689,6 +850,9 @@
         meta.weapon = metaParsed.weapon || 0;
         meta.armor = metaParsed.armor || 0;
         meta.talents = metaParsed.talents || {};
+        meta.unlocked = metaParsed.unlocked || { glaive: 1, chaos: 1 };
+        meta.pick = metaParsed.pick || 'glaive';
+        if (!meta.unlocked[meta.pick]) { meta.pick = 'glaive'; }
       }
     }
   } catch (e) {}
@@ -819,7 +983,8 @@
   }
 
   function startRun(clsKey, runMode) {
-    var c = CLASSES[clsKey] || CLASSES.illidan;
+    var rk = RACK[meta.pick] || RACK.glaive;
+    var c = { hp: rk.hp, speed: rk.speed, start: rk.ability };
     P.cls = clsKey;
     P.baseHp = c.hp + metaMods().hp;
     P.baseSpeed = c.speed;
@@ -846,9 +1011,10 @@
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = [];
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = [];
-    $start.classList.add('hidden');
+    $station.classList.add('hidden');
     $over.classList.add('hidden');
     $levelup.classList.add('hidden');
+    HUB.open = null;
     initAudio();
   }
 
@@ -858,7 +1024,6 @@
       endlessUnlocked = true;
       try { localStorage.setItem('azeroth.endless', '1'); } catch (e) {}
       refreshEndlessButton();
-    renderHub();
     }
     joystick.active = false;
     joystick.id = null;
@@ -877,7 +1042,6 @@
     $ovKills.textContent = String(S.kills);
     $ovLevel.textContent = String(P.lvl);
     if ($ovShards) { $ovShards.textContent = '+' + S.lastGain; }
-    renderHub();
     $ovBest.textContent = fmtTime(best);
     $over.classList.remove('hidden');
     if (win) { sfx.level(); } else { sfx.over(); }
@@ -938,6 +1102,9 @@
     S.deadFlag = true;
     addParticle(e.x, e.y, e.col, e.boss ? 300 : 150, e.boss ? 40 : 8);
     gems.push({ x: e.x, y: e.y, val: e.xp, vx: rand(-40, 40), vy: rand(-40, 40), t: 0 });
+    if (e.elite) {
+      gems.push({ x: e.x, y: e.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
+    }
     if (!e.boss && e.r >= 18 && Math.random() < 0.16) {
       gems.push({ x: e.x, y: e.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
     }
@@ -1011,6 +1178,15 @@
       e.hp = tdef.hp * (1 + S.bossIdx * 0.85);
       e.maxHp = e.hp;
       e.minionCd = 5;
+      e.burstCd = 3.2;
+      e.title = STAGES[S.stage].boss || 'SIGNORE DEL TERRORE';
+    } else if (Math.random() < 0.055) {
+      e.elite = true;
+      e.hp *= 3.2;
+      e.maxHp = e.hp;
+      e.dmg *= 1.4;
+      e.xp *= 3;
+      e.r *= 1.15;
     }
     enemies.push(e);
     return e;
@@ -1215,6 +1391,17 @@
       }
 
       if (e.boss) {
+        e.burstCd -= dt;
+        if (e.burstCd <= 0) {
+          e.burstCd = 3.6;
+          var shots = 10;
+          for (var bIdx = 0; bIdx < shots; bIdx++) {
+            var ba = (TAU * bIdx) / shots + S.t;
+            eproj.push({ x: e.x, y: e.y, vx: Math.cos(ba) * 118, vy: Math.sin(ba) * 118, r: 5, dmg: e.dmg * 0.5, life: 4 });
+          }
+          S.shake = Math.max(S.shake, 8);
+          beep(150, 0.18, 'sawtooth', 0.12, 70);
+        }
         e.minionCd -= dt;
         if (e.minionCd <= 0) {
           e.minionCd = 6;
@@ -1489,6 +1676,30 @@
     return c;
   }
 
+  var projCanvas = {};
+
+  function buildProjArt() {
+    for (var key in PROJ_ART) {
+      var a = PROJ_ART[key];
+      var c = document.createElement('canvas');
+      c.width = 12;
+      c.height = 12;
+      var pc = c.getContext('2d');
+      if (!pc) { continue; }
+      pc.imageSmoothingEnabled = false;
+      for (var y = 0; y < 12; y++) {
+        var row = a.rows[y] || '';
+        for (var x = 0; x < 12; x++) {
+          var col = a.pal[row.charAt(x)];
+          if (!col) { continue; }
+          pc.fillStyle = col;
+          pc.fillRect(x, y, 1, 1);
+        }
+      }
+      projCanvas[key] = c;
+    }
+  }
+
   var enemyCanvas = {};
   var enemyWhite = {};
 
@@ -1608,6 +1819,17 @@
     var img = e.flash > 0 ? enemyWhite[e.art] : enemyCanvas[e.art];
     if (img) { g2.drawImage(img, ox, oy, w, h); }
 
+    if (e.elite) {
+      g2.strokeStyle = 'rgba(255,215,107,0.75)';
+      g2.lineWidth = 2;
+      g2.beginPath();
+      g2.arc(sx, sy, e.r + 5, 0, TAU);
+      g2.stroke();
+      g2.fillStyle = '#ffd76b';
+      g2.fillRect(sx - 2, sy - e.r - 12, 4, 3);
+      g2.fillRect(sx - 4, sy - e.r - 10, 8, 2);
+    }
+
     if (e.boss) {
       g2.strokeStyle = 'rgba(255,70,70,0.5)';
       g2.lineWidth = 2;
@@ -1686,6 +1908,8 @@
         g2.fillRect(bx, 22, bw, 3);
         g2.fillStyle = '#ff3b3b';
         g2.fillRect(bx, 22, Math.round(bw * clamp(enemies[b].hp / enemies[b].maxHp, 0, 1)), 3);
+        var bt = enemies[b].title || 'BOSS';
+        pxText(bt, Math.round(AW / 2 - textW(bt) / 2), 12, '#ffb3b3');
         break;
       }
     }
@@ -1791,6 +2015,10 @@
   }
 
   function render() {
+    if (S.mode === 'hub' || S.mode === 'station') {
+      renderHubWorld();
+      return;
+    }
     g2.setTransform(1 / ART, 0, 0, 1 / ART, 0, 0);
     g2.imageSmoothingEnabled = false;
     g2.fillStyle = '#080b16';
@@ -1850,14 +2078,15 @@
     for (i = 0; i < proj.length; i++) {
       p = proj[i];
       var psx = p.x - cam.x, psy = p.y - cam.y;
-      if (p.kind === 'glaive') {
+      var pimg = p.kind === 'glaive' ? projCanvas.pglaive
+        : (p.kind === 'fireball' ? projCanvas.pfire
+        : (p.kind === 'shadow' ? projCanvas.pshadow : null));
+      if (pimg) {
+        var ang = p.kind === 'glaive' ? p.spin : Math.atan2(p.vy, p.vx) + Math.PI / 2;
         g2.save();
         g2.translate(psx, psy);
-        g2.rotate(p.spin);
-        g2.fillStyle = '#7ceb3a';
-        g2.fillRect(-p.r, -3, p.r * 2, 6);
-        g2.fillStyle = '#ceff82';
-        g2.fillRect(-p.r, -1, p.r * 2, 2);
+        g2.rotate(ang);
+        g2.drawImage(pimg, -8, -8, 16, 16);
         g2.restore();
       } else {
         g2.fillStyle = p.col;
@@ -1867,8 +2096,17 @@
 
     for (i = 0; i < eproj.length; i++) {
       p = eproj[i];
-      g2.fillStyle = '#ff5c8a';
-      g2.fillRect(p.x - cam.x - 3, p.y - cam.y - 3, 6, 6);
+      var eimg = projCanvas.penemy;
+      if (eimg) {
+        g2.save();
+        g2.translate(p.x - cam.x, p.y - cam.y);
+        g2.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
+        g2.drawImage(eimg, -6, -6, 12, 12);
+        g2.restore();
+      } else {
+        g2.fillStyle = '#ff5c8a';
+        g2.fillRect(p.x - cam.x - 3, p.y - cam.y - 3, 6, 6);
+      }
     }
 
     for (i = 0; i < rings.length; i++) {
@@ -2050,6 +2288,23 @@
   }
 
   cv.addEventListener('pointerdown', function (ev) {
+    if (S.mode === 'hub') {
+      ev.preventDefault();
+      var hitSt = hubTapStation(ev.clientX, ev.clientY);
+      if (hitSt) {
+        HUB.x = hitSt.ax;
+        HUB.y = hitSt.ay + 46;
+        openStation(hitSt.id);
+        return;
+      }
+      joystick.active = true;
+      joystick.id = ev.pointerId;
+      joystick.ox = ev.clientX;
+      joystick.oy = ev.clientY;
+      joystick.x = ev.clientX;
+      joystick.y = ev.clientY;
+      return;
+    }
     if (S.mode !== 'play') { return; }
     ev.preventDefault();
     var hitKey = tapHudButton(ev.clientX, ev.clientY);
@@ -2087,7 +2342,14 @@
     keys = {};
   });
 
-  window.addEventListener('keydown', function (ev) { keys[ev.key] = true; });
+  window.addEventListener('keydown', function (ev) {
+    keys[ev.key] = true;
+    if (S.mode === 'hub' && (ev.key === 'e' || ev.key === 'E' || ev.key === 'Enter' || ev.key === ' ')) {
+      hubInteract();
+    } else if (S.mode === 'station' && (ev.key === 'Escape' || ev.key === 'e' || ev.key === 'E')) {
+      closeStation();
+    }
+  });
   window.addEventListener('keyup', function (ev) { keys[ev.key] = false; });
 
   document.addEventListener('visibilitychange', function () {
@@ -2101,7 +2363,7 @@
     return out;
   }
 
-  function shopRow(iconId, name, desc, lvl, max, cost, onBuy) {
+  function shopRow(iconId, name, desc, lvl, max, cost, onBuy, locked) {
     var row = document.createElement('div');
     row.className = 'shop-row';
 
@@ -2120,15 +2382,15 @@
 
     var btn = document.createElement('button');
     var maxed = lvl >= max;
-    btn.className = (maxed || meta.shards < cost) ? 'buy off' : 'buy';
-    btn.textContent = maxed ? 'MAX' : String(cost);
+    btn.className = (locked || maxed || meta.shards < cost) ? 'buy off' : 'buy';
+    btn.textContent = locked ? '\u2014' : (maxed ? 'MAX' : String(cost));
     btn.addEventListener('click', function () {
-      if (maxed) { return; }
+      if (locked || maxed) { return; }
       if (meta.shards < cost) { return; }
       meta.shards -= cost;
       onBuy();
       saveMeta();
-      renderHub();
+      renderStation(HUB.open);
       sfx.pick();
     });
     row.appendChild(btn);
@@ -2136,36 +2398,980 @@
     return row;
   }
 
-  function renderHub() {
-    if ($hubShards) { $hubShards.textContent = String(meta.shards); }
+  function tierLevel(tier) {
+    var sum = 0;
+    TALENT_TIERS[tier].ids.forEach(function (id) { sum += (meta.talents[id] || 0); });
+    return sum;
+  }
 
-    if ($shopWeapons) {
-      $shopWeapons.innerHTML = '';
-      $shopWeapons.appendChild(shopRow('glaive', 'Fucina delle Lame',
-        '+' + (meta.weapon * 5) + '% danno permanente', meta.weapon, ARM_MAX, weaponCost(),
-        function () { meta.weapon++; }));
-    }
+  function tierUnlocked(tier) {
+    if (tier === 0) { return true; }
+    return tierLevel(tier - 1) >= TALENT_TIERS[tier].need;
+  }
 
-    if ($shopArmor) {
-      $shopArmor.innerHTML = '';
-      $shopArmor.appendChild(shopRow('armor', 'Armeria del Crocevia',
-        '+' + (meta.armor * 10) + ' vita, -' + (meta.armor * 2) + '% danni', meta.armor, ARM_MAX, armorCost(),
-        function () { meta.armor++; }));
-    }
+  function rackRow(id) {
+    var rw = RACK[id];
+    var owned = !!meta.unlocked[id];
+    var equipped = meta.pick === id;
 
-    if ($shopFountain) {
-      $shopFountain.innerHTML = '';
-      Object.keys(META_TALENTS).forEach(function (id) {
-        var t = META_TALENTS[id];
-        var lvl = meta.talents[id] || 0;
-        var cost = lvl >= t.max ? 0 : t.cost[lvl];
-        $shopFountain.appendChild(shopRow(t.icon, t.name, t.desc, lvl, t.max, cost, function () {
-          meta.talents[id] = lvl + 1;
-        }));
+    var row = document.createElement('div');
+    row.className = equipped ? 'shop-row on' : 'shop-row';
+
+    var ic = iconCanvas(rw.icon);
+    if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
+
+    var txt = document.createElement('div');
+    txt.className = 'shop-txt';
+    txt.innerHTML = '<b>' + rw.name + '</b><span>' + rw.desc + ' <em>' + rw.hp + ' vita</em></span>';
+    row.appendChild(txt);
+
+    var btn = document.createElement('button');
+    if (equipped) {
+      btn.className = 'buy off';
+      btn.textContent = 'USATA';
+    } else if (owned) {
+      btn.className = 'buy';
+      btn.textContent = 'USA';
+      btn.addEventListener('click', function () {
+        meta.pick = id;
+        saveMeta();
+        renderStation(HUB.open);
+        sfx.pick();
       });
+    } else {
+      btn.className = meta.shards < rw.cost ? 'buy off' : 'buy';
+      btn.textContent = String(rw.cost);
+      btn.addEventListener('click', function () {
+        if (meta.shards < rw.cost) { return; }
+        meta.shards -= rw.cost;
+        meta.unlocked[id] = 1;
+        meta.pick = id;
+        saveMeta();
+        renderStation(HUB.open);
+        sfx.pick();
+      });
+    }
+    row.appendChild(btn);
+    return row;
+  }
+
+  // ===================================================================
+  //  IL CROCEVIA — mappa camminabile: due vendor, fontana, uscita
+  // ===================================================================
+  var HUB_W = 452, HUB_H = 828, HUB_WALL = 54, HUB_SPEED = 178;
+
+  var HUB = {
+    x: 226, y: 604, face: 1, moving: false,
+    cx: 0, cy: 0, camReady: false,
+    near: null, open: null, t: 0, embers: [],
+    interactT: 0, hintT: 0
+  };
+
+  var HUB_STATIONS = [
+    { id: 'garrosh', icon: 'wblade', name: 'ARSENALE DI GUERRA', kind: 'forge',
+      sub: 'Garrosh vende lame e tempra l acciaio: quello che compri non lo perdi piu.',
+      x: 340, y: 264, ax: 336, ay: 332, npc: 'garrosh', talk: 'La forza non chiede permesso.' },
+    { id: 'lich', icon: 'wblade', name: 'IL PATTO GELIDO', kind: 'throne',
+      sub: 'Il Re Lich baratta vita, armatura e talenti che restano oltre la morte.',
+      x: 100, y: 264, ax: 104, ay: 332, npc: 'lichking', talk: 'Anche tu tornerai, come tutti.' },
+    { id: 'fountain', icon: 'vitality', name: 'FONTANA FEL', kind: 'fountain',
+      sub: 'L acqua ricorda ogni caduta: qui vedi chi sei diventato.',
+      x: 220, y: 468, ax: 220, ay: 526, npc: null, talk: '' },
+    { id: 'gate', icon: 'glaive', name: 'USCITA', kind: 'gate', gate: true,
+      sub: 'Oltre il varco scegli la modalita e parti per Azeroth.',
+      x: 220, y: 736, ax: 220, ay: 652, npc: null, talk: '' }
+  ];
+
+  var HUB_DECOR = [
+    { kind: 'statue', x: 220, y: 150 },
+    { kind: 'banner', x: 84, y: 66 }, { kind: 'banner', x: 220, y: 66 }, { kind: 'banner', x: 356, y: 66 },
+    { kind: 'torch', x: 56, y: 196 }, { kind: 'torch', x: 396, y: 196 },
+    { kind: 'torch', x: 56, y: 470 }, { kind: 'torch', x: 396, y: 470 },
+    { kind: 'torch', x: 152, y: 66 }, { kind: 'torch', x: 288, y: 66 },
+    { kind: 'brazier', x: 132, y: 748 }, { kind: 'brazier', x: 308, y: 748 },
+    { kind: 'crate', x: 72, y: 556 }, { kind: 'crate', x: 104, y: 572 },
+    { kind: 'barrel', x: 378, y: 560 }, { kind: 'barrel', x: 402, y: 542 },
+    { kind: 'crystal', x: 58, y: 392 }, { kind: 'crystal', x: 86, y: 380 },
+    { kind: 'crystal', x: 366, y: 392 }, { kind: 'crystal', x: 394, y: 380 },
+    { kind: 'rug', x: 220, y: 468 }
+  ];
+
+  var HUB_SOLIDS = [
+    { x: 340, y: 250, w: 66, h: 32 },
+    { x: 100, y: 246, w: 60, h: 32 },
+    { x: 220, y: 452, w: 92, h: 44 },
+    { x: 220, y: 722, w: 112, h: 30 },
+    { x: 220, y: 150, w: 50, h: 26 },
+    { x: 72, y: 564, w: 26, h: 20 }, { x: 104, y: 580, w: 24, h: 18 },
+    { x: 378, y: 568, w: 24, h: 20 }, { x: 402, y: 550, w: 24, h: 20 },
+    { x: 132, y: 754, w: 26, h: 18 }, { x: 308, y: 754, w: 26, h: 18 }
+  ];
+
+  var HUB_NPC_ART = {
+    garrosh: {
+      w: 20, h: 26,
+      pal: { K: '#12160f', S: '#6d8a3c', s: '#516a2a', H: '#1b1b18', h: '#0d0d0b',
+        C: '#8f2222', c: '#561212', M: '#4d5360', m: '#2b2f39', G: '#c9a94a',
+        T: '#e8e8d8', E: '#ff6a4a' },
+      rows: [
+        '......KKKKKKKK......',
+        '.....KHHHHHHHHK.....',
+        '....KHHSSSSSSHHK....',
+        '....KHSSSSSSSSHK....',
+        '....KhSSEESSEEShK...',
+        '....KhSSSSSSSSShK...',
+        '....KSSKTSSKTSSK....',
+        '....KSSSSSSSSSSK....',
+        '.....KKSSSSSSKK.....',
+        '......KKKKKKKK......',
+        '..KKKMMMMMMMMMMKKK..',
+        '.KMMMCCCCCCCCCCMMMK.',
+        '.KMMCCCCCGGCCCCCMMK.',
+        '.KMCCCCCCCCCCCCCCMK.',
+        '.KMCCCCCGGGGCCCCCMK.',
+        '.KMCCCCCCCCCCCCCCMK.',
+        '..KCCCCCCCCCCCCCCK..',
+        '..KCCCKKKKKKKKCCCK..',
+        '..KcccK......KcccK..',
+        '..KcccK......KcccK..',
+        '..KCCCK......KCCCK..',
+        '..KCCCK......KCCCK..',
+        '..KCCCK......KCCCK..',
+        '..KmmmK......KmmmK..',
+        '..KmmmK......KmmmK..',
+        '..KKKKK......KKKKK..'
+      ]
+    },
+    lichking: {
+      w: 20, h: 26,
+      pal: { K: '#0a0e15', M: '#4a5468', m: '#2a3242', I: '#8fb8d8', i: '#4d7088',
+        G: '#7fe8ff', E: '#d8f8ff' },
+      rows: [
+        '......KKKKKKKK......',
+        '.....KMMMMMMMMK.....',
+        '....KMMmmmmmmMMK....',
+        '....KMKIIIIIIKMK....',
+        '....KMKIEIIEIKMK....',
+        '....KMMKIIIIKMMK....',
+        '.....KMMKKKKMMK.....',
+        '..KKKKMMMMMMMMKKKK..',
+        '.KMMMIIMMMMMMIIMMMK.',
+        '.KMMIIIIIIIIIIIIMMK.',
+        '.KMIIIIKKKKKKIIIIMK.',
+        '.KMIIIKKGGGGKKIIIMK.',
+        '.KMIIIIIIIIIIIIIIMK.',
+        '.KMMIIIIIIIIIIIIMMK.',
+        '..KIIIKKKKKKKKIIIK..',
+        '..KiiiK......KiiiK..',
+        '..KiiiK......KiiiK..',
+        '..KiiiK......KiiiK..',
+        '..KMMMK......KMMMK..',
+        '..KMMMK......KMMMK..',
+        '..KKKKK......KKKKK..'
+      ]
+    }
+  };
+
+  var npcCanvas = {};
+  var statueCanvas = null;
+  var hubT = 0;
+
+  function hubBuildSprite(def) {
+    var c = document.createElement('canvas');
+    c.width = def.w;
+    c.height = def.h;
+    var cc = c.getContext('2d');
+    if (!cc) { return c; }
+    for (var y = 0; y < def.h; y++) {
+      var row = def.rows[y] || '';
+      for (var x = 0; x < def.w; x++) {
+        var col = def.pal[row.charAt(x)];
+        if (!col) { continue; }
+        cc.fillStyle = col;
+        cc.fillRect(x, y, 1, 1);
+      }
+    }
+    return c;
+  }
+
+  function hubBuildStatue() {
+    var pal = { K: '#151a26', w: '#2c3444', W: '#4a5568', v: '#5c6a80',
+      p: '#3c4858', P: '#54627a', q: '#242c3a', g: '#7ceb3a',
+      G: '#b8ff8a', h: '#46536a', d: '#1c222e', r: '#2a3442' };
+    var c = document.createElement('canvas');
+    c.width = HERO_W;
+    c.height = HERO_H;
+    var cc = c.getContext('2d');
+    if (!cc) { return c; }
+    for (var y = 0; y < HERO_H; y++) {
+      var row = HERO_SPRITE[y] || '';
+      for (var x = 0; x < HERO_W; x++) {
+        var col = pal[row.charAt(x)];
+        if (!col) { continue; }
+        cc.fillStyle = col;
+        cc.fillRect(x, y, 1, 1);
+      }
+    }
+    return c;
+  }
+
+  function hubBuildArt() {
+    for (var id in HUB_NPC_ART) { npcCanvas[id] = hubBuildSprite(HUB_NPC_ART[id]); }
+    statueCanvas = hubBuildStatue();
+  }
+
+  function hubStation(id) {
+    for (var i = 0; i < HUB_STATIONS.length; i++) {
+      if (HUB_STATIONS[i].id === id) { return HUB_STATIONS[i]; }
+    }
+    return null;
+  }
+
+  function hubClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function hubEnter() {
+    S.mode = 'hub';
+    HUB.near = null;
+    HUB.open = null;
+    HUB.embers = [];
+    HUB.camReady = false;
+    $station.classList.add('hidden');
+    $over.classList.add('hidden');
+    $levelup.classList.add('hidden');
+    initAudio();
+  }
+
+  function hubRespawn() {
+    HUB.x = 226;
+    HUB.y = 604;
+    HUB.face = 1;
+    hubEnter();
+  }
+
+  function hubNearest() {
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < HUB_STATIONS.length; i++) {
+      var st = HUB_STATIONS[i];
+      var dx = st.ax - HUB.x, dy = st.ay - HUB.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 96 && d < bestD) { best = st; bestD = d; }
+    }
+    return best;
+  }
+
+  function hubInteract() {
+    var st = HUB.near || hubNearest();
+    if (!st) { return; }
+    openStation(st.id);
+  }
+
+  function updateHub(dt) {
+    HUB.t += dt;
+    var mx = 0, my = 0;
+    if (keys['ArrowLeft'] || keys['a'] || keys['A']) { mx -= 1; }
+    if (keys['ArrowRight'] || keys['d'] || keys['D']) { mx += 1; }
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) { my -= 1; }
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) { my += 1; }
+    if (joystick.active) {
+      var jx = (joystick.x - joystick.ox) / 46;
+      var jy = (joystick.y - joystick.oy) / 46;
+      var jl = Math.sqrt(jx * jx + jy * jy);
+      if (jl > 1) { jx /= jl; jy /= jl; jl = 1; }
+      if (jl > 0.14) { mx = jx; my = jy; }
+    }
+    var ml = Math.sqrt(mx * mx + my * my);
+    if (ml > 1) { mx /= ml; my /= ml; ml = 1; }
+    HUB.moving = ml > 0.12;
+
+    if (HUB.moving) {
+      if (Math.abs(mx) > 0.2) { HUB.face = mx > 0 ? 1 : -1; }
+      var nx = HUB.x + mx * HUB_SPEED * dt;
+      var ny = HUB.y + my * HUB_SPEED * dt;
+      var r = 11;
+      for (var i = 0; i < HUB_SOLIDS.length; i++) {
+        var s = HUB_SOLIDS[i];
+        var hit = nx + r > s.x - s.w / 2 && nx - r < s.x + s.w / 2 &&
+          ny + r > s.y - s.h && ny - r < s.y;
+        if (!hit) { continue; }
+        var wasOutX = HUB.x - r >= s.x + s.w / 2 || HUB.x + r <= s.x - s.w / 2;
+        var wasOutY = HUB.y - r >= s.y || HUB.y + r <= s.y - s.h;
+        if (wasOutX) { nx = HUB.x; } else if (wasOutY) { ny = HUB.y; }
+      }
+      HUB.x = hubClamp(nx, HUB_WALL + 14, HUB_W - HUB_WALL - 14);
+      HUB.y = hubClamp(ny, HUB_WALL + 34, HUB_H - 46);
+    }
+
+    HUB.near = hubNearest();
+    HUB.hintT += dt;
+
+    if (HUB.embers.length < 30 && Math.random() < dt * 12) {
+      HUB.embers.push({
+        x: 100 + Math.random() * (HUB_W - 200),
+        y: HUB_H - 140 - Math.random() * 260,
+        vy: -7 - Math.random() * 16,
+        vx: (Math.random() - 0.5) * 7,
+        life: 2.6 + Math.random() * 3,
+        s: Math.random() < 0.28 ? 2 : 1
+      });
+    }
+    for (var e = HUB.embers.length - 1; e >= 0; e--) {
+      var p = HUB.embers[e];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) { HUB.embers.splice(e, 1); }
+    }
+
+    var tx = HUB_W > W ? hubClamp(HUB.x - W / 2, 0, HUB_W - W) : (HUB_W - W) / 2;
+    var ty = HUB_H > H ? hubClamp(HUB.y - H / 2 + 16, 0, HUB_H - H) : (HUB_H - H) / 2;
+    if (!HUB.camReady) {
+      HUB.cx = tx; HUB.cy = ty; HUB.camReady = true;
+    } else {
+      HUB.cx += (tx - HUB.cx) * Math.min(1, dt * 7);
+      HUB.cy += (ty - HUB.cy) * Math.min(1, dt * 7);
     }
   }
 
+  function hubShadow(x, y, w) {
+    g2.fillStyle = 'rgba(3,5,12,0.5)';
+    g2.beginPath();
+    g2.ellipse(x, y, w, w * 0.4);
+    g2.fill();
+  }
+
+  function hubBox(x, y, w, h, fill, edge) {
+    g2.fillStyle = edge || '#0f1119';
+    g2.fillRect(x, y, w, h);
+    g2.fillStyle = fill;
+    g2.fillRect(x + 1, y + 1, w - 2, h - 2);
+  }
+
+  function hubFloor() {
+    var camx = HUB.cx, camy = HUB.cy;
+    var tile = 62;
+    g2.fillStyle = '#080b14';
+    g2.fillRect(0, 0, W, H);
+
+    var x0 = Math.floor(camx / tile) - 1, y0 = Math.floor(camy / tile) - 1;
+    var cols = Math.ceil(W / tile) + 3, rows = Math.ceil(H / tile) + 3;
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        var gx = x0 + tx, gy = y0 + ty;
+        var wx = gx * tile, wy = gy * tile;
+        var sx = Math.round(wx - camx), sy = Math.round(wy - camy);
+        var h = hash2(gx, gy);
+        var inRoom = wx >= HUB_WALL - tile && wx < HUB_W - HUB_WALL &&
+          wy >= HUB_WALL - tile && wy < HUB_H - HUB_WALL;
+        if (!inRoom) {
+          g2.fillStyle = h > 0.5 ? '#111524' : '#0d111d';
+          g2.fillRect(sx, sy, tile, tile);
+          g2.fillStyle = 'rgba(255,255,255,0.02)';
+          g2.fillRect(sx + 2, sy + 2, tile - 4, 2);
+          continue;
+        }
+        g2.fillStyle = h > 0.52 ? '#232333' : (h > 0.2 ? '#1d1e2c' : '#181926');
+        g2.fillRect(sx + 1, sy + 1, tile - 3, tile - 3);
+        g2.fillStyle = 'rgba(255,255,255,0.032)';
+        g2.fillRect(sx + 2, sy + 2, tile - 5, 2);
+        var d = hash2(gx * 5 + 3, gy * 11 + 7);
+        if (d > 0.74) {
+          g2.fillStyle = '#13141d';
+          g2.fillRect(sx + 9, sy + 13, tile - 24, 3);
+          g2.fillRect(sx + 15, sy + 32, tile - 38, 2);
+        } else if (d < 0.18) {
+          g2.fillStyle = 'rgba(124,235,58,0.10)';
+          g2.fillRect(sx + 8, sy + 18, 9, 3);
+          g2.fillRect(sx + 19, sy + 22, 6, 2);
+        }
+        if (d > 0.91) {
+          g2.fillStyle = '#0e0f17';
+          g2.fillRect(sx + 20, sy + 20, 6, 6);
+          g2.fillStyle = 'rgba(124,235,58,0.18)';
+          g2.fillRect(sx + 21, sy + 21, 3, 3);
+        }
+      }
+    }
+
+    var lx = HUB_WALL - camx, rx = HUB_W - HUB_WALL - camx;
+    var ty2 = HUB_WALL - camy, by2 = HUB_H - HUB_WALL - camy;
+    g2.fillStyle = 'rgba(6,8,14,0.55)';
+    if (lx > 0) { g2.fillRect(0, 0, lx, H); }
+    if (rx < W) { g2.fillRect(rx, 0, W - rx, H); }
+    if (ty2 > 0) { g2.fillRect(0, 0, W, ty2); }
+    if (by2 < H) { g2.fillRect(0, by2, W, H - by2); }
+
+    g2.fillStyle = 'rgba(124,235,58,0.10)';
+    if (lx > 0) { g2.fillRect(lx - 3, 0, 3, H); }
+    if (rx < W) { g2.fillRect(rx, 0, 3, H); }
+    if (ty2 > 0) { g2.fillRect(0, ty2 - 3, W, 3); }
+    if (by2 < H) { g2.fillRect(0, by2, W, 3); }
+
+    var path = HUB_W / 2 - camx;
+    g2.fillStyle = 'rgba(124,235,58,0.05)';
+    g2.fillRect(path - 46, 0, 92, H);
+    g2.fillStyle = 'rgba(124,235,58,0.10)';
+    g2.fillRect(path - 46, 0, 2, H);
+    g2.fillRect(path + 44, 0, 2, H);
+  }
+
+  function drawHubStatue(x, y) {
+    hubShadow(x, y + 6, 30);
+    hubBox(x - 26, y - 16, 52, 22, '#2a2c3c', '#101219');
+    hubBox(x - 22, y - 26, 44, 12, '#31343f', '#101219');
+    g2.fillStyle = 'rgba(124,235,58,0.16)';
+    g2.fillRect(x - 20, y - 24, 40, 2);
+    if (statueCanvas) {
+      var w = HERO_W * SPRITE_SCALE, h = HERO_H * SPRITE_SCALE;
+      g2.globalAlpha = 0.86;
+      g2.drawImage(statueCanvas, Math.round(x - w / 2), Math.round(y - 26 - h), w, h);
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function drawHubFountain(x, y) {
+    hubShadow(x, y + 8, 54);
+    g2.fillStyle = 'rgba(124,235,58,0.10)';
+    g2.beginPath(); g2.ellipse(x, y + 6, 62, 26); g2.fill();
+
+    hubBox(x - 46, y - 30, 92, 40, '#2c2e3e', '#0e1018');
+    g2.fillStyle = '#3b3f52';
+    g2.fillRect(x - 44, y - 28, 88, 5);
+    hubBox(x - 40, y - 24, 80, 30, '#123028', '#0a1a16');
+    g2.fillStyle = 'rgba(124,235,58,0.55)';
+    g2.fillRect(x - 38, y - 22, 76, 3);
+    g2.fillStyle = '#3fe08a';
+    g2.fillRect(x - 36, y - 14, 72, 16);
+    g2.fillStyle = 'rgba(180,255,214,0.7)';
+    for (var i = 0; i < 5; i++) {
+      var ph = Math.sin(hubT * 1.6 + i * 1.3);
+      var wx = x - 30 + i * 15 + Math.sin(hubT * 1.1 + i) * 3;
+      g2.fillRect(wx, y - 12 + ph * 2, 6, 2);
+    }
+    hubBox(x - 10, y - 52, 20, 30, '#33364a', '#0e1018');
+    hubBox(x - 7, y - 50, 14, 26, '#454a63', '#232838');
+    g2.fillStyle = '#7ceb3a';
+    g2.fillRect(x - 4, y - 62, 8, 12);
+    g2.fillStyle = '#ceff82';
+    g2.fillRect(x - 2, y - 60, 4, 8);
+    g2.fillStyle = 'rgba(124,235,58,0.16)';
+    g2.beginPath(); g2.arc(x, y - 58, 24 + Math.sin(hubT * 2) * 3, 0, TAU); g2.fill();
+
+    for (var k = 0; k < 8; k++) {
+      var t2 = (hubT * 0.7 + k * 0.37) % 1;
+      var dx = (k - 3.5) * 9;
+      var dy = -34 - t2 * 26;
+      g2.fillStyle = 'rgba(124,235,58,' + (0.6 * (1 - t2)).toFixed(2) + ')';
+      g2.fillRect(x + dx * (0.4 + t2 * 0.5), y + dy, 2, 3);
+    }
+  }
+
+  function drawHubForge(x, y) {
+    hubShadow(x, y + 6, 42);
+    hubBox(x - 36, y - 42, 72, 48, '#2e303f', '#0d0f17');
+    g2.fillStyle = '#3d4154';
+    g2.fillRect(x - 34, y - 40, 68, 4);
+    hubBox(x - 20, y - 30, 40, 26, '#150c08', '#0a0605');
+    var fl = Math.sin(hubT * 9) * 2 + Math.sin(hubT * 15.7) * 1.4;
+    g2.fillStyle = '#ff5a1e';
+    g2.fillRect(x - 16, y - 16 + fl * 0.3, 32, 14);
+    g2.fillStyle = '#ffae3c';
+    g2.fillRect(x - 12, y - 21 - Math.abs(fl), 24, 11);
+    g2.fillStyle = '#ffe89a';
+    g2.fillRect(x - 7, y - 17 - Math.abs(fl) * 1.4, 14, 6);
+    g2.fillStyle = 'rgba(255,140,40,0.13)';
+    g2.beginPath(); g2.arc(x, y - 17, 38 + Math.abs(fl) * 2, 0, TAU); g2.fill();
+
+    hubBox(x - 11, y - 72, 22, 32, '#33364a', '#0e1018');
+    hubBox(x - 8, y - 70, 16, 28, '#232630', '#14161f');
+    for (var i = 0; i < 4; i++) {
+      var t = (hubT * 0.5 + i * 0.25) % 1;
+      g2.fillStyle = 'rgba(160,160,180,' + (0.24 * (1 - t)).toFixed(2) + ')';
+      g2.fillRect(x - 2 + Math.sin((t + i) * 6) * 6, y - 76 - t * 34, 4, 4);
+    }
+
+    g2.fillStyle = '#122e0c'; g2.fillRect(x - 44, y - 6, 4, 34);
+    g2.fillStyle = '#7ceb3a'; g2.fillRect(x - 46, y - 12, 8, 7);
+    g2.fillStyle = '#ceff82'; g2.fillRect(x - 44, y - 10, 3, 4);
+    g2.fillStyle = '#2a2a38'; g2.fillRect(x + 36, y - 8, 4, 32);
+    g2.fillStyle = '#b8c4d4'; g2.fillRect(x + 34, y - 14, 8, 7);
+    g2.fillStyle = '#6c7a90'; g2.fillRect(x + 30, y + 22, 16, 4);
+
+    hubBox(x + 28, y - 18, 28, 14, '#3a3f52', '#0e1018');
+    g2.fillStyle = '#4c5468';
+    g2.fillRect(x + 30, y - 24, 24, 8);
+    g2.fillStyle = '#6c7a90';
+    g2.fillRect(x + 32, y - 26, 20, 3);
+    g2.fillStyle = '#8f7434';
+    g2.fillRect(x + 39, y - 36, 4, 12);
+    g2.fillStyle = '#c9a94a';
+    g2.fillRect(x + 34, y - 41, 16, 7);
+    g2.fillStyle = '#5a3d22';
+    g2.fillRect(x + 41, y - 34, 2, 10);
+  }
+
+  function drawHubThrone(x, y) {
+    g2.fillStyle = 'rgba(120,200,255,0.10)';
+    g2.beginPath(); g2.ellipse(x, y + 6, 58, 24); g2.fill();
+    hubShadow(x, y + 8, 44);
+    hubBox(x - 34, y - 10, 68, 16, '#1b2430', '#0a0e14');
+    g2.fillStyle = '#2a3a4c';
+    g2.fillRect(x - 32, y - 8, 64, 3);
+    hubBox(x - 28, y - 88, 56, 80, '#26313f', '#0a0e14');
+    g2.fillStyle = '#33424f';
+    g2.fillRect(x - 26, y - 86, 52, 4);
+    g2.fillStyle = '#1b2530';
+    g2.fillRect(x - 22, y - 78, 44, 60);
+    g2.fillStyle = '#152029';
+    g2.fillRect(x - 18, y - 74, 36, 52);
+
+    g2.fillStyle = '#7fa8c8';
+    g2.fillRect(x - 30, y - 96, 6, 14);
+    g2.fillRect(x + 24, y - 96, 6, 14);
+    g2.fillStyle = '#d8f8ff';
+    g2.fillRect(x - 28, y - 94, 2, 8);
+    g2.fillRect(x + 26, y - 94, 2, 8);
+
+    for (var i = 0; i < 6; i++) {
+      var h = 10 + ((i * 7 + Math.floor(hubT * 6)) % 16);
+      g2.fillStyle = 'rgba(127,232,255,' + (0.30 + (i % 3) * 0.12).toFixed(2) + ')';
+      g2.fillRect(x - 24 + i * 9, y - 74, 3, h);
+    }
+    g2.fillStyle = 'rgba(127,232,255,0.14)';
+    g2.beginPath(); g2.arc(x, y - 52, 26 + Math.sin(hubT * 1.8) * 3, 0, TAU); g2.fill();
+
+    g2.fillStyle = '#1c2a36';
+    g2.fillRect(x + 44, y - 70, 6, 70);
+    g2.fillStyle = '#7fa8c8';
+    g2.fillRect(x + 41, y - 98, 12, 30);
+    g2.fillStyle = '#d8f8ff';
+    g2.fillRect(x + 45, y - 96, 4, 22);
+    g2.fillStyle = '#2a3a4c';
+    g2.fillRect(x + 36, y - 62, 22, 5);
+  }
+
+  function drawHubGate(x, y) {
+    g2.fillStyle = 'rgba(124,235,58,0.08)';
+    g2.beginPath(); g2.ellipse(x, y + 4, 88, 32); g2.fill();
+    hubShadow(x, y + 6, 60);
+    hubBox(x - 58, y - 88, 18, 94, '#2c3040', '#0c0e16');
+    hubBox(x + 40, y - 88, 18, 94, '#2c3040', '#0c0e16');
+    hubBox(x - 62, y - 98, 124, 16, '#343849', '#0c0e16');
+    g2.fillStyle = '#43485e';
+    g2.fillRect(x - 56, y - 84, 4, 86);
+    g2.fillRect(x + 52, y - 84, 4, 86);
+    g2.fillStyle = '#0b1410';
+    g2.fillRect(x - 40, y - 82, 80, 82);
+
+    for (var i = 0; i < 5; i++) {
+      var t = (hubT * 0.55 + i * 0.2) % 1;
+      g2.globalAlpha = 0.10 + t * 0.5;
+      g2.fillStyle = i % 2 ? '#7ceb3a' : '#b58bff';
+      g2.beginPath();
+      g2.ellipse(x, y - 44, 32 * (0.3 + t * 0.7), 38 * (0.3 + t * 0.7));
+      g2.fill();
+    }
+    g2.globalAlpha = 1;
+    g2.fillStyle = 'rgba(200,255,180,0.7)';
+    g2.beginPath(); g2.ellipse(x, y - 44, 11 + Math.sin(hubT * 3) * 2, 21); g2.fill();
+    for (var k = 0; k < 6; k++) {
+      var a = hubT * 1.4 + k * 1.047;
+      g2.fillStyle = 'rgba(124,235,58,0.8)';
+      g2.fillRect(x + Math.cos(a) * 25, y - 44 + Math.sin(a) * 29, 3, 3);
+    }
+    g2.fillStyle = '#7ceb3a';
+    g2.fillRect(x - 64, y - 100, 128, 3);
+  }
+
+  function drawHubBanner(x, y) {
+    g2.fillStyle = '#3a2a18';
+    g2.fillRect(x - 13, y - 6, 26, 3);
+    g2.fillStyle = '#2a1240';
+    g2.fillRect(x - 11, y - 4, 22, 40);
+    g2.fillStyle = '#3d1b5c';
+    g2.fillRect(x - 9, y - 2, 18, 36);
+    g2.fillStyle = '#7ceb3a';
+    g2.fillRect(x - 4, y + 6, 8, 8);
+    g2.fillStyle = '#ceff82';
+    g2.fillRect(x - 2, y + 8, 4, 4);
+    g2.fillStyle = '#6a3c14';
+    g2.fillRect(x - 11, y + 36, 22, 3);
+    g2.fillStyle = '#2a1240';
+    g2.fillRect(x - 1, y + 39, 3, 10);
+  }
+
+  function drawHubTorch(x, y) {
+    g2.fillStyle = '#2c2e3e';
+    g2.fillRect(x - 4, y - 2, 8, 12);
+    g2.fillStyle = '#4a4f64';
+    g2.fillRect(x - 2, y, 4, 8);
+    var f = Math.sin(hubT * 8 + x) * 1.5 + Math.sin(hubT * 13 + y) * 1;
+    g2.fillStyle = 'rgba(255,170,60,0.13)';
+    g2.beginPath(); g2.arc(x, y - 10, 22, 0, TAU); g2.fill();
+    g2.fillStyle = '#ff7a2a';
+    g2.fillRect(x - 4, y - 16 + f * 0.3, 8, 12);
+    g2.fillStyle = '#ffc650';
+    g2.fillRect(x - 2, y - 20 - Math.abs(f), 4, 12);
+    g2.fillStyle = '#fff3c0';
+    g2.fillRect(x - 1, y - 18 - Math.abs(f), 2, 6);
+  }
+
+  function drawHubCrate(x, y) {
+    hubShadow(x, y + 3, 14);
+    hubBox(x - 11, y - 20, 22, 21, '#4a3520', '#1a1208');
+    g2.fillStyle = '#5e4526';
+    g2.fillRect(x - 9, y - 18, 18, 3);
+    g2.fillStyle = '#3a2a18';
+    g2.fillRect(x - 9, y - 10, 18, 2);
+    g2.fillRect(x - 2, y - 19, 4, 19);
+  }
+
+  function drawHubBarrel(x, y) {
+    hubShadow(x, y + 3, 13);
+    hubBox(x - 10, y - 22, 20, 23, '#4a3520', '#1a1208');
+    g2.fillStyle = '#6e5230';
+    g2.fillRect(x - 8, y - 20, 16, 4);
+    g2.fillStyle = '#2f3a46';
+    g2.fillRect(x - 10, y - 16, 20, 2);
+    g2.fillRect(x - 10, y - 6, 20, 2);
+  }
+
+  function drawHubBrazier(x, y) {
+    hubShadow(x, y + 3, 15);
+    hubBox(x - 8, y - 16, 16, 14, '#3a3f52', '#0e1018');
+    g2.fillStyle = '#4c5468';
+    g2.fillRect(x - 12, y - 20, 24, 6);
+    var f = Math.sin(hubT * 7 + x) * 2;
+    g2.fillStyle = 'rgba(255,150,40,0.12)';
+    g2.beginPath(); g2.arc(x, y - 24, 26, 0, TAU); g2.fill();
+    g2.fillStyle = '#ff6a1e';
+    g2.fillRect(x - 6, y - 28 + f * 0.2, 12, 10);
+    g2.fillStyle = '#ffb340';
+    g2.fillRect(x - 4, y - 32 - Math.abs(f) * 0.5, 8, 10);
+    g2.fillStyle = '#fff0b8';
+    g2.fillRect(x - 2, y - 30 - Math.abs(f) * 0.6, 4, 6);
+  }
+
+  function drawHubCrystal(x, y) {
+    g2.fillStyle = 'rgba(124,235,58,0.12)';
+    g2.beginPath(); g2.arc(x, y - 8, 14, 0, TAU); g2.fill();
+    g2.fillStyle = '#1c4a12';
+    g2.fillRect(x - 1, y - 10, 3, 10);
+    g2.fillStyle = '#7ceb3a';
+    g2.fillRect(x - 5, y - 22, 6, 14);
+    g2.fillStyle = '#ceff82';
+    g2.fillRect(x - 4, y - 20, 2, 6);
+    g2.fillStyle = '#4aa826';
+    g2.fillRect(x + 3, y - 16, 5, 9);
+    g2.fillStyle = '#b58bff';
+    g2.fillRect(x + 4, y - 14, 2, 4);
+  }
+
+  function hubDrawProp(d) {
+    var x = d.x - HUB.cx, y = d.y - HUB.cy;
+    if (x < -140 || y < -170 || x > W + 140 || y > H + 140) { return; }
+    switch (d.kind) {
+      case 'statue': drawHubStatue(x, y); break;
+      case 'fountain': drawHubFountain(x, y); break;
+      case 'forge': drawHubForge(x, y); break;
+      case 'throne': drawHubThrone(x, y); break;
+      case 'gate': drawHubGate(x, y); break;
+      case 'banner': drawHubBanner(x, y); break;
+      case 'torch': drawHubTorch(x, y); break;
+      case 'crate': drawHubCrate(x, y); break;
+      case 'barrel': drawHubBarrel(x, y); break;
+      case 'brazier': drawHubBrazier(x, y); break;
+      case 'crystal': drawHubCrystal(x, y); break;
+      default: break;
+    }
+  }
+
+  function drawHubNpc(st) {
+    var img = npcCanvas[st.npc];
+    if (!img) { return; }
+    var def = HUB_NPC_ART[st.npc];
+    var x = st.ax - HUB.cx, y = st.ay - HUB.cy;
+    if (x < -90 || y < -110 || x > W + 90 || y > H + 90) { return; }
+    var bob = Math.sin(hubT * 1.8 + st.ax) * 1;
+    hubShadow(x, y + 2, 16);
+    if (HUB.near && HUB.near.id === st.id) {
+      g2.fillStyle = 'rgba(124,235,58,0.30)';
+      g2.beginPath(); g2.ellipse(x, y + 2, 22, 8); g2.fill();
+    }
+    var w = def.w * SPRITE_SCALE, h = def.h * SPRITE_SCALE;
+    g2.save();
+    if (st.npc === 'lichelse') { }
+    g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
+    g2.restore();
+
+    if (st.npc === 'garrosh') {
+      g2.fillStyle = '#2a2e38';
+      g2.fillRect(x - w / 2 - 10, y - h + 10, 4, h - 16);
+      g2.fillStyle = '#8f9098';
+      g2.fillRect(x - w / 2 - 16, y - h + 2, 16, 10);
+      g2.fillStyle = '#b8c4d4';
+      g2.fillRect(x - w / 2 - 14, y - h + 4, 12, 3);
+      g2.fillStyle = '#5a3d22';
+      g2.fillRect(x - w / 2 - 9, y - h + 12, 2, h - 20);
+    }
+    if (st.npc === 'lichking') {
+      g2.fillStyle = 'rgba(127,232,255,0.20)';
+      g2.beginPath(); g2.arc(x, y - h / 2, 22 + Math.sin(hubT * 2) * 2, 0, TAU); g2.fill();
+      g2.fillStyle = '#2a3a4c';
+      g2.fillRect(x + w / 2 + 2, y - h - 4, 4, h);
+      g2.fillStyle = '#7fa8c8';
+      g2.fillRect(x + w / 2 - 2, y - h - 22, 12, 20);
+      g2.fillStyle = '#d8f8ff';
+      g2.fillRect(x + w / 2 + 1, y - h - 20, 5, 14);
+      g2.fillStyle = '#2a3a4c';
+      g2.fillRect(x + w / 2 - 6, y - h + 2, 20, 4);
+    }
+  }
+
+  function drawHubHero() {
+    var x = HUB.x - HUB.cx, y = HUB.y - HUB.cy;
+    var bob = HUB.moving ? (Math.floor(HUB.t * 9) % 2) * SPRITE_SCALE : 0;
+    g2.fillStyle = 'rgba(3,5,12,0.5)';
+    g2.beginPath(); g2.arc(x, y + 14, 15, 0, TAU); g2.fill();
+    g2.fillStyle = 'rgba(124,235,58,0.10)';
+    g2.beginPath(); g2.arc(x, y, 24, 0, TAU); g2.fill();
+    var w = HERO_W * SPRITE_SCALE, h = HERO_H * SPRITE_SCALE;
+    if (HUB.face < 0) {
+      g2.save();
+      g2.translate(x * 2, 0);
+      g2.scale(-1, 1);
+      g2.drawImage(heroCanvas, Math.round(x - w / 2), Math.round(y - h / 2 + SPRITE_SCALE * 3 + bob), w, h);
+      g2.restore();
+    } else {
+      g2.drawImage(heroCanvas, Math.round(x - w / 2), Math.round(y - h / 2 + SPRITE_SCALE * 3 + bob), w, h);
+    }
+  }
+
+  function hubPrompt(x, y, label, accent) {
+    var w = textW(label, 1) + 8;
+    var bx = Math.round(x - w / 2), by = Math.round(y);
+    g2.fillStyle = 'rgba(6,9,18,0.9)';
+    g2.fillRect(bx - 1, by - 1, w + 2, 11);
+    g2.strokeStyle = accent;
+    g2.lineWidth = 1;
+    g2.beginPath();
+    g2.rect(bx - 0.5, by - 0.5, w + 1, 11);
+    g2.stroke();
+    pxText(label, bx + 4, by + 3, '#eaf2ff');
+  }
+
+  function renderHubWorld() {
+    g2.setTransform(1 / ART, 0, 0, 1 / ART, 0, 0);
+    g2.imageSmoothingEnabled = false;
+    hubT = HUB.t;
+
+    hubFloor();
+
+    var list = [];
+    for (var i = 0; i < HUB_DECOR.length; i++) {
+      list.push({ y: HUB_DECOR[i].y, kind: 'decor', d: HUB_DECOR[i] });
+    }
+    for (var s = 0; s < HUB_STATIONS.length; s++) {
+      var st = HUB_STATIONS[s];
+      list.push({ y: st.y, kind: 'prop', d: { kind: st.kind, x: st.x, y: st.y } });
+      if (st.npc) { list.push({ y: st.ay, kind: 'npc', d: st }); }
+    }
+    list.push({ y: HUB.y, kind: 'hero', d: null });
+    list.sort(function (a, b) { return a.y - b.y; });
+
+    for (var k = 0; k < list.length; k++) {
+      var it = list[k];
+      if (it.kind === 'hero') { drawHubHero(); }
+      else if (it.kind === 'npc') { drawHubNpc(it.d); }
+      else { hubDrawProp(it.d); }
+    }
+
+    for (var e = 0; e < HUB.embers.length; e++) {
+      var p = HUB.embers[e];
+      g2.globalAlpha = Math.min(1, p.life / 1.6) * 0.8;
+      g2.fillStyle = e % 3 ? '#7ceb3a' : '#b58bff';
+      g2.fillRect(Math.round(p.x - HUB.cx), Math.round(p.y - HUB.cy), p.s, p.s);
+    }
+    g2.globalAlpha = 1;
+
+    var near = HUB.near;
+    if (near && S.mode === 'hub') {
+      var lift = near.id === 'gate' ? 118 : (near.npc ? 74 : 84);
+      hubPrompt(near.x - HUB.cx, near.y - HUB.cy - lift, 'TAP', '#7ceb3a');
+    }
+
+    g2.setTransform(1, 0, 0, 1, 0, 0);
+    pxText('IL CROCEVIA', 6, 8, '#cfe0ff', 1);
+    g2.fillStyle = '#ffd76b';
+    g2.fillRect(AW - 50, 8, 4, 4);
+    pxText(String(meta.shards), AW - 43, 8, '#ffd76b', 1);
+
+    if (near) {
+      pxText(near.name, Math.round(AW / 2 - textW(near.name) / 2), AH - 20, '#ceff82', 1);
+    } else {
+      var hint = 'MUOVITI';
+      pxText(hint, Math.round(AW / 2 - textW(hint) / 2), AH - 20, '#7c8ab0', 1);
+    }
+
+    if (S.debug) {
+      pxText('FPS ' + Math.round(S.fps), 4, AH - 32, S.fps < 45 ? '#ff5c7a' : '#7ceb3a');
+    }
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(art, 0, 0, AW * ART, AH * ART);
+  }
+
+  function hubTapStation(cssX, cssY) {
+    var ax = cssX / ART, ay = cssY / ART;
+    for (var i = 0; i < HUB_STATIONS.length; i++) {
+      var st = HUB_STATIONS[i];
+      var x = st.x - HUB.cx, y = st.y - HUB.cy;
+      if (Math.abs(ax - x) < 62 && ay < y + 26 && ay > y - 120) { return st; }
+    }
+    return null;
+  }
+
+  function stSection(label) {
+    var d = document.createElement('div');
+    d.className = 'sec';
+    d.textContent = label;
+    return d;
+  }
+
+  function stNote(html) {
+    var p = document.createElement('p');
+    p.className = 'note';
+    p.innerHTML = html;
+    return p;
+  }
+
+  function stStat(label, value) {
+    var row = document.createElement('div');
+    row.className = 'statline';
+    row.innerHTML = '<span>' + label + '</span><b>' + value + '</b>';
+    return row;
+  }
+
+  function renderStation(id) {
+    var st = hubStation(id);
+    if (!st) { return; }
+    if ($hubShards) { $hubShards.textContent = String(meta.shards); }
+    $stTitle.textContent = st.name;
+    $stSub.textContent = st.sub;
+    $stIco.innerHTML = '';
+    var ico = iconCanvas(st.icon);
+    if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
+    $stBody.innerHTML = '';
+
+    if (id === 'garrosh') {
+      $stBody.appendChild(stSection('ARMI · COMPRI UNA VOLTA, RESTA'));
+      for (var ri = 0; ri < RACK_ORDER.length; ri++) {
+        $stBody.appendChild(rackRow(RACK_ORDER[ri]));
+      }
+      $stBody.appendChild(stSection('FUCINA · DANNO PERMANENTE'));
+      $stBody.appendChild(shopRow('wflame', 'Tempra di Garrosh',
+        '+' + (meta.weapon * 5) + '% danno su ogni abilita', meta.weapon, ARM_MAX, weaponCost(),
+        function () { meta.weapon++; }));
+      $stBody.appendChild(stNote('Danno attuale: <b>+' + (meta.weapon * 5 + (meta.talents.force || 0) * 6) + '%</b>.'));
+    } else if (id === 'lich') {
+      $stBody.appendChild(stSection('CARNE E ACCIAIO · VITA E ARMATURA'));
+      $stBody.appendChild(shopRow('armor', 'Patto del Re Lich',
+        '+' + (meta.armor * 10) + ' vita massima, -' + (meta.armor * 2) + '% danni subiti',
+        meta.armor, ARM_MAX, armorCost(), function () { meta.armor++; }));
+      $stBody.appendChild(stSection('TALENTI · RESTANO DOPO LA MORTE'));
+      for (var ti = 0; ti < TALENT_TIERS.length; ti++) {
+        (function (tier, tierIdx) {
+          var open = tierUnlocked(tierIdx);
+          var row = document.createElement('div');
+          row.className = open ? 'tier' : 'tier locked';
+          var lab = document.createElement('div');
+          lab.className = 'tier-label';
+          lab.textContent = tier.label;
+          row.appendChild(lab);
+          var nodes = document.createElement('div');
+          nodes.className = 'tier-nodes';
+          tier.ids.forEach(function (tid) {
+            var t = META_TALENTS[tid];
+            var lvl = meta.talents[tid] || 0;
+            var cost = lvl >= t.max ? 0 : t.cost[lvl];
+            nodes.appendChild(shopRow(t.icon, t.name, t.desc, lvl, t.max, cost, function () {
+              meta.talents[tid] = lvl + 1;
+            }, !open));
+          });
+          row.appendChild(nodes);
+          $stBody.appendChild(row);
+        })(TALENT_TIERS[ti], ti);
+      }
+    } else if (id === 'fountain') {
+      var rk = RACK[meta.pick] || RACK.glaive;
+      $stBody.appendChild(stSection('CHI SEI DIVENTATO'));
+      $stBody.appendChild(stStat('Arma', rk.name));
+      $stBody.appendChild(stStat('Abilita iniziale', WEAPONS[rk.ability].name));
+      $stBody.appendChild(stStat('Vita di partenza', rk.hp + metaMods().hp));
+      $stBody.appendChild(stStat('Danno permanente', '+' + Math.round((metaMods().dmg - 1) * 100) + '%'));
+      $stBody.appendChild(stStat('Armatura permanente', '-' + Math.round(metaMods().armor * 100) + '% danni'));
+      $stBody.appendChild(stStat('Talenti comprati', String(talentCount()) + ' / ' + talentMax()));
+      $stBody.appendChild(stStat('Record', fmtTime(best)));
+      $stBody.appendChild(stNote('Frammenti: <b>' + meta.shards + '</b>. Li guadagni uccidendo e sopravvivendo, li spendi qui.'));
+    } else if (id === 'gate') {
+      $stBody.appendChild(stSection('SCEGLI LA MODALITA'));
+      var modes = document.createElement('div');
+      modes.className = 'modes';
+      var b1 = document.createElement('button');
+      b1.className = 'play';
+      b1.textContent = 'STORIA · 10:00';
+      b1.addEventListener('click', function () { startRun('illidan', 'story'); });
+      modes.appendChild(b1);
+      var b2 = document.createElement('button');
+      b2.className = endlessUnlocked ? 'play ghost' : 'play ghost locked';
+      b2.textContent = endlessUnlocked ? 'ENDLESS' : 'ENDLESS · BLOCCATA';
+      b2.addEventListener('click', function () {
+        if (!endlessUnlocked) { return; }
+        startRun('illidan', 'endless');
+      });
+      modes.appendChild(b2);
+      $stBody.appendChild(modes);
+      $stBody.appendChild(stNote(endlessUnlocked
+        ? 'Cinque mondi in rotazione, nessuna fine.'
+        : 'Vinci la storia una volta per sbloccare Endless.'));
+      var rk2 = RACK[meta.pick] || RACK.glaive;
+      $stBody.appendChild(stSection('PARTI CON'));
+      $stBody.appendChild(stStat('Arma', rk2.name));
+      $stBody.appendChild(stStat('Vita', rk2.hp + metaMods().hp));
+      $stBody.appendChild(stStat('Frammenti', String(meta.shards)));
+    }
+  }
+
+  function talentCount() {
+    var n = 0, id;
+    for (id in meta.talents) { n += meta.talents[id] || 0; }
+    return n;
+  }
+
+  function talentMax() {
+    var n = 0, id;
+    for (id in META_TALENTS) { n += META_TALENTS[id].max; }
+    return n;
+  }
+
+  function openStation(id) {
+    HUB.open = id;
+    HUB.near = hubStation(id);
+    renderStation(id);
+    $station.classList.remove('hidden');
+    S.mode = 'station';
+    joystick.active = false;
+    joystick.id = null;
+    sfx.pick();
+  }
+
+  function closeStation() {
+    $station.classList.add('hidden');
+    S.mode = 'hub';
+    HUB.open = null;
+    joystick.active = false;
+    joystick.id = null;
+  }
   function refreshEndlessButton() {
     var b = document.getElementById('btn-endless');
     var lock = document.getElementById('endless-lock');
@@ -2173,23 +3379,11 @@
     if (lock) { lock.classList.toggle('hidden', endlessUnlocked); }
   }
 
-  var startBtns = document.querySelectorAll('[data-cls]');
-  for (var bi = 0; bi < startBtns.length; bi++) {
-    (function (btn) {
-      btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-mode') || 'story';
-        if (mode === 'endless' && !endlessUnlocked) { return; }
-        startRun(btn.getAttribute('data-cls'), mode);
-      });
-    })(startBtns[bi]);
-  }
+  if ($stClose) { $stClose.addEventListener('click', closeStation); }
 
   $over.addEventListener('click', function () {
     if (S.mode === 'over' || S.mode === 'win') {
-      $over.classList.add('hidden');
-      $start.classList.remove('hidden');
-      renderHub();
-      S.mode = 'menu';
+      hubRespawn();
     }
   });
 
@@ -2216,6 +3410,7 @@
     } else {
       S.lowT = 0;
     }
+    if (S.mode === 'hub') { updateHub(dt); }
     if (S.hitstop > 0 && S.mode === 'play') {
       S.hitstop -= dt;
       render();
@@ -2230,13 +3425,15 @@
   function boot() {
     heroCanvas = buildHeroCanvas();
     buildEnemyArt();
+    buildProjArt();
+    hubBuildArt();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
     try { S.tutorial = localStorage.getItem('azeroth.tutorial') === '1' ? 0 : 7; } catch (e) { S.tutorial = 7; }
     try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
     refreshEndlessButton();
-    renderHub();
     resize();
+    hubRespawn();
     cam.x = -W / 2;
     cam.y = -H / 2;
     requestAnimationFrame(frame);
@@ -2246,6 +3443,15 @@
     window.__AZ = {
       S: S,
       P: P,
+      hub: HUB,
+      stations: HUB_STATIONS,
+      openStation: openStation,
+      closeStation: closeStation,
+      hubInteract: hubInteract,
+      startRun: startRun,
+      meta: meta,
+      metaMods: metaMods,
+      saveMeta: saveMeta,
       counts: function () {
         return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
       },
