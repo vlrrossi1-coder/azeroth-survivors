@@ -52,11 +52,12 @@ function makeEl(tag) {
   return o;
 }
 
-function build(runSeconds, clsKey) {
+function build(runSeconds, clsKey, mode) {
   const ids = {};
-  const classButtons = ['illidan'].map((k) => {
+  const classButtons = ['story', 'endless'].map((m) => {
     const b = makeEl('button');
-    b.setAttribute('data-cls', k);
+    b.setAttribute('data-cls', 'illidan');
+    b.setAttribute('data-mode', m);
     return b;
   });
   let rafCb = null;
@@ -76,7 +77,7 @@ function build(runSeconds, clsKey) {
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame(f) { rafCb = f; return 1; },
     localStorage: {
-      _d: {},
+      _d: mode === 'endless' ? { 'azeroth.endless': '1' } : {},
       getItem(k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
       setItem(k, v) { this._d[k] = String(v); }
     },
@@ -99,7 +100,8 @@ function build(runSeconds, clsKey) {
   const levelup = ids['levelup'];
   const cardsEl = ids['cards'];
 
-  classButtons.find((b) => b.getAttribute('data-cls') === clsKey).click();
+  const chosen = classButtons.find((b) => b.getAttribute('data-mode') === mode) || classButtons[0];
+  chosen.click();
 
   const fire = (type, ev) => (canvas.listeners[type] || []).forEach((f) => f(ev));
   const pd = (x, y) => fire('pointerdown', { pointerId: 1, clientX: x, clientY: y, preventDefault() {} });
@@ -194,13 +196,14 @@ function build(runSeconds, clsKey) {
 
 const SECS = Number(process.argv[2] || 600);
 const RUNS = Number(process.argv[3] || 1);
+const MODE = process.argv[4] === 'endless' ? 'endless' : 'story';
 const rows = [];
 
 for (const cls of ['illidan']) {
   for (let r = 0; r < RUNS; r++) {
     const t0 = Date.now();
     try {
-      const res = build(SECS, cls);
+      const res = build(SECS, cls, MODE);
       res.ms = Date.now() - t0;
       rows.push(res);
     } catch (e) {

@@ -15,7 +15,14 @@ Apri l'URL del gioco in **Chrome o Safari** sul telefono: parte subito, a scherm
 - **Esperienza**: le gemme cadono dai nemici. Le sfere verdi curano.
 - **Livelli**: a ogni livello scegli 1 di 3 carte. Massimo 6 linee tra armi e passivi.
 - **Mondi**: quattro aree a tema che si susseguono ogni 2:30, con nemici diversi.
-- **Vittoria**: arriva a 10:00.
+- **Modalità**: **Storia** (10 minuti, vittoria a 10:00) e **Endless**, che si sblocca vincendo la storia
+  una volta: i cinque mondi ruotano all'infinito e la difficoltà continua a salire.
+- **Casse**: gli elite lasciano una cassa che regala subito un upgrade.
+
+### Evoluzioni
+
+Un'abilità al livello massimo può **evolvere** se possiedi il talento collegato almeno a livello 2
+(es. Warglaive + Rigenerazione). L'evoluzione dà +45% danno, ricarica più rapida e area maggiore.
 
 ### Abilità (armi automatiche)
 
@@ -29,7 +36,7 @@ Illidan ha già una rigenerazione demoniaca di base (0.35 vita/s); il talento la
 
 ### Mondi
 
-La corsa attraversa quattro mondi, uno ogni 2:30, ognuno con pavimento e mostri propri:
+La corsa attraversa cinque mondi, uno ogni 2:00, ognuno con pavimento e mostri propri:
 
 | Mondo | Nemici |
 | --- | --- |
@@ -37,8 +44,18 @@ La corsa attraversa quattro mondi, uno ogni 2:30, ognuno con pavimento e mostri 
 | Fel Outland | Felhound, Warlock, Kobold, Defias |
 | Corona di Ghiaccio | Lich, Felhound, Infernal, Warlock |
 | Tempio Nero | Abominio, Infernal, Lich, Warlock, Felhound |
+| Zangarmarsh | Murloc, Warlock, Lich, Abominio |
 
 Il boss è il **Signore del Terrore**, a 4:00 e a 8:00 (più forte il secondo).
+
+### Feel e comandi
+
+- **Pausa** e **mute** con i due pulsanti in basso a destra; pausa automatica quando esci dall'app.
+- **Hitstop** sui colpi pesanti, flash bianco al level up, flash rosso quando vieni colpito,
+  leggero knockback sui nemici, zoom quando entra il boss, suono diverso per ogni abilità.
+- **Qualità adattiva**: se il frame rate scende sotto i 46 fps le particelle vengono dimezzate.
+- **Tutorial**: la scritta "trascina per muoverti" appare solo al primo avvio.
+- **FPS**: apri l'URL con `?debug` per vederli nell'HUD.
 
 ### HUD
 
@@ -91,8 +108,9 @@ nearest-neighbor: da qui l'aspetto a blocchi netti.
 dipendenza. Un bot schiva nemici e proiettili e sceglie gli upgrade, poi stampa sopravvivenza, livello e kill.
 
 ```bash
-node tools/simulate.js        # 600s, una run
-node tools/simulate.js 300 3  # 300s, tre run
+node tools/simulate.js               # storia, 600s
+node tools/simulate.js 300 3         # 300s, tre run
+node tools/simulate.js 600 1 endless # modalità endless
 ```
 
 Il codice di debug (`window.__AZ`) si attiva solo con `?debug` nell'URL.
