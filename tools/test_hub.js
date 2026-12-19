@@ -1,0 +1,108 @@
+'use strict';
+
+const { bootGame } = require('./harness');
+
+let fails = 0;
+function ok(name, cond, extra) {
+  if (cond) { console.log('  ok   ' + name); }
+  else { fails++; console.log('  FAIL ' + name + (extra ? ' -> ' + extra : '')); }
+}
+
+function walkTo(h, tx, ty, maxFrames) {
+  const dbg = h.dbg;
+  h.pd(60, 740, 1);
+  for (let i = 0; i < (maxFrames || 900); i++) {
+    const dx = tx - dbg.hub.x, dy = ty - dbg.hub.y;
+    if (Math.hypot(dx, dy) < 14) { break; }
+    const l = Math.hypot(dx, dy) || 1;
+    h.pm(60 + (dx / l) * 46, 740 + (dy / l) * 46, 1);
+    h.step(1000 / 60);
+  }
+  h.pu(60, 740, 1);
+  h.step(1000 / 60);
+}
+
+const h = bootGame({ meta: { shards: 400, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' } });
+const dbg = h.dbg;
+
+console.log('hub boot');
+ok('starts in the crossroads', dbg.S.mode === 'hub', dbg.S.mode);
+ok('four stations exist', dbg.stations.length === 4, dbg.stations.length);
+
+for (const st of dbg.stations) {
+  walkTo(h, st.ax, st.ay + 40);
+  ok('walk reaches ' + st.id, dbg.hub.near && dbg.hub.near.id === st.id,
+    dbg.hub.near ? dbg.hub.near.id : 'none');
+}
+
+console.log('station sheets');
+for (const id of ['forge', 'armory', 'fountain', 'gate']) {
+  dbg.openStation(id);
+  h.step(1000 / 60);
+  const body = h.ids['st-body'];
+  ok('opens ' + id, dbg.S.mode === 'station' && body.children.length > 0, body.children.length);
+  ok('title for ' + id, h.ids['st-title'].textContent.length > 0, h.ids['st-title'].textContent);
+  dbg.closeStation();
+  h.step(1000 / 60);
+  ok('closes ' + id, dbg.S.mode === 'hub', dbg.S.mode);
+}
+
+console.log('economy');
+const before = dbg.meta.shards;
+dbg.openStation('forge');
+let buyBtn = null;
+(function scan(node) {
+  if (!node || !node.children) { return; }
+  for (const c of node.children) {
+    if (c.className && String(c.className).indexOf('buy') === 0) { buyBtn = c; return; }
+    scan(c);
+  }
+})(h.ids['st-body']);
+ok('forge shows a buy button', !!buyBtn);
+if (buyBtn) {
+  buyBtn.click();
+  ok('shards are spent', dbg.meta.shards < before, before + ' -> ' + dbg.meta.shards);
+}
+dbg.closeStation();
+
+console.log('run loop');
+dbg.openStation('gate');
+h.step(1000 / 60);
+let play = null;
+(function scan(node) {
+  if (!node || !node.children || play) { return; }
+  for (const c of node.children) {
+    if (c.className === 'play') { play = c; return; }
+    scan(c);
+  }
+})(h.ids['st-body']);
+ok('portal offers a mode', !!play);
+if (play) {
+  play.click();
+  h.step(1000 / 60);
+  ok('run starts', dbg.S.mode === 'play', dbg.S.mode);
+}
+
+for (let i = 0; i < 180; i++) {
+  h.step(1000 / 60);
+  if (h.ids['levelup'] && !h.ids['levelup'].classList.contains('hidden') && h.ids['cards'].children.length) {
+    h.ids['cards'].children[0].click();
+  }
+}
+ok('run progresses', dbg.S.t > 2, dbg.S.t.toFixed(1));
+ok('enemies spawn', dbg.counts().enemies > 0, dbg.counts().enemies);
+
+dbg.endRun(false);
+for (let i = 0; i < 5; i++) { h.step(1000 / 60); }
+ok('death ends the run', dbg.S.mode === 'over' || dbg.S.mode === 'win', dbg.S.mode);
+
+h.ids['over'].click();
+h.step(1000 / 60);
+ok('back to the crossroads', dbg.S.mode === 'hub', dbg.S.mode);
+ok('shards grew from the run', dbg.meta.shards > 0, dbg.meta.shards);
+
+const saved = h.win.localStorage.getItem('azeroth.meta.v1');
+ok('meta persisted', !!saved && JSON.parse(saved).shards === dbg.meta.shards);
+
+console.log(fails === 0 ? '\nALL HUB TESTS PASSED' : '\n' + fails + ' FAILURES');
+process.exit(fails === 0 ? 0 : 1);

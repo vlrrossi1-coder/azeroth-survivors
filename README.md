@@ -15,25 +15,34 @@ Apri l'URL del gioco in **Chrome o Safari** sul telefono: parte subito, a scherm
 - **Esperienza**: le gemme cadono dai nemici. Le sfere verdi curano.
 - **Livelli**: a ogni livello scegli 1 di 3 carte. Massimo 6 linee tra armi e passivi.
 - **Mondi**: quattro aree a tema che si susseguono ogni 2:30, con nemici diversi.
-- **Il Crocevia** (hub alla Hades): ci torni a ogni morte. Tre vendor spendono i **Frammenti** guadagnati in corsa —
-  tutto ciò che compri **resta tra le run**.
+- **Il Crocevia** (hub camminabile alla Hades): una piazzetta che attraversi a piedi, con due vendor, la fontana
+  e il portale. Ci torni a ogni morte e spendi i **Frammenti** guadagnati in corsa: quello che compri **resta**.
 - **Modalità**: **Storia** (10 minuti, vittoria a 10:00) e **Endless**, che si sblocca vincendo la storia
   una volta: i cinque mondi ruotano all'infinito e la difficoltà continua a salire.
 - **Casse**: gli elite lasciano una cassa che regala subito un upgrade.
 
 ### Il Crocevia
 
-| Vendor | Cosa dà | Costo |
+Non è un menu: è una scena di gioco. Illidan si muove col joystick (o WASD/frecce), la camera lo segue,
+i banchi hanno collisioni e si aprono solo quando gli sei davanti.
+
+| Posto | Chi | Cosa dà |
 | --- | --- | --- |
-| **Fucina delle Lame** | +5% danno permanente per livello (max 10) | 60 + 40 × livello |
-| **Armeria** | +10 vita e -2% danni subiti per livello (max 10) | 50 + 35 × livello |
-| **Fontana Fel** | sei talenti permanenti, 5 livelli ciascuno | 25–230 |
+| **Fucina delle Lame** (sinistra) | il Re Lich | rastrelliera delle armi (una volta sola, resta per sempre) e +5% danno permanente per livello |
+| **Armeria** (destra) | Garrosh | +10 vita massima e -2% danni subiti per livello (max 10) |
+| **Fontana Fel** (centro) | nessuno, parla l'acqua | albero dei talenti a tre gradi + la scheda di chi sei diventato |
+| **Portale del Fel** (in basso) | nessuno | selezione modalità: Storia o Endless |
+
+- Il **giro completo** è: Crocevia → portale → modalità → mondo → combattimento → level-up → boss o morte →
+  riepilogo → Crocevia → spesa → nuova corsa.
+- Torni dal portale dopo ogni morte, con i frammenti già accreditati; la spesa è immediata e persistente.
+- Ambientazione: pavimento a lastre, mura con torce e stendardi, statua di Illidan, mosaico fel, trophies,
+  rampicanti, casse, bracieri e braci che salgono. Ogni banco ha la sua luce (gelo a sinistra, fuoco a destra).
 
 Talenti della Fontana: Vigore (+12 vita), Furia (+6% danno), Alacrità (+4% velocità d'attacco),
 Prestanza (+3% movimento), Fame (+15% raccolta XP), Cupidigia (+10% frammenti).
 
 I frammenti si guadagnano a fine corsa: `uccisioni / 8 + secondi / 6 + 60 se vinci`, moltiplicati da Cupidigia.
-Per ora è **una sola valuta**, pensata per essere differenziata più avanti.
 
 ### Icone
 
@@ -101,13 +110,20 @@ un URL GitHub Pages va bene, `file://` no.
 ## Come è fatto
 
 ```
-index.html            schermate (titolo, level-up, game over) + CSS
-game.js               motore: mondo, camera, ondate, armi, XP, HUD
+index.html            canvas + fogli dei vendor, level-up, game over, CSS
+game.js               motore: Crocevia, mondi, camera, ondate, armi, XP, HUD
 hero.png              sprite 20x26 di Illidan (scalato in CSS, pixelated)
 sw.js                 cache offline
 manifest.webmanifest  metadati PWA
 icon-180/192/512.png  icone
-tools/simulate.js     simulatore di bilanciamento (opzionale, richiede Node)
+tools/simulate.js     simulatore di bilanciamento
+tools/test_hub.js     test del Crocevia e del giro completo (cammina, apre, compra, muore, torna)
+tools/shot.js         render headless di un frame in PNG (per guardare la scena senza browser)
+tools/sheet.js        tavola di sprite in PNG per rivedere l'arte da vicino
+tools/canvas.js       canvas software: fillRect, path, ellipse, stroke, drawImage
+tools/png.js          scrittore PNG (zlib) per gli screenshot
+tools/harness.js      DOM + canvas finti per far girare game.js dentro Node
+tools/npcgen.py       generatore degli sprite dei vendor (rettangoli + passata di contorno)
 ```
 
 ### Pixel art
@@ -138,4 +154,24 @@ AZ_META='{"shards":1000,"weapon":3,"armor":4,"talents":{"vigor":2}}' node tools/
 `AZ_META` inietta uno stato del Crocevia per verificare che i bonus permanenti arrivino davvero alla run
 (es. 160 → 224 vita massima con quei valori).
 
-Il codice di debug (`window.__AZ`) si attiva solo con `?debug` nell'URL.
+### Test del Crocevia
+
+```bash
+node tools/test_hub.js
+```
+
+Cammina fino a ogni banco verificando che l'interazione si armi, apre i quattro fogli, compra qualcosa
+controllando che i frammenti calino, entra nel portale, avvia la run, la fa finire e verifica il ritorno
+al Crocevia con i frammenti accreditati e il salvataggio persistito.
+
+### Guardare la scena senza browser
+
+```bash
+node tools/shot.js /tmp/hub.png hub 120      # Crocevia, 120 frame
+node tools/shot.js /tmp/play.png play 240    # combattimento
+node tools/shot.js /tmp/npc.png station forge forge
+node tools/sheet.js HUB_NPC_ART /tmp/npc.png 9
+```
+
+Il codice di debug (`window.__AZ`) si attiva solo con `?debug` nell'URL: espone `S`, `P`, `hub`,
+`stations`, `openStation`, `closeStation`, `startRun`, `endRun`, `meta`.

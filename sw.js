@@ -1,4 +1,4 @@
-const CACHE = 'azeroth-survivors-v5';
+const CACHE = 'azeroth-survivors-v6';
 const ASSETS = ['./', './index.html', './game.js', './hero.png', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
