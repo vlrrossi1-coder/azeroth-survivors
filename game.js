@@ -90,22 +90,49 @@
     magnet: { name: 'Richiamo', max: 5, desc: '+25% raccolta XP' },
     armor: { name: 'Armatura', max: 5, desc: '-7% danni subiti' },
     vitality: { name: 'Vitalità', max: 5, desc: '+20 vita massima' },
-    wisdom: { name: 'Sapienza', max: 5, desc: '+12% esperienza' }
+    wisdom: { name: 'Sapienza', max: 5, desc: '+12% esperienza' },
+    regen: { name: 'Rigenerazione', max: 5, desc: '+0.7 vita/s (base 0.35)' }
   };
 
   var CLASSES = {
-    illidan: { name: 'Illidan', start: 'glaive', hp: 140, speed: 164, line: 'Warglaive', note: 'Lame fel che tornano indietro' }
+    illidan: { name: 'Illidan', start: 'glaive', hp: 160, speed: 166, line: 'Warglaive', note: 'Lame fel che tornano indietro' }
   };
 
   var ENEMIES = {
-    ghoul: { r: 13, hp: 12, spd: 68, dmg: 8, xp: 1, col: '#7de07d', dark: '#2c5a33' },
-    wolf: { r: 11, hp: 9, spd: 96, dmg: 7, xp: 1, col: '#9fb0d6', dark: '#333c58' },
-    skeleton: { r: 12, hp: 20, spd: 70, dmg: 9, xp: 2, col: '#e8e6d8', dark: '#4a483c' },
-    brute: { r: 20, hp: 95, spd: 56, dmg: 16, xp: 5, col: '#b06bd6', dark: '#3d2152' },
-    cultist: { r: 12, hp: 26, spd: 66, dmg: 6, xp: 3, col: '#ff7a3c', dark: '#5a2a10', ranged: true },
-    dragon: { r: 46, hp: 1500, spd: 62, dmg: 26, xp: 140, col: '#ff4d4d', dark: '#5e1010', boss: true }
+    murloc: { name: 'Murloc', r: 10, hp: 8, spd: 90, dmg: 5, xp: 1, col: '#6fd3c0', dark: '#1f4a45' },
+    kobold: { name: 'Kobold', r: 12, hp: 14, spd: 72, dmg: 7, xp: 1, col: '#d8a24a', dark: '#4a3316' },
+    defias: { name: 'Bandito Defias', r: 12, hp: 19, spd: 80, dmg: 8, xp: 2, col: '#c25b5b', dark: '#4a1c1c' },
+    felhound: { name: 'Felhound', r: 13, hp: 24, spd: 94, dmg: 9, xp: 2, col: '#7ceb3a', dark: '#2c5a12' },
+    infernal: { name: 'Infernal', r: 21, hp: 115, spd: 50, dmg: 16, xp: 6, col: '#ff7a3c', dark: '#5a2a10' },
+    abomination: { name: 'Abominio', r: 23, hp: 155, spd: 44, dmg: 18, xp: 7, col: '#9fd6a0', dark: '#2f4a30' },
+    warlock: { name: 'Warlock', r: 12, hp: 27, spd: 64, dmg: 6, xp: 3, col: '#b58bff', dark: '#3a2464', ranged: true },
+    lich: { name: 'Lich', r: 14, hp: 42, spd: 58, dmg: 8, xp: 4, col: '#8fd7ff', dark: '#1f3c56', ranged: true },
+    dragon: { name: 'Signore del Terrore', r: 46, hp: 1500, spd: 62, dmg: 26, xp: 140, col: '#ff4d4d', dark: '#5e1010', boss: true }
   };
 
+  var STAGE_TIME = 150;
+  var STAGES = [
+    {
+      name: 'DUROTAR', floor: '#33241b', tile: 'rgba(226,180,110,0.045)',
+      tileDim: 'rgba(190,140,80,0.022)', accent: 'rgba(255,170,80,0.55)',
+      pool: ['kobold', 'murloc', 'defias']
+    },
+    {
+      name: 'FEL OUTLAND', floor: '#1c2a17', tile: 'rgba(150,240,120,0.045)',
+      tileDim: 'rgba(110,200,90,0.022)', accent: 'rgba(124,235,58,0.55)',
+      pool: ['felhound', 'kobold', 'defias', 'warlock']
+    },
+    {
+      name: 'CORONA DI GHIACCIO', floor: '#1a2431', tile: 'rgba(150,210,255,0.05)',
+      tileDim: 'rgba(110,170,230,0.024)', accent: 'rgba(160,220,255,0.55)',
+      pool: ['lich', 'felhound', 'infernal', 'warlock']
+    },
+    {
+      name: 'TEMPIO NERO', floor: '#1f1629', tile: 'rgba(180,130,255,0.05)',
+      tileDim: 'rgba(140,100,220,0.024)', accent: 'rgba(190,130,255,0.55)',
+      pool: ['abomination', 'infernal', 'lich', 'warlock', 'felhound']
+    }
+  ];
   var cv = document.getElementById('game');
   var ctx = cv.getContext('2d', { alpha: false });
   var art = document.createElement('canvas');
@@ -135,14 +162,16 @@
     bossIdx: 0,
     nextBossAt: 240,
     spawnCd: 0.6,
-    deadFlag: false
+    deadFlag: false,
+    stage: 0,
+    stageBanner: 0
   };
 
   var P = {
     x: 0, y: 0, r: 13, face: 1,
     hp: 100, maxHp: 100, baseHp: 100, baseSpeed: 160, speed: 160,
     lvl: 1, xp: 0, xpNext: 5, invuln: 0,
-    might: 1, haste: 1, area: 1, magnet: 1, armor: 0, xpMul: 1,
+    might: 1, haste: 1, area: 1, magnet: 1, armor: 0, xpMul: 1, regen: 0,
     weapons: [], pass: {}, cls: 'mage',
     moving: false, mvx: 0, mvy: 0
   };
@@ -221,6 +250,7 @@
     P.magnet = 1 + 0.25 * (p.magnet || 0);
     P.armor = 0.07 * (p.armor || 0);
     P.xpMul = 1 + 0.12 * (p.wisdom || 0);
+    P.regen = 0.35 + 0.7 * (p.regen || 0);
     var newMax = P.baseHp + 20 * (p.vitality || 0);
     if (newMax > P.maxHp) { P.hp += newMax - P.maxHp; }
     P.maxHp = newMax;
@@ -259,6 +289,8 @@
     S.spawnCd = 0.6;
     S.bossIdx = 0;
     S.nextBossAt = 240;
+    S.stage = 0;
+    S.stageBanner = 2.6;
     enemies = []; proj = []; eproj = []; rings = []; zones = [];
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = [];
     $start.classList.add('hidden');
@@ -409,13 +441,14 @@
   }
 
   function pickEnemyType() {
-    var t = S.t, r = Math.random();
-    if (t < 40) { return 'ghoul'; }
-    if (t < 90) { return r < 0.7 ? 'ghoul' : 'wolf'; }
-    if (t < 170) { return r < 0.45 ? 'ghoul' : (r < 0.78 ? 'wolf' : 'skeleton'); }
-    if (t < 260) { return r < 0.34 ? 'ghoul' : (r < 0.6 ? 'wolf' : (r < 0.85 ? 'skeleton' : 'brute')); }
-    return r < 0.24 ? 'ghoul' : (r < 0.46 ? 'wolf' : (r < 0.68 ? 'skeleton' : (r < 0.9 ? 'brute' : 'cultist')));
+    var pool = STAGES[S.stage].pool;
+    var r = Math.pow(Math.random(), 1.45);
+    var idx = Math.floor(r * pool.length);
+    if (idx < 0) { idx = 0; }
+    if (idx > pool.length - 1) { idx = pool.length - 1; }
+    return pool[idx];
   }
+
 
   function updateSpawn(dt) {
     S.spawnCd -= dt;
@@ -425,12 +458,12 @@
       for (var i = 0; i < count && enemies.length < 260; i++) {
         var p = spawnPoint();
         var kind = pickEnemyType();
-        if (kind === 'cultist') {
+        if (ENEMIES[kind].ranged) {
           var casters = 0;
           for (var c = 0; c < enemies.length; c++) {
-            if (enemies[c].type === 'cultist' && !enemies[c].dead) { casters++; }
+            if (ENEMIES[enemies[c].type].ranged && !enemies[c].dead) { casters++; }
           }
-          if (casters >= 4) { kind = 'brute'; }
+          if (casters >= 3) { kind = 'kobold'; }
         }
         spawnEnemyAt(p.x, p.y, kind, hpMul);
       }
@@ -542,6 +575,9 @@
     P.x += mx * P.speed * dt;
     P.y += my * P.speed * dt;
     if (P.invuln > 0) { P.invuln -= dt; }
+    if (P.regen > 0 && P.hp < P.maxHp) {
+      P.hp = Math.min(P.maxHp, P.hp + P.regen * dt);
+    }
   }
 
   function updateEnemies(dt) {
@@ -566,7 +602,7 @@
         e.shootCd -= dt;
         if (e.shootCd <= 0 && d < 560) {
           e.shootCd = rand(4.4, 5.6);
-          eproj.push({ x: e.x, y: e.y, vx: (dx / d) * 152, vy: (dy / d) * 152, r: 6, dmg: e.dmg, life: 4 });
+          eproj.push({ x: e.x, y: e.y, vx: (dx / d) * 128, vy: (dy / d) * 128, r: 6, dmg: e.dmg, life: 4 });
         }
       } else {
         e.wob += dt * 2;
@@ -581,7 +617,7 @@
           e.minionCd = 6;
           for (var k = 0; k < 3 && enemies.length < 260; k++) {
             var ang = Math.random() * TAU;
-            spawnEnemyAt(e.x + Math.cos(ang) * 40, e.y + Math.sin(ang) * 40, 'wolf', 1 + S.t / 200);
+            spawnEnemyAt(e.x + Math.cos(ang) * 40, e.y + Math.sin(ang) * 40, 'felhound', 1 + S.t / 200);
           }
         }
       }
@@ -748,6 +784,7 @@
       S.shake -= dt * 40;
       if (S.shake < 0) { S.shake = 0; }
     }
+    if (S.stageBanner > 0) { S.stageBanner -= dt; }
   }
 
   function sweepDead() {
@@ -766,6 +803,13 @@
 
     S.t += dt;
     if (S.t >= RUN_TIME) { endRun(true); return; }
+
+    var si = Math.min(STAGES.length - 1, Math.floor(S.t / STAGE_TIME));
+    if (si !== S.stage) {
+      S.stage = si;
+      S.stageBanner = 2.6;
+      S.shake = 6;
+    }
 
     updatePlayer(dt);
     updateSpawn(dt);
@@ -825,6 +869,9 @@
   }
 
   function drawTiles() {
+    var st = STAGES[S.stage];
+    g2.fillStyle = st.floor;
+    g2.fillRect(0, 0, W, H);
     var x0 = Math.floor(cam.x / TILE) - 1;
     var y0 = Math.floor(cam.y / TILE) - 1;
     var cols = Math.ceil(W / TILE) + 3;
@@ -835,11 +882,13 @@
         var h = hash2(gx, gy);
         var sx = gx * TILE - cam.x;
         var sy = gy * TILE - cam.y;
-        g2.fillStyle = h > 0.55 ? 'rgba(126,158,236,0.030)' : 'rgba(88,116,196,0.016)';
+        g2.fillStyle = h > 0.55 ? st.tile : st.tileDim;
         g2.fillRect(sx, sy, TILE - 2, TILE - 2);
         if (h > 0.9) {
-          g2.fillStyle = 'rgba(150,110,230,0.055)';
+          g2.fillStyle = st.accent;
+          g2.globalAlpha = 0.07;
           g2.fillRect(sx + 14, sy + 14, TILE - 30, TILE - 30);
+          g2.globalAlpha = 1;
         }
       }
     }
@@ -928,6 +977,15 @@
     var tt = fmtTime(S.t);
     pxText(tt, Math.round(AW / 2 - textW(tt, 2) / 2), 3, '#ffffff', 2);
 
+    var stn = STAGES[S.stage].name;
+    pxText(stn, Math.round(AW / 2 - textW(stn) / 2), 16, '#b9a6f0');
+
+    if (S.stageBanner > 0) {
+      g2.globalAlpha = Math.min(1, S.stageBanner / 0.7);
+      pxText(stn, Math.round(AW / 2 - textW(stn, 2) / 2), Math.round(AH / 2) - 34, '#ffffff', 2);
+      g2.globalAlpha = 1;
+    }
+
     for (var b = 0; b < enemies.length; b++) {
       if (enemies[b].boss && !enemies[b].dead) {
         var bw = Math.min(AW - 40, 90);
@@ -940,16 +998,28 @@
       }
     }
 
+    var ix = 4;
+    var iy = AH - 10;
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
-      var ix = 4 + i * 8;
-      var iy = AH - 10;
-      g2.fillStyle = WEAPONS[wp.id].col;
+      var wc = WEAPONS[wp.id].col;
+      g2.fillStyle = wc;
       g2.fillRect(ix, iy, 6, 6);
       g2.fillStyle = 'rgba(0,0,0,0.55)';
       g2.fillRect(ix, iy + 5, 6, 1);
-      g2.fillStyle = WEAPONS[wp.id].col;
+      g2.fillStyle = wc;
       g2.fillRect(ix, iy + 5, Math.round(6 * (wp.lvl / WEAPONS[wp.id].max)), 1);
+      ix += 8;
+    }
+    ix += 4;
+    for (var tk in P.pass) {
+      var tl = P.pass[tk];
+      g2.fillStyle = 'rgba(143,215,255,0.30)';
+      g2.fillRect(ix, iy, 6, 6);
+      g2.fillStyle = '#8fd7ff';
+      g2.fillRect(ix, iy, 6, 1);
+      g2.fillRect(ix, iy + 5, Math.round(6 * (tl / PASSIVES[tk].max)), 1);
+      ix += 8;
     }
   }
 
@@ -1140,7 +1210,7 @@
         el.innerHTML =
           '<span class="card-dot" style="background:' + col + '"></span>' +
           '<span class="card-body"><b>' + meta.name + '</b>' +
-          '<em>' + (opt.lvl === 1 ? 'NUOVO' : 'Livello ' + opt.lvl) + '</em>' +
+          '<em>' + (isW ? 'ABILITA' : 'TALENTO') + ' &middot; ' + (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl) + '</em>' +
           '<span>' + meta.desc + '</span></span>';
         el.addEventListener('click', function () { applyUpgrade(opt); });
         $cards.appendChild(el);

@@ -14,16 +14,36 @@ Apri l'URL del gioco in **Chrome o Safari** sul telefono: parte subito, a scherm
 - **Warglaive**: arma iniziale di Illidan. Le lame inseguono il nemico più vicino e tornano indietro trapassando la fila.
 - **Esperienza**: le gemme cadono dai nemici. Le sfere verdi curano.
 - **Livelli**: a ogni livello scegli 1 di 3 carte. Massimo 6 linee tra armi e passivi.
-- **Boss**: un Drago Antico a 4:00 e uno più forte a 8:00.
+- **Mondi**: quattro aree a tema che si susseguono ogni 2:30, con nemici diversi.
 - **Vittoria**: arriva a 10:00.
 
-### Armi
+### Abilità (armi automatiche)
 
-Warglaive, Palla di Fuoco, Turbine, Nova Sacra, Fulmine a Catena, Dardo d'Ombra, Consacrazione.
+Warglaive (iniziale di Illidan), Palla di Fuoco, Turbine, Nova Sacra, Fulmine a Catena, Dardo d'Ombra, Consacrazione.
+Ogni abilità ha 6 livelli.
 
-### Passivi
+### Talenti (passivi)
 
-Forza, Rapidità, Ampiezza, Velocità, Richiamo, Armatura, Vitalità, Sapienza.
+Forza, Rapidità, Ampiezza, Velocità, Richiamo, Armatura, Vitalità, Sapienza, Rigenerazione.
+Illidan ha già una rigenerazione demoniaca di base (0.35 vita/s); il talento la somma.
+
+### Mondi
+
+La corsa attraversa quattro mondi, uno ogni 2:30, ognuno con pavimento e mostri propri:
+
+| Mondo | Nemici |
+| --- | --- |
+| Durotar | Kobold, Murloc, Bandito Defias |
+| Fel Outland | Felhound, Warlock, Kobold, Defias |
+| Corona di Ghiaccio | Lich, Felhound, Infernal, Warlock |
+| Tempio Nero | Abominio, Infernal, Lich, Warlock, Felhound |
+
+Il boss è il **Signore del Terrore**, a 4:00 e a 8:00 (più forte il secondo).
+
+### HUD
+
+Barra XP in alto, vita, livello, tempo, uccisioni, nome del mondo, barra del boss, icone delle abilità (a sinistra)
+e dei talenti (a destra) con il livello come pip. Tutto disegnato con font bitmap, non testo del browser.
 
 ## Installare sulla Home dell'iPhone
 

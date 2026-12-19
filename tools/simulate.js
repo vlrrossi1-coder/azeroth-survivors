@@ -167,7 +167,7 @@ function build(runSeconds, clsKey) {
         let score;
         if (isW && owned.indexOf(key) < 0) score = owned.length < 3 ? 100 : 40;
         else if (isW) score = 82;
-        else if (key === 'armor' || key === 'vitality') score = 72;
+        else if (key === 'armor' || key === 'vitality' || key === 'regen') score = 76;
         else if (key === 'might' || key === 'velocity' || key === 'haste' || key === 'area') score = 66;
         else score = 55;
         if (score > bestPick) { bestPick = score; bestEl = card; }
