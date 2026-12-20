@@ -436,6 +436,22 @@ quando un campione carica; `drawEnemy` sceglie il frame dalla fase della stoccat
 `assets/enemies/<id>_atk.png` (256x64, 384x96 per gli elite), 60 KB. Benchmark:
 `docs/art/bench-enemy-atk.png`.
 
+## W07 — Eventi dinamici di mondo (chiusa)
+
+Ogni 45-70 secondi la mappa propone qualcosa che non e un nemico in piu. Un solo evento alla volta,
+annunciato da una targhetta sotto il timer.
+
+| Evento | Durata | Cosa succede |
+| --- | --- | --- |
+| Altare del Fel | 22 s | cerchio runico a terra: entrandoci prendi il 35% dell'XP del prossimo livello e 12 vita, una volta sola |
+| Mercante Errante | 20 s | un forziere con lanterna: raggiungerlo paga 45-75 frammenti (per Cupidigia), una volta |
+| Ondata Speciale | 3 s | dieci nemici in cerchio con vita x1,7 e **XP doppio** |
+| Tempesta di Mana | 12 s | tutti i nemici rallentano del 25% per la durata |
+
+Il disegno usa lo stesso linguaggio dei pericoli: cerchio che pulsa, scintille sul bordo, e il colore
+dell'elemento (Fel per l'altare, oro per il mercante). Un evento non si sovrappone mai a un altro:
+`startWorldEvent` sostituisce quello in corso, e il timer riparte solo quando il precedente e finito.
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -471,6 +487,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. W07: eventi dinamici di mondo (altari, mercante errante, ondate speciali).
-2. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
-3. P2.3: audio per mondo.
+1. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
+2. P2.3: audio per mondo (una traccia per ciascuno dei cinque).
+3. P2.4: Boss Rush e Daily con seed.
