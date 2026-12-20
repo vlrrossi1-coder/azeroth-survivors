@@ -5028,7 +5028,9 @@
     huntress: 'assets/enemies/huntress.png',
     maiev: 'assets/enemies/maiev.png',
     tyrande: 'assets/enemies/tyrande.png',
-    jaina: 'assets/enemies/jaina.png'
+    jaina: 'assets/enemies/jaina.png',
+    treant: 'assets/enemies/treant.png',
+    elemental: 'assets/enemies/elemental.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};

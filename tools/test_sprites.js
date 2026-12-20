@@ -88,7 +88,7 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 11, Object.keys(enemyArt).join(','));
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 13, Object.keys(enemyArt).join(','));
 for (const champ of ['maiev', 'tyrande', 'jaina']) {
   const f = path.join(ROOT, 'assets/enemies', champ + '.png');
   ok('champion ' + champ + ' has forged art', fs.existsSync(f));
@@ -129,6 +129,16 @@ for (const id of ['wglaive', 'wchaos', 'wflame', 'wmoon', 'wvoid', 'wsoul', 'wli
     ok('the forged ' + id + ' weapon keeps alpha', b.colorType === 6 && i.colorType === 6);
   }
 }
+for (const elite of ['treant', 'elemental']) {
+  const f = path.join(ROOT, 'assets/enemies', elite + '.png');
+  ok('elite ' + elite + ' has forged art', fs.existsSync(f));
+  if (fs.existsSync(f)) {
+    const m = png(f);
+    ok('elite ' + elite + ' art is 96 px', m.w === 96 && m.h === 96, m.w + 'x' + m.h);
+    ok('elite ' + elite + ' art keeps alpha', m.colorType === 6);
+  }
+}
+
 const wIcons = dbg.weaponIcons();
 ok('the game knows all seven weapon icons', Object.keys(wIcons).length === 7, Object.keys(wIcons).join(','));
 ok('weapon icons fall back to the drawn art', dbg.weaponIcon('wglaive') === null);
