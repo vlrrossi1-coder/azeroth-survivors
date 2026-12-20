@@ -5198,11 +5198,11 @@
   };
 
   var HUB_STATIONS = [
-    { id: 'forge', icon: 'wblade', name: 'FUCINA DELLE LAME', kind: 'throne',
+    { id: 'forge', icon: 'wblade', name: 'FUCINA DELLE LAME', npcName: 'RE LICH', kind: 'throne',
       sub: 'Il Re Lich siede sul Trono Gelido e vende armi: quelle che compri non si perdono.',
       x: 148, y: 330, nx: 148, ny: 322, ax: 148, ay: 408, npc: 'lichking',
       talk: 'Ogni lama ha gia scelto il suo padrone.' },
-    { id: 'armory', icon: 'armor', name: 'ARMERIA', kind: 'armory',
+    { id: 'armory', icon: 'armor', name: 'ARMERIA', npcName: 'GARROSH', kind: 'armory',
       sub: 'Garrosh vende ferro da guerra: piu vita, piu armatura, meno pieta.',
       x: 452, y: 330, ax: 452, ay: 400, npc: 'garrosh',
       talk: 'Chi non ha corazza non ha futuro.' },
@@ -5398,6 +5398,24 @@
   }
 
   var NPC_IMG_SRC = { lichking: 'assets/npc/lichking.png', garrosh: 'assets/npc/garrosh.png' };
+  var NPC_ANIM_SRC = { lichking: 'assets/npc/lichking_anim.png', garrosh: 'assets/npc/garrosh_anim.png' };
+  var NPC_ANIM = { frame: 128, cols: 4, fps: 3 };
+  var npcAnimImg = {}, npcAnimReady = {};
+
+  function preloadNpcAnim() {
+    if (typeof Image === 'undefined') { return; }
+    for (var key in NPC_ANIM_SRC) {
+      (function (k) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          npcAnimImg[k] = im;
+          npcAnimReady[k] = true;
+        };
+        im.src = NPC_ANIM_SRC[k];
+      })(key);
+    }
+  }
   var NPC_IMG_H = { lichking: 124, garrosh: 124 };
   var npcImg = {}, npcReady = {};
 
@@ -6443,7 +6461,14 @@
     var npcScale = st.npc ? 2.4 : SPRITE_SCALE;
     var w = def.w * npcScale, h = def.h * npcScale;
     var photo = st.npc ? npcSprite(st.npc) : null;
-    if (photo) {
+    if (st.npc && npcAnimReady[st.npc]) {
+      var af = NPC_ANIM.frame;
+      var acol = Math.floor(hubT * NPC_ANIM.fps) % NPC_ANIM.cols;
+      h = NPC_IMG_H[st.npc] || 128;
+      w = h;
+      g2.drawImage(npcAnimImg[st.npc], acol * af, 0, af, af,
+        Math.round(x - w / 2), Math.round(y - h + 2), w, h);
+    } else if (photo) {
       h = NPC_IMG_H[st.npc] || 128;
       w = Math.round(h * (photo.width / photo.height));
       g2.drawImage(photo, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
@@ -6452,12 +6477,20 @@
     }
 
     var near = HUB.near && HUB.near.id === st.id;
-    var label = near && st.talk ? st.talk : st.name;
-    var lw = textW(label, 1);
-    var bx2 = Math.round(hubClamp(x - lw / 2, 3, W - lw - 3));
-    var by2 = Math.round(y - h - 8);
-    pxText(label, bx2 + 1, by2 + 1, 'rgba(4,6,12,0.9)', 1);
-    pxText(label, bx2, by2, near ? '#e8dcff' : '#8e9cba', 1);
+    var label = (st.npcName || st.name) + (near ? '  TAPPA' : '');
+    var lw = textW(label, 2);
+    var pad = 6;
+    var bx2 = Math.round(hubClamp(x - lw / 2, 2, W - lw - 2));
+    var by2 = Math.round(y - h - 18);
+    g2.fillStyle = 'rgba(5,8,16,0.90)';
+    g2.fillRect(bx2 - pad, by2 - 3, lw + pad * 2, 15);
+    g2.fillStyle = near ? 'rgba(124,235,58,0.85)' : 'rgba(150,170,210,0.45)';
+    g2.fillRect(bx2 - pad, by2 - 3, lw + pad * 2, 1);
+    g2.fillRect(bx2 - pad, by2 + 11, lw + pad * 2, 1);
+    g2.fillRect(bx2 - pad, by2 - 3, 1, 15);
+    g2.fillRect(bx2 + lw + pad - 1, by2 - 3, 1, 15);
+    pxText(label, bx2 + 1, by2 + 1, 'rgba(2,4,10,0.95)', 2);
+    pxText(label, bx2, by2, near ? '#eaffc8' : '#dce8ff', 2);
 
     if (st.npc === 'lichking') {
       g2.fillStyle = 'rgba(127,232,255,0.16)';
@@ -7091,6 +7124,7 @@
     hubBuildArt();
     preloadIcons();
     preloadNpcArt();
+    preloadNpcAnim();
     preloadHubProps();
     preloadHubTiles();
     preloadEnemyArt();

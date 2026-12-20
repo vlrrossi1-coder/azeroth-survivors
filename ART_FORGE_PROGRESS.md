@@ -162,7 +162,23 @@ fallback allo sprite statico se il foglio non e' caricato.
 | walk | 6 | passo alternato con oscillazione laterale, controllo del peso, braccia in controfase |
 | attack | 6 | caricamento con ali spiegate, colpo in avanti, ritorno |
 
-Benchmark: `docs/art/bench-hero-anim.png`. Nemici e campioni hanno ancora l'animazione procedurale
+Benchmark: `docs/art/bench-hero-anim.png`.
+
+### I due vendor del Crocevia
+
+Garrosh e il Re Lich usano la stessa tecnica: `garrosh.build(native, pose)` e
+`arthas.build(native, pose)` disegnano gambe, torso, spalle, braccia, testa e arma
+su layer separati e li compongono con `layers.paste`, quindi la testa e il busto
+possono respirare senza deformare il resto. `tools/forge/npc_anim.py` produce
+`assets/npc/lichking_anim.png` e `garrosh_anim.png` (quattro frame da 128 px,
+3 fps), che il Crocevia riproduce in loop: i vendor non sono piu' statue.
+
+Il Re Lich e' stato ripulito: meno rune luminose sul petto, mani leggibili
+sull'elsa, lama di Frostmourne con la punta verso il basso. Garrosh e' stato
+rifatto sulla reference: **pelle rosso ruggine da orco Mag'har** (ramp campionata
+dai colori della fan art: medio `#92502c`, ombre `#4d2716`), zanne, pauldron
+spinoso e Gorehowl con la testa d'ascia a mezzaluna impugnata davvero dal pugno.
+Benchmark: `docs/art/bench-npc.png`. Nemici e campioni hanno ancora l'animazione procedurale
 (respiro, inclinazione, scatto) e non un foglio di frame proprio: e' il prossimo passo naturale.
 
 ## AF07 — Ambienti (chiusa)

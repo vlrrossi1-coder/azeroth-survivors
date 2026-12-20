@@ -226,5 +226,35 @@ ok('the crossroads renders with the forged props', !dbg.renderFault(), String(db
 ok('the forged props keep the hub free of draw errors', dbg.frameStats().errors === 0,
   JSON.stringify(dbg.loopErrors()));
 
+console.log('vendor plates and idle animation');
+const named = dbg.stations.filter((st) => st.npc).map((st) => st.npcName);
+ok('every vendor has a name for its plate', named.length === 2 && named.every((n) => n && n.length >= 3),
+  named.join(','));
+ok('the lich king is named', named.indexOf('RE LICH') >= 0, named.join(','));
+ok('garrosh is named', named.indexOf('GARROSH') >= 0, named.join(','));
+
+for (const key of ['lichking', 'garrosh']) {
+  const file = path.join(__dirname, '..', 'assets/npc', key + '_anim.png');
+  ok('the ' + key + ' idle sheet is in the repo', fs.existsSync(file));
+  if (!fs.existsSync(file)) { continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  ok('the ' + key + ' sheet holds four 128 px frames', w === 512 && hh === 128, w + 'x' + hh);
+  ok('the ' + key + ' sheet is a png with alpha',
+    buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && buf[25] === 6);
+}
+
+const forge = fs.readFileSync(path.join(__dirname, 'forge', 'garrosh.py'), 'utf8');
+const skinHexes = [...forge.matchAll(/#([0-9a-f]{6})/gi)].map((m) => m[1])
+  .filter((h) => {
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return r > g + 20 && g > b + 6 && r > 60 && r < 210;
+  });
+ok('the orc skin ramp is rust brown', skinHexes.length >= 6, String(skinHexes.length));
+ok('no green sneaks into garrosh skin', !skinHexes.some((h) => {
+  const g = parseInt(h.slice(2, 4), 16), r = parseInt(h.slice(0, 2), 16);
+  return g > r;
+}), skinHexes.join(','));
+
 console.log(fails === 0 ? '\nALL HUB TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
