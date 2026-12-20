@@ -754,6 +754,12 @@
   var $levelup = document.getElementById('levelup');
   var $cards = document.getElementById('cards');
   var $lvlNum = document.getElementById('lvl-num');
+  var $pause = document.getElementById('pause');
+  var $pauseBuild = document.getElementById('pause-build');
+  var $pauseSettings = document.getElementById('pause-settings');
+  var $pauseSave = document.getElementById('pause-save');
+  var $pauseClose = document.getElementById('pause-close');
+  var $pauseQuit = document.getElementById('pause-quit');
   var $over = document.getElementById('over');
   var $ovTitle = document.getElementById('ov-title');
   var $ovTime = document.getElementById('ov-time');
@@ -800,6 +806,7 @@
   };
 
   var cam = { x: 0, y: 0 };
+  var deaths = [];
   var enemies = [], proj = [], eproj = [], rings = [], zones = [], pulses = [];
   var bolts = [], gems = [], parts = [], dmgNumbers = [];
   var joystick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
@@ -842,26 +849,121 @@
   };
   var RACK_ORDER = ['glaive', 'chaos', 'flame', 'moon', 'void', 'soul', 'light'];
   var ARM_MAX = 10;
+  var SAVE_VERSION = 2;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
-  try {
-    var metaRaw = localStorage.getItem(META_KEY);
-    if (metaRaw) {
-      var metaParsed = JSON.parse(metaRaw);
-      if (metaParsed && typeof metaParsed === 'object') {
-        meta.shards = metaParsed.shards || 0;
-        meta.weapon = metaParsed.weapon || 0;
-        meta.armor = metaParsed.armor || 0;
-        meta.talents = metaParsed.talents || {};
-        meta.unlocked = metaParsed.unlocked || { glaive: 1, chaos: 1 };
-        meta.pick = metaParsed.pick || 'glaive';
-        if (!meta.unlocked[meta.pick]) { meta.pick = 'glaive'; }
+  var saveBroken = false;
+
+  function clampInt(v, lo, hi) {
+    v = Math.round(Number(v));
+    if (!isFinite(v)) { return lo; }
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function sanitizeMeta(raw) {
+    var out = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
+    if (!raw || typeof raw !== 'object') { return out; }
+    out.shards = clampInt(raw.shards, 0, 99999999);
+    out.weapon = clampInt(raw.weapon, 0, ARM_MAX);
+    out.armor = clampInt(raw.armor, 0, ARM_MAX);
+    if (raw.talents && typeof raw.talents === 'object') {
+      for (var tid in META_TALENTS) {
+        var lvl = clampInt(raw.talents[tid] || 0, 0, META_TALENTS[tid].max);
+        if (lvl > 0) { out.talents[tid] = lvl; }
       }
     }
-  } catch (e) {}
+    if (raw.unlocked && typeof raw.unlocked === 'object') {
+      for (var rk in RACK) { if (raw.unlocked[rk]) { out.unlocked[rk] = 1; } }
+    }
+    out.unlocked.glaive = 1;
+    out.unlocked.chaos = 1;
+    if (raw.pick && RACK[raw.pick] && out.unlocked[raw.pick]) { out.pick = raw.pick; }
+    return out;
+  }
+
+  function migrateMeta(raw) {
+    if (!raw || typeof raw !== 'object') { return sanitizeMeta(null); }
+    var version = clampInt(raw.v || 1, 1, SAVE_VERSION);
+    if (version < 2) {
+      if (!raw.unlocked) { raw.unlocked = { glaive: 1, chaos: 1 }; }
+      if (!raw.pick) { raw.pick = 'glaive'; }
+    }
+    return sanitizeMeta(raw);
+  }
+
+  function loadMeta() {
+    var raw = null;
+    try { raw = localStorage.getItem(META_KEY); } catch (e) { raw = null; }
+    if (!raw) { return; }
+    try {
+      var parsed = JSON.parse(raw);
+      meta = migrateMeta(parsed);
+      if (!parsed.v || parsed.v < SAVE_VERSION) {
+        try { localStorage.setItem(META_KEY, JSON.stringify(serializeMeta())); } catch (e) {}
+      }
+    } catch (e) {
+      saveBroken = true;
+      try { localStorage.setItem('azeroth.meta.corrupt', raw); } catch (e2) {}
+      meta = sanitizeMeta(null);
+    }
+  }
+
+  function serializeMeta() {
+    var out = { v: SAVE_VERSION, shards: meta.shards, weapon: meta.weapon, armor: meta.armor,
+      talents: meta.talents, unlocked: meta.unlocked, pick: meta.pick };
+    return out;
+  }
 
   function saveMeta() {
-    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    try {
+      localStorage.setItem('azeroth.meta.bak', localStorage.getItem(META_KEY) || '');
+      localStorage.setItem(META_KEY, JSON.stringify(serializeMeta()));
+    } catch (e) {}
   }
+
+  function exportSave() {
+    var payload = { v: SAVE_VERSION, meta: serializeMeta(), best: Math.round(best), endless: endlessUnlocked };
+    var json = JSON.stringify(payload);
+    if (typeof btoa === 'function') {
+      try { return 'AZ1:' + btoa(unescape(encodeURIComponent(json))); } catch (e) { return 'AZ0:' + json; }
+    }
+    return 'AZ0:' + json;
+  }
+
+  function importSave(text) {
+    if (!text || typeof text !== 'string') { return 'vuoto'; }
+    var body = text.trim();
+    var json = body;
+    if (body.indexOf('AZ1:') === 0) {
+      try { json = decodeURIComponent(escape(atob(body.slice(4)))); } catch (e) { return 'formato non riconosciuto'; }
+    } else if (body.indexOf('AZ0:') === 0) {
+      json = body.slice(4);
+    }
+    var data;
+    try { data = JSON.parse(json); } catch (e) { return 'JSON non valido'; }
+    var incoming = data && data.meta ? data.meta : data;
+    if (!incoming || typeof incoming !== 'object') { return 'nessun salvataggio dentro'; }
+    var clean = migrateMeta(incoming);
+    meta.shards = clean.shards;
+    meta.weapon = clean.weapon;
+    meta.armor = clean.armor;
+    meta.talents = clean.talents;
+    meta.unlocked = clean.unlocked;
+    meta.pick = clean.pick;
+    if (data && typeof data.best === 'number' && isFinite(data.best)) {
+      best = Math.max(0, Math.round(data.best));
+      try { localStorage.setItem('azeroth.best.v1', String(best)); } catch (e) {}
+    }
+    if (data && data.endless) {
+      endlessUnlocked = true;
+      try { localStorage.setItem('azeroth.endless', '1'); } catch (e) {}
+      refreshEndlessButton();
+    }
+    saveMeta();
+    renderStation(HUB.open);
+    return null;
+  }
+
+  loadMeta();
 
   function metaMods() {
     var t = meta.talents || {};
@@ -963,6 +1065,8 @@
     P.armor = Math.min(0.6, 0.07 * (p.armor || 0) + mm.armor);
     P.xpMul = 1 + 0.12 * (p.wisdom || 0);
     P.regen = 0.35 + 0.7 * (p.regen || 0);
+    P.crit = Math.min(0.55, 0.06 + 0.02 * (p.might || 0) + 0.015 * ((meta.talents && meta.talents.force) || 0));
+    P.critMul = 2.0;
     var newMax = P.baseHp + 20 * (p.vitality || 0);
     if (newMax > P.maxHp) { P.hp += newMax - P.maxHp; }
     P.maxHp = newMax;
@@ -1003,6 +1107,7 @@
     S.runMode = (runMode === 'endless' && endlessUnlocked) ? 'endless' : 'story';
     S.t = 0;
     S.kills = 0;
+    S.crits = 0;
     S.pendingLevels = 0;
     S.shake = 0;
     S.spawnCd = 0.6;
@@ -1065,9 +1170,21 @@
     if (parts.length > 320) { parts.splice(0, parts.length - 320); }
   }
 
-  function addDamageNumber(x, y, val) {
-    dmgNumbers.push({ x: x + rand(-5, 5), y: y - 6, val: val, life: 0.7, vy: -48 });
+  function addDamageNumber(x, y, val, crit) {
+    dmgNumbers.push({ x: x + rand(-5, 5), y: y - 6, val: val, life: crit ? 0.95 : 0.7, vy: crit ? -62 : -48, crit: !!crit });
     if (dmgNumbers.length > 60) { dmgNumbers.shift(); }
+  }
+
+  function addDeathFx(e) {
+    deaths.push({ x: e.x, y: e.y, r: e.r, art: e.art, col: e.col, life: e.boss ? 0.6 : 0.34, max: e.boss ? 0.6 : 0.34 });
+    if (deaths.length > 40) { deaths.shift(); }
+  }
+
+  function updateDeaths(dt) {
+    for (var i = deaths.length - 1; i >= 0; i--) {
+      deaths[i].life -= dt;
+      if (deaths[i].life <= 0) { deaths.splice(i, 1); }
+    }
   }
 
   function nearestEnemy(x, y, maxDist, exclude) {
@@ -1082,10 +1199,21 @@
     return be;
   }
 
-  function damageEnemy(e, dmg, sx, sy) {
+  function damageEnemy(e, dmg, sx, sy, element) {
     if (e.dead) { return; }
+    var crit = false;
+    if (P.crit > 0 && Math.random() < P.crit) {
+      crit = true;
+      S.crits = (S.crits || 0) + 1;
+      dmg *= P.critMul;
+      S.hitstop = Math.max(S.hitstop, 0.03);
+      if (!S.shakeOff) { S.shake = Math.max(S.shake, 3.5); }
+    }
     e.hp -= dmg;
-    e.flash = 0.09;
+    e.flash = crit ? 0.16 : 0.09;
+    if (element) {
+      addParticle(e.x, e.y, element, crit ? 130 : 80, crit ? 6 : 3);
+    }
     if (sx !== undefined && !e.boss) {
       var kx = e.x - sx, ky = e.y - sy;
       var kd = Math.sqrt(kx * kx + ky * ky) || 1;
@@ -1093,7 +1221,7 @@
       e.x += (kx / kd) * push;
       e.y += (ky / kd) * push;
     }
-    addDamageNumber(e.x, e.y - e.r, Math.round(dmg));
+    addDamageNumber(e.x, e.y - e.r, Math.round(dmg), crit);
     if (e.hp <= 0) { killEnemy(e); }
   }
 
@@ -1102,6 +1230,7 @@
     e.dead = true;
     S.kills++;
     S.deadFlag = true;
+    addDeathFx(e);
     addParticle(e.x, e.y, e.col, e.boss ? 300 : 150, e.boss ? 40 : 8);
     gems.push({ x: e.x, y: e.y, val: e.xp, vx: rand(-40, 40), vy: rand(-40, 40), t: 0 });
     if (e.elite) {
@@ -1129,12 +1258,16 @@
     }
   }
 
-  function hitRadius(x, y, r, dmg) {
+  function weaponElement(id) {
+    return WEAPONS[id] ? WEAPONS[id].col : null;
+  }
+
+  function hitRadius(x, y, r, dmg, element) {
     var r2 = r * r;
     for (var i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (e.dead) { continue; }
-      if (len2(e.x - x, e.y - y) <= r2 + e.r * e.r) { damageEnemy(e, dmg, x, y); }
+      if (len2(e.x - x, e.y - y) <= r2 + e.r * e.r) { damageEnemy(e, dmg, x, y, element); }
     }
   }
 
@@ -1258,7 +1391,7 @@
       wpnSfx('fireball');
     } else if (w.id === 'whirlwind') {
       var R = 74 * am;
-      hitRadius(P.x, P.y, R, dmg);
+      hitRadius(P.x, P.y, R, dmg, WEAPONS.whirlwind.col);
       pulses.push({ x: P.x, y: P.y, r: R, life: 0.16, max: 0.16, col: '#9fe8ff' });
       wpnSfx('whirlwind');
     } else if (w.id === 'holynova') {
@@ -1275,7 +1408,7 @@
         if (!t2) { break; }
         hit.push(t2);
         pts.push({ x: t2.x, y: t2.y });
-        damageEnemy(t2, dd, cur.x, cur.y);
+        damageEnemy(t2, dd, cur.x, cur.y, WEAPONS.chain.col);
         dd *= 0.85;
         cur = t2;
       }
@@ -1458,14 +1591,14 @@
         var rr = p.r + e.r;
         if (len2(e.x - p.x, e.y - p.y) <= rr * rr) {
           if (p.kind === 'fireball' && p.aoe) {
-            hitRadius(p.x, p.y, p.aoe, p.dmg);
+            hitRadius(p.x, p.y, p.aoe, p.dmg, WEAPONS.fireball.col);
             pulses.push({ x: p.x, y: p.y, r: p.aoe, life: 0.2, max: 0.2, col: '#ff8a3d' });
             addParticle(p.x, p.y, '#ffb36b', 120, 6);
             removed = true;
             break;
           }
           p.hit.push(e);
-          damageEnemy(e, p.dmg, p.x, p.y);
+          damageEnemy(e, p.dmg, p.x, p.y, p.col || null);
           if (p.pierce > 0) { p.pierce--; } else { removed = true; break; }
         }
       }
@@ -1500,7 +1633,7 @@
         var rr = r.r + e.r;
         if (len2(e.x - r.x, e.y - r.y) <= rr * rr) {
           r.hit.push(e);
-          damageEnemy(e, r.dmg, r.x, r.y);
+          damageEnemy(e, r.dmg, r.x, r.y, r.col || WEAPONS.holynova.col);
         }
       }
     }
@@ -1518,7 +1651,7 @@
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick = 0.5;
-        hitRadius(z.x, z.y, z.r, z.dmg);
+        hitRadius(z.x, z.y, z.r, z.dmg, WEAPONS.conse.col);
       }
       if (z.life <= 0) { zones.splice(i, 1); }
     }
@@ -1562,6 +1695,7 @@
   }
 
   function updateFx(dt) {
+    updateDeaths(dt);
     var i;
     for (i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
@@ -1940,10 +2074,15 @@
     for (var i = 0; i < dmgNumbers.length; i++) {
       var n = dmgNumbers[i];
       var a = clamp(n.life / 0.7, 0, 1);
-      var str = String(n.val);
+      var str = n.crit ? n.val + '!' : String(n.val);
       var ax = Math.round((n.x - cam.x) / ART - textW(str) / 2);
       var ay = Math.round((n.y - cam.y) / ART);
-      pxText(str, ax, ay, a > 0.6 ? '#ffffff' : '#9fd6ff');
+      if (n.crit) {
+        pxText(str, ax + 1, ay + 1, 'rgba(0,0,0,0.7)');
+        pxText(str, ax, ay, a > 0.5 ? '#ffe066' : '#ffb340');
+      } else {
+        pxText(str, ax, ay, a > 0.6 ? '#ffffff' : '#9fd6ff');
+      }
     }
   }
 
@@ -1992,27 +2131,33 @@
       }
     }
 
+    var ico = 15;
+    var gap = 2;
     var ix = 3;
-    var iy = AH - 28;
+    var iy = AH - 32;
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
       var wic = iconCanvas(wp.evo ? 'evo_' + wp.id : wp.id);
-      if (wic) { g2.drawImage(wic, ix, iy, 12, 12); }
+      g2.fillStyle = wp.evo ? 'rgba(255,215,107,0.22)' : 'rgba(8,12,20,0.72)';
+      g2.fillRect(ix - 1, iy - 1, ico + 2, ico + 2);
+      if (wic) { g2.drawImage(wic, ix, iy, ico, ico); }
       g2.fillStyle = 'rgba(0,0,0,0.6)';
-      g2.fillRect(ix, iy + 13, 12, 2);
+      g2.fillRect(ix, iy + ico + 1, ico, 2);
       g2.fillStyle = wp.evo ? '#ffd76b' : '#7fe8ff';
-      g2.fillRect(ix, iy + 13, Math.round(12 * (Math.min(6, wp.lvl) / 6)), 2);
-      ix += 12;
+      g2.fillRect(ix, iy + ico + 1, Math.round(ico * (Math.min(6, wp.lvl) / 6)), 2);
+      ix += ico + gap;
     }
-    ix += 6;
+    ix += 4;
     for (var tk in P.pass) {
       var tic = iconCanvas(tk);
-      if (tic) { g2.drawImage(tic, ix, iy, 12, 12); }
+      g2.fillStyle = 'rgba(8,12,20,0.72)';
+      g2.fillRect(ix - 1, iy - 1, ico + 2, ico + 2);
+      if (tic) { g2.drawImage(tic, ix, iy, ico, ico); }
       g2.fillStyle = 'rgba(0,0,0,0.6)';
-      g2.fillRect(ix, iy + 13, 12, 2);
+      g2.fillRect(ix, iy + ico + 1, ico, 2);
       g2.fillStyle = '#8fd7ff';
-      g2.fillRect(ix, iy + 13, Math.round(12 * (P.pass[tk] / PASSIVES[tk].max)), 2);
-      ix += 12;
+      g2.fillRect(ix, iy + ico + 1, Math.round(ico * (P.pass[tk] / PASSIVES[tk].max)), 2);
+      ix += ico + gap;
     }
   }
 
@@ -2033,16 +2178,132 @@
     return null;
   }
 
+  function pauseRow(iconId, title, sub, level, max) {
+    var row = document.createElement('div');
+    row.className = 'tooltip-row';
+    var ico = iconCanvas(iconId);
+    if (ico) { ico.className = 'shop-ico'; row.appendChild(ico); }
+    var txt = document.createElement('div');
+    txt.className = 'shop-txt';
+    txt.innerHTML = '<b>' + title + '</b><span>' + sub + '</span>';
+    row.appendChild(txt);
+    var pips = document.createElement('div');
+    pips.className = 'pips';
+    pips.textContent = pipsText(level, max);
+    row.appendChild(pips);
+    return row;
+  }
+
+  function renderPauseSheet() {
+    if (!$pauseBuild) { return; }
+    $pauseBuild.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'sec';
+    head.textContent = 'LA TUA BUILD';
+    $pauseBuild.appendChild(head);
+    for (var i = 0; i < P.weapons.length; i++) {
+      var w = P.weapons[i];
+      var meta = WEAPONS[w.id];
+      $pauseBuild.appendChild(pauseRow(w.evo ? 'evo_' + w.id : w.id,
+        meta.name + (w.evo ? ' · EVOLUTA' : ''), meta.desc, Math.min(w.lvl, meta.max), meta.max));
+    }
+    if (Object.keys(P.pass).length) {
+      var head2 = document.createElement('div');
+      head2.className = 'sec';
+      head2.textContent = 'TALENTI';
+      $pauseBuild.appendChild(head2);
+      for (var id in P.pass) {
+        $pauseBuild.appendChild(pauseRow(id, PASSIVES[id].name, PASSIVES[id].desc, P.pass[id], PASSIVES[id].max));
+      }
+    }
+    var stats = document.createElement('div');
+    stats.className = 'note';
+    stats.innerHTML = 'Danno <b>x' + P.might.toFixed(2) + '</b> · Critico <b>' +
+      Math.round(P.crit * 100) + '%</b> · Armatura <b>-' + Math.round(P.armor * 100) + '%</b> · ' +
+      'Vita <b>' + Math.round(P.hp) + '/' + Math.round(P.maxHp) + '</b>';
+    $pauseBuild.appendChild(stats);
+
+    if ($pauseSettings) {
+      $pauseSettings.innerHTML = '';
+      var s1 = document.createElement('button');
+      s1.className = 'toggle' + (S.muted ? '' : ' on');
+      s1.textContent = S.muted ? 'AUDIO: SPENTO' : 'AUDIO: ACCESO';
+      s1.addEventListener('click', function () { toggleMute(); renderPauseSheet(); });
+      $pauseSettings.appendChild(s1);
+
+      var s2 = document.createElement('button');
+      s2.className = 'toggle' + (S.shakeOff ? '' : ' on');
+      s2.textContent = S.shakeOff ? 'SCOSSA: SPENTA' : 'SCOSSA: ACCESA';
+      s2.addEventListener('click', function () { S.shakeOff = !S.shakeOff; renderPauseSheet(); });
+      $pauseSettings.appendChild(s2);
+
+      var s3 = document.createElement('button');
+      s3.className = 'toggle' + (S.lowFx ? '' : ' on');
+      s3.textContent = S.lowFx ? 'EFFETTI: RIDOTTI' : 'EFFETTI: PIENI';
+      s3.addEventListener('click', function () { S.lowFx = !S.lowFx; renderPauseSheet(); });
+      $pauseSettings.appendChild(s3);
+    }
+
+    if ($pauseSave) {
+      $pauseSave.innerHTML = '';
+      var b1 = document.createElement('button');
+      b1.className = 'toggle';
+      b1.textContent = 'ESPORTA SALVATAGGIO';
+      b1.addEventListener('click', function () {
+        var code = exportSave();
+        $pauseSave.appendChild(stNote('Codice da conservare:'));
+        var box = document.createElement('textarea');
+        box.className = 'savebox';
+        box.value = code;
+        $pauseSave.appendChild(box);
+        box.focus();
+        if (box.select) { box.select(); }
+      });
+      $pauseSave.appendChild(b1);
+
+      var b2 = document.createElement('button');
+      b2.className = 'toggle';
+      b2.textContent = 'IMPORTA SALVATAGGIO';
+      b2.addEventListener('click', function () {
+        var box2 = document.createElement('textarea');
+        box2.className = 'savebox';
+        box2.placeholder = 'incolla qui il codice AZ1:...';
+        var go = document.createElement('button');
+        go.className = 'toggle on';
+        go.textContent = 'CARICA';
+        go.addEventListener('click', function () {
+          var err = importSave(box2.value);
+          $pauseSave.appendChild(stNote(err ? 'Import non riuscito: <b>' + err + '</b>' : 'Import completato.'));
+        });
+        $pauseSave.appendChild(box2);
+        $pauseSave.appendChild(go);
+      });
+      $pauseSave.appendChild(b2);
+
+      if (saveBroken) {
+        $pauseSave.appendChild(stNote('Il salvataggio precedente era <b>illeggibile</b>: ho ripartito da zero e conservato i dati grezzi.'));
+      }
+    }
+  }
+
   function togglePause() {
     if (S.mode !== 'play') { return; }
     S.paused = !S.paused;
+    if (!S.paused) {
+      if ($pause) { $pause.classList.add('hidden'); }
+      last = 0;
+    } else {
+      renderPauseSheet();
+      if ($pause) { $pause.classList.remove('hidden'); }
+    }
     joystick.active = false;
     joystick.id = null;
-    if (!S.paused) { last = 0; }
   }
 
   function toggleMute() {
     S.muted = !S.muted;
+    try { localStorage.setItem('azeroth.shake', S.shakeOff ? '0' : '1'); } catch (e) {}
+    try { localStorage.setItem('azeroth.lowfx', S.lowFx ? '1' : '0'); } catch (e) {}
     if (master) { master.gain.value = S.muted ? 0 : 0.14; }
     try { localStorage.setItem('azeroth.muted', S.muted ? '1' : '0'); } catch (e) {}
   }
@@ -2103,7 +2364,7 @@
     g2.fillRect(0, 0, W, H);
 
     var sx = 0, sy = 0;
-    if (S.shake > 0.5) {
+    if (S.shake > 0.5 && !S.shakeOff) {
       sx = (Math.random() - 0.5) * S.shake;
       sy = (Math.random() - 0.5) * S.shake;
     }
@@ -2152,6 +2413,34 @@
     for (i = 0; i < enemies.length; i++) { drawEnemy(enemies[i]); }
 
     drawHero();
+
+    for (i = 0; i < deaths.length; i++) {
+      var dth = deaths[i];
+      var dt2 = dth.life / dth.max;
+      var eart = ENEMY_ART[dth.art];
+      var gw = eart ? eart.w * ART * eart.scale : dth.r * 2;
+      var gh = eart ? eart.h * ART * eart.scale : dth.r * 2;
+      g2.globalAlpha = Math.max(0, dt2) * 0.85;
+      var sc = 1 + (1 - dt2) * 0.45;
+      var img = enemyWhite[dth.art] || enemyCanvas[dth.art];
+      if (img) {
+        g2.drawImage(img, Math.round(dth.x - cam.x - gw * sc / 2), Math.round(dth.y - cam.y - gh * sc / 2),
+          Math.round(gw * sc), Math.round(gh * sc));
+      }
+      g2.strokeStyle = 'rgba(255,255,255,' + (0.30 * dt2).toFixed(2) + ')';
+      g2.lineWidth = 1;
+      g2.beginPath();
+      g2.arc(dth.x - cam.x, dth.y - cam.y, dth.r * (1 + (1 - dt2) * 1.6), 0, TAU);
+      g2.stroke();
+      g2.globalAlpha = Math.max(0, dt2) * 0.9;
+      g2.fillStyle = dth.col;
+      for (var sh = 0; sh < 4; sh++) {
+        var sa = (sh / 4) * TAU + dt2 * 2;
+        var sr = dth.r * (1 + (1 - dt2) * 1.4);
+        g2.fillRect(dth.x - cam.x + Math.cos(sa) * sr, dth.y - cam.y + Math.sin(sa) * sr, 2, 2);
+      }
+      g2.globalAlpha = 1;
+    }
 
     for (i = 0; i < proj.length; i++) {
       p = proj[i];
@@ -2426,6 +2715,8 @@
       hubInteract();
     } else if (S.mode === 'station' && (ev.key === 'Escape' || ev.key === 'e' || ev.key === 'E')) {
       closeStation();
+    } else if (S.mode === 'play' && S.paused && ev.key === 'Escape') {
+      togglePause();
     }
   });
   window.addEventListener('keyup', function (ev) { keys[ev.key] = false; });
@@ -3720,6 +4011,14 @@
   }
 
   if ($stClose) { $stClose.addEventListener('click', closeStation); }
+  if ($pauseClose) { $pauseClose.addEventListener('click', function () { togglePause(); }); }
+  if ($pauseQuit) {
+    $pauseQuit.addEventListener('click', function () {
+      if ($pause) { $pause.classList.add('hidden'); }
+      S.paused = false;
+      endRun(false);
+    });
+  }
 
   $over.addEventListener('click', function () {
     if (S.mode === 'over' || S.mode === 'win') {
@@ -3770,6 +4069,8 @@
     preloadIcons();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
+    try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
+    try { S.lowFx = localStorage.getItem('azeroth.lowfx') === '1'; } catch (e) { S.lowFx = false; }
     try { S.tutorial = localStorage.getItem('azeroth.tutorial') === '1' ? 0 : 7; } catch (e) { S.tutorial = 7; }
     try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
     refreshEndlessButton();
@@ -3791,6 +4092,10 @@
       hubInteract: hubInteract,
       startRun: startRun,
       endRun: endRun,
+      exportSave: exportSave,
+      importSave: importSave,
+      saveMeta: saveMeta,
+      crit: function () { return P.crit; },
       meta: meta,
       metaMods: metaMods,
       saveMeta: saveMeta,

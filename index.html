@@ -154,6 +154,20 @@
   .statline span{color:#8c99b8;letter-spacing:.04em}
   .statline b{color:#eaf2ff;font-size:12px;text-align:right}
   #st-close{max-width:400px;margin-top:2px}
+
+  #pause{justify-content:flex-start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+    background:linear-gradient(180deg,rgba(6,9,18,.72) 0%,rgba(6,9,18,.96) 100%)}
+  .tooltip-row{display:flex;align-items:center;gap:8px;padding:5px 0;
+    border-top:1px solid rgba(130,170,255,.08);text-align:left}
+  .tooltip-row:first-of-type{border-top:0}
+  .toggle{width:100%;max-width:400px;padding:10px;font:inherit;font-size:11px;font-weight:800;
+    letter-spacing:.1em;color:#8c99b8;background:rgba(24,32,52,.95);
+    border:2px solid rgba(130,170,255,.18);cursor:pointer}
+  .toggle.on{color:#08210a;background:linear-gradient(180deg,#a8ff64,#5ec72a);
+    border-color:#2f6d12}
+  .savebox{width:100%;max-width:400px;min-height:56px;font:inherit;font-size:10px;
+    color:#cfe0ff;background:#0d1220;border:2px solid rgba(130,170,255,.22);padding:8px;
+    resize:vertical;word-break:break-all}
   .foot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
     font-size:10px;color:#5b688a;letter-spacing:.05em;text-align:center;padding:0 24px}
   .foot.hidden{display:none}
@@ -178,6 +192,23 @@
 <div id="levelup" class="screen hidden">
   <div class="lvl-title">Livello <b id="lvl-num">2</b> &middot; scegli un potere</div>
   <div class="cards" id="cards"></div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="hub-head">
+    <div id="st-ico2"></div>
+    <div class="hub-title">
+      <h1>PAUSA</h1>
+      <div class="shards"><span id="pause-shards">0</span> <em>FRAMMENTI</em></div>
+    </div>
+  </div>
+  <section class="panel" id="pause-build"></section>
+  <div class="sec" style="width:100%;max-width:400px">IMPOSTAZIONI</div>
+  <div id="pause-settings" class="modes"></div>
+  <div class="sec" style="width:100%;max-width:400px">SALVATAGGIO</div>
+  <div id="pause-save" class="modes"></div>
+  <button class="play" id="pause-close">RIPRENDI</button>
+  <button class="play ghost" id="pause-quit">TORNA AL CROCEVIA</button>
 </div>
 
 <div id="over" class="screen hidden">
