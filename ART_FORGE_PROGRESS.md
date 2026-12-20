@@ -6,8 +6,8 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01 completata**, **AF02 completata** (roster 12 su 12), **AF04 completata** (sette armi),
-**AF03 in corso: 6 campioni su 11** (Maiev, Tyrande, Jaina, Malfurion, Thrall, Varian). Prossime:
-AF03 con Uther, Anduin, Khadgar, Velen, Aman'Thul, poi AF05 icone.
+**AF03 quasi completa: 10 campioni su 11** (Maiev, Tyrande, Jaina, Malfurion, Thrall, Varian, Uther,
+Anduin, Khadgar, Velen). Resta Aman'Thul a 384, poi AF05 icone.
 
 ## AF01 — Protagonista
 
@@ -63,10 +63,10 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 | jaina | 192 | in gioco | 9/10 |
 | thrall | 192 | in gioco | 9/10 |
 | varian | 192 | in gioco | 9/10 |
-| uther | 192 | da fare | — |
-| anduin | 192 | da fare | — |
-| khadgar | 192 | da fare | — |
-| velen | 192 | da fare | — |
+| uther | 192 | in gioco | 10/10 |
+| anduin | 192 | in gioco | 8/10 |
+| khadgar | 192 | in gioco | 8/10 |
+| velen | 192 | in gioco | 8/10 |
 | amanthul (fine gioco) | 384 | da fare | — |
 
 Tyrande (`tools/forge/bosses.py`): veste bianca con orlo d'argento, corazza a mezzaluna, capelli teal,
@@ -74,6 +74,12 @@ tiara con gemma lunare, arco di Elune con freccia incoccata. Jaina: cappotto bia
 gemma di ghiaccio alla cintura, capelli biondi con ciocca bianca, bastone con cristallo di ghiaccio e
 schegge sospese. Entrambe le facce hanno sopracciglia, naso e bocca ombreggiati, non un ovale vuoto.
 Foglio: `docs/art/bench-champions.png` (sei campioni a nativo + 84 px, la dimensione reale in campo).
+
+Uther, Anduin, Khadgar e Velen (`tools/forge/bosses3.py`): Uther ha martello da guerra con becco e
+faccia piatta, libram aperto e barba bianca separata dall'elmo da una linea scura; Anduin piastre
+chiare con leone d'oro sul petto, mace a testa di leone e luce sacra con raggi nella mano sinistra;
+Khadgar veste lunga senza gambe, glifi arcani disegnati come segni e non ovali; Velen pelle blu
+draenei, corna con costolature, barba bianca con trefoli e bastone di luce.
 
 Malfurion, Thrall e Varian (`tools/forge/bosses2.py`) sono costruiti con la stessa griglia da 128
 unità degli altri. Nella prima passata sono stati corretti: occhi infossati (prima erano due macchie
@@ -156,7 +162,7 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF03: Uther, Anduin, Khadgar, Velen a 192, poi Aman'Thul a 384.
+1. AF03: Aman'Thul a 384, l'incontro finale.
 2. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
 3. AF06: fogli di animazione per Illidan, poi i campioni.
 4. AF07: asset dell'hub (fontana, portale, fucina, armeria).
