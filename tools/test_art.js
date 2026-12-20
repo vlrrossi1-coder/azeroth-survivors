@@ -38,5 +38,32 @@ for (const id of ids) {
 }
 ok('no two sprites are the same drawing', same.length === 0, same.slice(0, 4).join(','));
 
+const fs = require('fs');
+const path = require('path');
+const src = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+
+function rowsOf(name) {
+  const start = src.indexOf('var ' + name + ' = [');
+  const end = src.indexOf('];', start);
+  return [...src.slice(start, end).matchAll(/'([^']*)'/g)].map((m) => m[1]);
+}
+
+const heroRows = rowsOf('HERO_SPRITE');
+const heroW = Number(/var HERO_W = (\d+);/.exec(src)[1]);
+const heroH = Number(/var HERO_H = (\d+);/.exec(src)[1]);
+ok('the hero grid is rectangular', heroRows.every((r) => r.length === heroW), String(heroW));
+ok('the hero grid matches its declared height', heroRows.length === heroH, heroRows.length + '/' + heroH);
+ok('the hero is big enough to read', heroW >= 24 && heroH >= 30, heroW + 'x' + heroH);
+
+const npc = /var HUB_NPC_ART = \{([\s\S]*?)\n  \};/.exec(src)[1];
+for (const m of npc.matchAll(/([a-z]+): \{\s*w: (\d+), h: (\d+),([\s\S]*?)rows: \[([\s\S]*?)\]/g)) {
+  const name = m[1];
+  const w = Number(m[2]);
+  const h = Number(m[3]);
+  const rows = [...m[5].matchAll(/'([^']*)'/g)].map((r) => r[1]);
+  ok('npc ' + name + ' is rectangular', rows.every((r) => r.length === w) && rows.length === h, w + 'x' + h + ' rows ' + rows.length);
+  ok('npc ' + name + ' is big enough to read', w >= 24 && h >= 30, w + 'x' + h);
+}
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL ART TESTS PASSED');
 process.exit(fails ? 1 : 0);
