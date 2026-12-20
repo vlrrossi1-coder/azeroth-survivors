@@ -169,6 +169,22 @@
   .toggle{width:100%;max-width:400px;padding:10px;font:inherit;font-size:11px;font-weight:800;
     letter-spacing:.1em;color:#8c99b8;background:rgba(24,32,52,.95);
     border:2px solid rgba(130,170,255,.18);cursor:pointer}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:400px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:400px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 5px 5px;
+    background:linear-gradient(180deg,rgba(32,40,66,.9),rgba(15,20,34,.94));
+    border:1px solid rgba(130,170,255,.18);border-radius:3px;text-align:center;position:relative}
+  .tile.on{border-color:rgba(124,235,58,.65);background:linear-gradient(180deg,rgba(34,56,28,.92),rgba(14,28,16,.95))}
+  .tile.locked{opacity:.4;filter:grayscale(.55)}
+  .tile b{font-size:10px;line-height:1.15;letter-spacing:.01em;font-weight:800}
+  .tile em{font-style:normal;font-size:8px;line-height:1.2;color:#8fa2c4;display:block}
+  .tile .shop-ico{width:36px;height:36px}
+  .tile .pips{font-size:8px;letter-spacing:0;color:#7fd3ff}
+  .tile .buy{width:100%;min-width:0;padding:5px 4px;font-size:10px;margin-top:1px}
+  .tile-tag{position:absolute;top:2px;right:3px;font-size:7px;font-weight:800;letter-spacing:.04em}
+  .tile-port{width:44px;height:58px;image-rendering:pixelated;background:#0b0e16;
+    border:1px solid rgba(130,170,255,.2)}
+  .tile-port.unknown{filter:brightness(.14) saturate(.25)}
   .mix{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;padding:4px 0}
   .mixrow{display:flex;align-items:center;gap:10px}
   .mixrow span{width:92px;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#8fa2c4}
@@ -262,6 +278,6 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js?v=21"></script>
+<script src="game.js?v=22"></script>
 </body>
 </html>

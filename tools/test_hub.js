@@ -115,9 +115,12 @@ const before = dbg.meta.shards;
 dbg.openStation('forge');
 let buyBtn = null;
 (function scan(node) {
-  if (!node || !node.children) { return; }
+  if (!node || !node.children || buyBtn) { return; }
   for (const c of node.children) {
-    if (c.className && String(c.className).indexOf('buy') === 0) { buyBtn = c; return; }
+    if (c.className && String(c.className).indexOf('buy') === 0 && /^\d+$/.test(c.textContent.trim())) {
+      buyBtn = c;
+      return;
+    }
     scan(c);
   }
 })(h.ids['st-body']);
@@ -135,7 +138,7 @@ let play = null;
 (function scan(node) {
   if (!node || !node.children || play) { return; }
   for (const c of node.children) {
-    if (c.className === 'play') { play = c; return; }
+    if (c.className === 'play' || (String(c.className || '').indexOf('buy') === 0 && /PARTI|BLOCCATA/.test(c.textContent))) { play = c; return; }
     scan(c);
   }
 })(h.ids['st-body']);

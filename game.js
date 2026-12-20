@@ -1767,12 +1767,8 @@
     if (window.console && console.error) { console.error('Azeroth crash:', err); }
   }
   window.addEventListener('error', function (ev) {
-    var where = String((ev && ev.filename) || '');
-    if (where.indexOf('game.js') < 0) {
-      if (window.console && console.error) { console.error('Azeroth page error:', ev.error || ev.message); }
-      return;
-    }
-    reportCrash(ev.error || ev.message);
+    if (window.console && console.error) { console.error('Azeroth page error:', ev.error || ev.message); }
+    reportCrash((ev && (ev.error || ev.message)) || new Error('errore di pagina'));
   });
   window.addEventListener('unhandledrejection', function (ev) { reportCrash(ev.reason); });
 
@@ -2149,15 +2145,18 @@
     var dest = sfxBus || master;
     if (!dest) { return; }
     var t = ac.currentTime;
-    var o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || 'square';
-    o.frequency.setValueAtTime(freq, t);
-    if (to) { o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur); }
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(dest);
-    o.start(t); o.stop(t + dur + 0.03);
+    if (!isFinite(t) || !isFinite(freq) || !isFinite(dur) || !(dur > 0)) { return; }
+    try {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(Math.max(30, Math.min(12000, freq)), t);
+      if (to) { o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur); }
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.15), t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) { audioFaults++; }
   }
 
   var WPN_SFX = {
@@ -2218,7 +2217,8 @@
     w4: { bpm: 124, root: 103.8, scale: [0, 3, 6, 7, 10], bass: 'sawtooth', pad: 'triangle', lead: 'square',
       leadPat: [0, 4, 3, 1], drum: 1 }
   };
-  var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0 };
+  var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0 };
+  var audioFaults = 0;
 
   function musicSet(id) {
     if (!TRACKS[id] || MUSIC.id === id) { return; }
@@ -2238,16 +2238,19 @@
 
   function mtone(freq, t, dur, type, vol, to) {
     if (!ac || !musicBus) { return; }
-    var o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || 'sine';
-    o.frequency.setValueAtTime(freq, t);
-    if (to) { o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur); }
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0004, vol), t + Math.min(0.35, dur * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(musicBus);
-    o.start(t); o.stop(t + dur + 0.05);
-    MUSIC.notes++;
+    if (!isFinite(t) || !isFinite(freq) || !isFinite(dur) || !(dur > 0)) { MUSIC.bad++; return; }
+    try {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(Math.max(20, Math.min(12000, freq)), t);
+      if (to) { o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur); }
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0004, vol), t + Math.min(0.35, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(musicBus);
+      o.start(t); o.stop(t + dur + 0.05);
+      MUSIC.notes++;
+    } catch (e) { audioFaults++; }
   }
 
   function scheduleBeat(tr, t, beat) {
@@ -2291,10 +2294,13 @@
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2.2);
-    W = cv.clientWidth || window.innerWidth;
-    H = cv.clientHeight || window.innerHeight;
-    cv.width = Math.round(W * DPR);
-    cv.height = Math.round(H * DPR);
+    var nw = cv.clientWidth || window.innerWidth || 0;
+    var nh = cv.clientHeight || window.innerHeight || 0;
+    if (!(nw > 40) || !(nh > 40)) { return; }
+    W = nw;
+    H = nh;
+    cv.width = Math.max(1, Math.round(W * DPR));
+    cv.height = Math.max(1, Math.round(H * DPR));
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = false;
     AW = Math.max(80, Math.ceil(W / ART));
@@ -2526,6 +2532,20 @@
     if (e.hp <= 0) { killEnemy(e); }
   }
 
+  var GEM_CAP = 320;
+  function pushGem(o) {
+    if (gems.length < GEM_CAP || o.chest || o.heal) { gems.push(o); return; }
+    var best = null, bd = 1e9;
+    for (var i = 0; i < gems.length; i++) {
+      var g = gems[i];
+      if (g.chest || g.heal) { continue; }
+      var d = (g.x - o.x) * (g.x - o.x) + (g.y - o.y) * (g.y - o.y);
+      if (d < bd) { bd = d; best = g; }
+    }
+    if (best) { best.val += o.val; return; }
+    gems.push(o);
+  }
+
   function killEnemy(e) {
     if (e.dead) { return; }
     e.dead = true;
@@ -2533,7 +2553,7 @@
     S.deadFlag = true;
     addDeathFx(e);
     addParticle(e.x, e.y, e.col, e.boss ? 300 : 150, e.boss ? 40 : 8);
-    gems.push({ x: e.x, y: e.y, val: e.xp, vx: rand(-40, 40), vy: rand(-40, 40), t: 0 });
+    pushGem({ x: e.x, y: e.y, val: e.xp, vx: rand(-40, 40), vy: rand(-40, 40), t: 0 });
     if (e.elite) {
       gems.push({ x: e.x, y: e.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
     }
@@ -2564,7 +2584,7 @@
       S.hitstop = 0.11;
       S.shake = 20;
       for (var i = 0; i < 12; i++) {
-        gems.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), val: 12, vx: rand(-80, 80), vy: rand(-80, 80), t: 0 });
+        pushGem({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), val: 12, vx: rand(-80, 80), vy: rand(-80, 80), t: 0 });
       }
       for (var h = 0; h < 3; h++) {
         gems.push({ x: e.x + rand(-30, 30), y: e.y + rand(-30, 30), val: 0, heal: 15, vx: rand(-60, 60), vy: rand(-60, 60), t: 0 });
@@ -4730,7 +4750,18 @@
 
   document.addEventListener('visibilitychange', function () {
     last = 0;
-    if (document.hidden && S.mode === 'play') { S.paused = true; }
+    if (!document.hidden) {
+      if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+      resize();
+      scheduleFrame();
+      return;
+    }
+    if (S.mode === 'play' && !S.paused) {
+      togglePause();
+    } else if (S.mode === 'play' && S.paused) {
+      renderPauseSheet();
+      showEl($pause);
+    }
   });
 
   function pipsText(lvl, max) {
@@ -4739,17 +4770,24 @@
     return out;
   }
 
-  function shopRow(iconId, name, desc, lvl, max, cost, onBuy, locked) {
+  function shopRow(iconId, name, desc, lvl, max, cost, onBuy, locked, opts) {
+    opts = opts || {};
     var row = document.createElement('div');
-    row.className = 'shop-row';
+    row.className = 'tile' + (opts.on ? ' on' : '') + (locked ? ' locked' : '');
 
     var ic = iconCanvas(iconId);
     if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
 
-    var txt = document.createElement('div');
-    txt.className = 'shop-txt';
-    txt.innerHTML = '<b>' + name + '</b><span>' + desc + '</span>';
-    row.appendChild(txt);
+    var b = document.createElement('b');
+    b.textContent = name;
+    if (opts.color) { b.style.color = opts.color; }
+    row.appendChild(b);
+
+    if (desc) {
+      var em = document.createElement('em');
+      em.textContent = desc;
+      row.appendChild(em);
+    }
 
     var pips = document.createElement('div');
     pips.className = 'pips';
@@ -4759,7 +4797,7 @@
     var btn = document.createElement('button');
     var maxed = lvl >= max;
     btn.className = (locked || maxed || meta.shards < cost) ? 'buy off' : 'buy';
-    btn.textContent = locked ? '\u2014' : (maxed ? 'MAX' : String(cost));
+    btn.textContent = locked ? '--' : (maxed ? 'MAX' : String(cost));
     btn.addEventListener('click', function () {
       if (locked || maxed) { return; }
       if (meta.shards < cost) { return; }
@@ -4789,30 +4827,40 @@
     var rw = RACK[id];
     var owned = !!meta.unlocked[id];
     var equipped = meta.pick === id;
+    var rar = RARITY[rw.rarity] || RARITY.poor;
 
     var row = document.createElement('div');
-    row.className = equipped ? 'shop-row on' : 'shop-row';
+    row.className = 'tile rar-' + (rw.rarity || 'poor') + (equipped ? ' on' : '');
 
     var ic = iconCanvas(rw.icon);
     if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
 
-    var txt = document.createElement('div');
-    txt.className = 'shop-txt';
-    var rar = RARITY[rw.rarity] || RARITY.poor;
-    row.className = (equipped ? 'shop-row on' : 'shop-row') + ' rar-' + (rw.rarity || 'poor');
-    txt.innerHTML = '<b style="color:' + rar.col + '">' + rw.name + '</b>' +
-      '<span><em style="color:' + rar.col + '">' + rar.label + '</em> · ' + rw.desc +
-      (rw.sigText ? ' <em>' + rw.sigText + '</em>' : '') +
-      ' <em>' + rw.hp + ' vita · ' + rw.speed + ' vel.</em></span>';
-    row.appendChild(txt);
+    var tag = document.createElement('span');
+    tag.className = 'tile-tag';
+    tag.textContent = rar.label;
+    tag.style.color = rar.col;
+    row.appendChild(tag);
+
+    var b = document.createElement('b');
+    b.textContent = rw.name;
+    b.style.color = rar.col;
+    row.appendChild(b);
+
+    var em = document.createElement('em');
+    em.textContent = rw.hp + ' VITA / ' + rw.speed + ' VEL';
+    row.appendChild(em);
+
+    var sig = document.createElement('em');
+    sig.textContent = rw.sigText || rw.desc;
+    row.appendChild(sig);
 
     var btn = document.createElement('button');
     if (equipped) {
       btn.className = 'buy off';
-      btn.textContent = 'USATA';
+      btn.textContent = 'IN USO';
     } else if (owned) {
       btn.className = 'buy';
-      btn.textContent = 'USA';
+      btn.textContent = 'EQUIPAGGIA';
       btn.addEventListener('click', function () {
         meta.pick = id;
         saveMeta();
@@ -4829,7 +4877,7 @@
         meta.pick = id;
         saveMeta();
         renderStation(HUB.open);
-        sfx.pick();
+        sfx.buy();
       });
     }
     row.appendChild(btn);
@@ -6058,44 +6106,49 @@
 
     if (id === 'forge') {
       $stBody.appendChild(stSection('ARMI · COMPRI UNA VOLTA, RESTA'));
+      var rackGrid = document.createElement('div');
+      rackGrid.className = 'grid2';
       for (var ri = 0; ri < RACK_ORDER.length; ri++) {
-        $stBody.appendChild(rackRow(RACK_ORDER[ri]));
+        rackGrid.appendChild(rackRow(RACK_ORDER[ri]));
       }
+      $stBody.appendChild(rackGrid);
       $stBody.appendChild(stSection('FUCINA · DANNO PERMANENTE'));
-      $stBody.appendChild(shopRow('wflame', 'Tempra del Re Lich',
-        '+' + (meta.weapon * 5) + '% danno su ogni abilita', meta.weapon, ARM_MAX, weaponCost(),
-        function () { meta.weapon++; }));
+      var upGrid = document.createElement('div');
+      upGrid.className = 'grid2';
+      upGrid.appendChild(shopRow('wflame', 'Tempra del Re Lich', '+' + (meta.weapon * 5) + '% danno',
+        meta.weapon, ARM_MAX, weaponCost(), function () { meta.weapon++; }));
+      upGrid.appendChild(shopRow('shard', 'Frammenti', 'Uccidi e sopravvivi', meta.shards, meta.shards, 0,
+        function () { }, true));
+      $stBody.appendChild(upGrid);
       $stBody.appendChild(stNote('Danno attuale: <b>+' + (meta.weapon * 5 + (meta.talents.force || 0) * 6) + '%</b>.'));
     } else if (id === 'armory') {
       $stBody.appendChild(stSection('FERRO DA GUERRA · VITA E ARMATURA'));
-      $stBody.appendChild(shopRow('armor', 'Corazza di Garrosh',
-        '+' + (meta.armor * 10) + ' vita massima, -' + (meta.armor * 2) + '% danni subiti',
+      var armGrid = document.createElement('div');
+      armGrid.className = 'grid2';
+      armGrid.appendChild(shopRow('armor', 'Corazza di Garrosh',
+        '+' + (meta.armor * 10) + ' vita, -' + (meta.armor * 2) + '% danni',
         meta.armor, ARM_MAX, armorCost(), function () { meta.armor++; }));
+      armGrid.appendChild(shopRow('vitality', 'Vita di partenza', String(100 + metaMods().hp) + ' PV',
+        0, 1, 0, function () { }, true));
+      $stBody.appendChild(armGrid);
     } else if (id === 'fountain') {
       $stBody.appendChild(stSection('TALENTI · RESTANO DOPO LA MORTE'));
+      var talGrid = document.createElement('div');
+      talGrid.className = 'grid3';
       for (var ti = 0; ti < TALENT_TIERS.length; ti++) {
         (function (tier, tierIdx) {
           var open = tierUnlocked(tierIdx);
-          var row = document.createElement('div');
-          row.className = open ? 'tier' : 'tier locked';
-          var lab = document.createElement('div');
-          lab.className = 'tier-label';
-          lab.textContent = tier.label;
-          row.appendChild(lab);
-          var nodes = document.createElement('div');
-          nodes.className = 'tier-nodes';
           tier.ids.forEach(function (tid) {
             var t = META_TALENTS[tid];
             var lvl = meta.talents[tid] || 0;
             var cost = lvl >= t.max ? 0 : t.cost[lvl];
-            nodes.appendChild(shopRow(t.icon, t.name, t.desc, lvl, t.max, cost, function () {
+            talGrid.appendChild(shopRow(t.icon, t.name, t.desc, lvl, t.max, cost, function () {
               meta.talents[tid] = lvl + 1;
             }, !open));
           });
-          row.appendChild(nodes);
-          $stBody.appendChild(row);
         })(TALENT_TIERS[ti], ti);
       }
+      $stBody.appendChild(talGrid);
       $stBody.appendChild(stSection('CHI SEI DIVENTATO'));
       var rk = RACK[meta.pick] || RACK.glaive;
       $stBody.appendChild(stStat('Arma equipaggiata', rk.name));
@@ -6115,31 +6168,50 @@
         if (brec && brec.wins > 0) { beaten++; }
       }
       $stBody.appendChild(stSection('CAMPIONI DI AZEROTH · ' + beaten + ' / ' + total + ' SCONFITTI'));
+      var codexGrid = document.createElement('div');
+      codexGrid.className = 'grid3';
       for (var bi = 0; bi < BOSS_ORDER.length; bi++) {
-        $stBody.appendChild(codexRow(BOSS_ORDER[bi]));
+        codexGrid.appendChild(codexRow(BOSS_ORDER[bi]));
       }
+      $stBody.appendChild(codexGrid);
       if (BOSS_ROSTER.aman) {
         $stBody.appendChild(stSection('SEGRETO · IL PANTHEON'));
-        $stBody.appendChild(codexRow('aman'));
+        var pantGrid = document.createElement('div');
+        pantGrid.className = 'grid3';
+        pantGrid.appendChild(codexRow('aman'));
+        $stBody.appendChild(pantGrid);
       }
       $stBody.appendChild(stNote('Vinci la storia per sbloccare nuovi campioni. Ogni campione sconfitto resta scritto qui per sempre.'));
     } else if (id === 'gate') {
       $stBody.appendChild(stSection('SCEGLI LA MODALITA'));
       var modes = document.createElement('div');
-      modes.className = 'modes';
-      var b1 = document.createElement('button');
-      b1.className = 'play';
-      b1.textContent = 'STORIA · 10:00';
-      b1.addEventListener('click', function () { startRun('illidan', 'story'); });
-      modes.appendChild(b1);
-      var b2 = document.createElement('button');
-      b2.className = endlessUnlocked ? 'play ghost' : 'play ghost locked';
-      b2.textContent = endlessUnlocked ? 'ENDLESS' : 'ENDLESS · BLOCCATA';
-      b2.addEventListener('click', function () {
-        if (!endlessUnlocked) { return; }
-        startRun('illidan', 'endless');
-      });
-      modes.appendChild(b2);
+      modes.className = 'grid2';
+
+      function modeCard(iconId, title, sub, locked, pick) {
+        var card = document.createElement('div');
+        card.className = 'tile mode-card' + (locked ? ' locked' : '');
+        var ic = iconCanvas(iconId);
+        if (ic) { ic.className = 'shop-ico'; card.appendChild(ic); }
+        var b = document.createElement('b');
+        b.textContent = title;
+        card.appendChild(b);
+        var em = document.createElement('em');
+        em.textContent = sub;
+        card.appendChild(em);
+        var go = document.createElement('button');
+        go.className = locked ? 'buy off' : 'buy';
+        go.textContent = locked ? 'BLOCCATA' : 'PARTI';
+        go.addEventListener('click', function () {
+          if (locked) { return; }
+          startRun('illidan', pick);
+        });
+        card.appendChild(go);
+        return card;
+      }
+
+      modes.appendChild(modeCard('glaive', 'STORIA', '10:00 · tre campioni', false, 'story'));
+      modes.appendChild(modeCard('shadow', 'ENDLESS', endlessUnlocked ? 'mondi in rotazione' : 'vinci la storia prima',
+        !endlessUnlocked, 'endless'));
       $stBody.appendChild(modes);
       $stBody.appendChild(stNote(endlessUnlocked
         ? 'Cinque mondi in rotazione, nessuna fine.'
@@ -6160,7 +6232,7 @@
     var lore = BOSS_LORE[id] || { lore: '', reward: '' };
 
     var row = document.createElement('div');
-    row.className = 'shop-row boss-row' + (known ? ' on' : '');
+    row.className = 'tile boss-row' + (known ? ' on' : '');
 
     var art = BOSS_ART[id];
     var src = enemyCanvas[id];
@@ -6173,21 +6245,30 @@
         pctx.imageSmoothingEnabled = false;
         pctx.drawImage(src, 0, 0);
       }
-      pc.className = seen ? 'boss-port' : 'boss-port unknown';
+      pc.className = 'tile-port' + (seen ? '' : ' unknown');
       row.appendChild(pc);
     }
 
-    var txt = document.createElement('div');
-    txt.className = 'shop-txt';
-    var status = known
-      ? '<em style="color:#7ceb3a">SCONFITTO x' + rec.wins + '</em>'
-      : (seen ? '<em style="color:#ffb340">INCONTRATO</em>' : '<em style="color:#8c99b8">MAI AFFRONTATO</em>');
-    txt.innerHTML = '<b style="color:' + (known ? '#ffe066' : '#c8d2e8') + '">' +
-      (seen ? def.name : '? ? ?') + '</b>' +
-      '<span>' + (seen ? def.title + ' · ' + lore.lore : 'Una sagoma che non hai ancora visto.') +
-      ' ' + status + '</span>' +
-      '<span><em style="color:#8fd7ff">' + (known ? lore.reward : 'ricompensa nascosta') + '</em></span>';
-    row.appendChild(txt);
+    var b = document.createElement('b');
+    b.textContent = seen ? def.name : '? ? ?';
+    b.style.color = known ? '#ffe066' : '#c8d2e8';
+    row.appendChild(b);
+
+    var em = document.createElement('em');
+    em.textContent = known ? ('SCONFITTO x' + rec.wins) : (seen ? 'INCONTRATO' : 'MAI AFFRONTATO');
+    em.style.color = known ? '#7ceb3a' : (seen ? '#ffb340' : '#8c99b8');
+    row.appendChild(em);
+
+    var em2 = document.createElement('em');
+    em2.textContent = seen ? def.title : 'SAGOMA SCONOSCIUTA';
+    row.appendChild(em2);
+
+    if (known && lore.reward) {
+      var em3 = document.createElement('em');
+      em3.textContent = lore.reward;
+      em3.style.color = '#8fd7ff';
+      row.appendChild(em3);
+    }
     return row;
   }
 
@@ -6263,6 +6344,48 @@
     }
   }
 
+  var rafPending = false;
+  var lastTickAt = 0;
+  var loopErrors = 0;
+
+  function scheduleFrame() {
+    if (rafPending) { return; }
+    rafPending = true;
+    requestAnimationFrame(frame);
+  }
+
+  var frameCount = 0;
+  var loopErrorStreak = 0;
+  var loopErrorLog = {};
+  var throwNextFrame = false;
+
+  function logLoopError(err) {
+    var key = String((err && (err.message || err)) || 'errore');
+    var seen = loopErrorLog[key] || 0;
+    loopErrorLog[key] = seen + 1;
+    if (seen < 2 && window.console && console.error) {
+      console.error('Azeroth frame error (' + key + ')', err);
+    }
+  }
+
+  function frame(now) {
+    rafPending = false;
+    lastTickAt = Date.now();
+    try {
+      if (throwNextFrame) { throwNextFrame = false; throw new Error('frame di prova'); }
+      frameInner(now);
+      frameCount++;
+      loopErrorStreak = 0;
+    } catch (err) {
+      frameCount++;
+      loopErrors++;
+      loopErrorStreak++;
+      logLoopError(err);
+      if (loopErrorStreak >= 30) { reportCrash(err); }
+    }
+    scheduleFrame();
+  }
+
   function frameInner(now) {
     if (!last) { last = now; }
     var dt = (now - last) / 1000;
@@ -6282,12 +6405,20 @@
     if (S.hitstop > 0 && S.mode === 'play') {
       S.hitstop -= dt;
       render();
-      requestAnimationFrame(frame);
       return;
     }
     update(dt);
     render();
-    requestAnimationFrame(frame);
+  }
+
+  if (typeof setInterval === 'function') {
+    setInterval(function () {
+      if (typeof document !== 'undefined' && document.hidden) { return; }
+      if (Date.now() - lastTickAt > 2500) {
+        last = 0;
+        scheduleFrame();
+      }
+    }, 1200);
   }
 
   function boot() {
@@ -6307,7 +6438,7 @@
     if (HUB_STATIONS && HUB_STATIONS.length) { hubRespawn(); } else { S.mode = 'play'; }
     cam.x = -W / 2;
     cam.y = -H / 2;
-    requestAnimationFrame(frame);
+    scheduleFrame();
   }
 
   if (String(location.search).indexOf('debug') >= 0) {
@@ -6384,6 +6515,12 @@
       counts: function () {
         return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
       },
+      frameStats: function () {
+        return { ticks: frameCount, errors: loopErrors, streak: loopErrorStreak, audioFaults: audioFaults, gemCap: GEM_CAP };
+      },
+      throwNextFrame: function () { throwNextFrame = true; },
+      crashShown: function () { return crashShown; },
+      pushGem: pushGem,
       enemies: function () { return enemies; },
       enemyRoster: ENEMIES,
       enemyArtKeys: function () { return Object.keys(ENEMY_ART); },
