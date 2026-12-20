@@ -1,0 +1,107 @@
+# ART FORGE — stato della produzione artistica
+
+Aggiornato: sessione corrente. Ogni voce "in gioco" significa: PNG versionato, precache del service
+worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub Pages.
+
+## Fase corrente
+
+**AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
+(2 di 13 nemici fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
+
+## AF01 — Protagonista
+
+| Prova | Nativo | Esito |
+| --- | --- | --- |
+| A | 128x128 | dettaglio insufficiente, contorni morbidi a 62 px |
+| B | 192x192 | buon compromesso, ma i mip restano più impastati |
+| C | 256x256 | **scelta**: dettaglio migliore e lettura più pulita a 62 px |
+
+- Benchmark: `docs/art/bench-hero-resolutions.png` (nativo 2x + dimensione reale 62 px per ognuna).
+- Pipeline: `tools/forge/illidan.py` accetta `native`, usa `ss` automatico e scala tutte le coordinate
+  su `native/128`; il contorno scala con la risoluzione.
+- Mip: `tools/forge/mips.py` produce `hero_illidan_96.png` e `hero_illidan_62.png` (area average +
+  palette ridotta) perché il nearest da 256 a 62 impastava i pixel.
+- In gioco: hub 96 px, run 62 px, fallback sulla sprite disegnata se i PNG mancano.
+- Valutazione critica: **7.5/10**. Restano deboli le ciocche di capelli (masse invece di ciocche),
+  le dita sull'impugnatura e la posa frontale simmetrica.
+
+## AF02 — Nemici
+
+| Nemico | Nativo | Stato | Voto |
+| --- | --- | --- | --- |
+| footman | 64 | in gioco | 9/10 |
+| grunt | 64 | in gioco | 8/10 |
+| sentinel | 64 | da fare | — |
+| rifleman | 64 | da fare | — |
+| druid | 64 | da fare | — |
+| kirintor | 64 | da fare | — |
+| priest | 64 | da fare | — |
+| paladin | 64 | da fare | — |
+| huntress | 64 | da fare | — |
+| knight | 64 | da fare | — |
+| treant (élite) | 96 | da fare | — |
+| elemental (élite) | 96 | da fare | — |
+| campioni (mini-boss) | 128-192 | da fare | — |
+
+Pipeline attiva: `assets/enemies/<id>.png` sostituisce la sprite ASCII, con sagoma bianca per il colpo
+e dissolvenza della morte; collisione invariata (`e.r`).
+
+## AF03 — Boss
+
+Nessun asset prodotto. I dieci campioni usano ancora le sprite ASCII. Priorità: Maiev e Tyrande
+(primi incontri), poi Jaina, Thrall, Varian, Uther, Anduin, Malfurion, Khadgar, Velen.
+
+## AF04 — Armi
+
+Nessun asset prodotto. Sette armi da forgiare a 128x128: Warglaive di Azzinoth, Ashbringer Corrotta,
+Bastone Illusorio, Lama Lunare, Tomo del Vuoto, Falce del Disfatore, Sulfuras.
+
+## AF05 — Icone
+
+Le 30 icone in `assets/icons/` sono jpg presi dal database di WoW: funzionano ma non sono nostre,
+quindi vanno rifatte prima di una pubblicazione commerciale. Target 64x64.
+
+## AF06 — Animazione
+
+Non iniziata. Serve prima chiudere la produzione statica: ogni personaggio deve avere un pivot
+coerente e un foglio di frame (idle 4-8, walk 6-8, attack 6-12).
+
+## AF07 — Ambienti
+
+L'hub è ancora disegnato a primitive nel canvas. Servono asset per fontana, portale, fucina,
+armeria, codex, statue, vegetazione, pavimentazione.
+
+## AF08 — Effetti
+
+Particelle e glow procedurali, nessun asset dedicato.
+
+## AF09 — Interfaccia
+
+Tessere e griglie fatte, ma senza cornici e texture proprie: le icone nuove di AF05 guideranno
+il resto.
+
+## AF10 — QA artistica
+
+| Strumento | Cosa fa |
+| --- | --- |
+| `tools/forge/bench.py` | sprite vecchio/nuovo/nativo/zoom/dimensione gameplay |
+| `tools/forge/bench_npc.py` | confronto dei due venditori |
+| `tools/test_sprites.js` | PNG validi, dimensioni native, alpha, peso, percorsi, fallback, mip, run senza errori |
+
+Misure reali: sprite protagonista 21 KB (256), mip 96 = 9 KB, mip 62 = 5 KB, nemici 64 = 5-8 KB.
+Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
+
+## Problemi tecnici noti
+
+- `np.roll` avvolgeva i pixel da un bordo all'altro nell'outline, nel rim light e nel despeckle:
+  risolto con uno shift a riempimento zero. Ha spiegato le barrette nere sopra le teste.
+- Il nearest da 256 a 62 impasta: risolto con i mip.
+- Il carattere bitmap del gioco non ha accenti né minuscole: ogni testo canvas va in maiuscolo.
+
+## Prossime azioni
+
+1. AF02: sei nemici standard a 64 (sentinel, rifleman, druid, kirintor, priest, paladin) + huntress, knight.
+2. AF04: le sette armi a 128, agganciate a fucina, card di level-up e inventario.
+3. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
+4. AF03: campioni a 192, partendo da Maiev.
+5. AF06: fogli di animazione per Illidan, poi boss.
