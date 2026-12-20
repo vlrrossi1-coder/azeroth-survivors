@@ -4992,7 +4992,10 @@
 
   var ENEMY_IMG_SRC = {
     footman: 'assets/enemies/footman.png',
-    grunt: 'assets/enemies/grunt.png'
+    grunt: 'assets/enemies/grunt.png',
+    sentinel: 'assets/enemies/sentinel.png',
+    rifleman: 'assets/enemies/rifleman.png',
+    kirintor: 'assets/enemies/kirintor.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};

@@ -78,7 +78,7 @@ try {
 ok('a run with the sprite does not throw', !threw, threw && threw.message);
 ok('the run still produced enemies', dbg.counts().enemies >= 0);
 
-for (const id of ['footman', 'grunt']) {
+for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor']) {
   const file = path.join(ROOT, 'assets/enemies', id + '.png');
   ok('the forged ' + id + ' enemy exists', fs.existsSync(file));
   const e = png(file);
@@ -88,7 +88,7 @@ for (const id of ['footman', 'grunt']) {
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows the enemy sprites', !!enemyArt.footman && !!enemyArt.grunt);
+ok('the game knows the enemy sprites', !!enemyArt.footman && !!enemyArt.grunt && !!enemyArt.sentinel && !!enemyArt.rifleman && !!enemyArt.kirintor, Object.keys(enemyArt).join(','));
 ok('enemy sprites fall back to the drawn art', dbg.enemyPhoto('footman') === null);
 dbg.startRun('illidan', 'story');
 dbg.stubEnemyPhoto('footman', 64, 64);
