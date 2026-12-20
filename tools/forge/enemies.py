@@ -7,6 +7,18 @@ from shapes import blade, offset_poly
 
 OUTLINE = '#12101a'
 
+DRUID = hue_ramp('#3f6b3a', steps=9, hue_up=0.012, hue_down=0.070, light=(0.36, 1.14))
+DRUID_D = hue_ramp('#26421f', steps=6, light=(0.34, 1.0))
+BARK = hue_ramp('#6b4a2a', steps=7, light=(0.38, 1.08))
+LEAF = hue_ramp('#7fc24a', steps=8, light=(0.44, 1.16))
+WHITE = hue_ramp('#dfe6f2', steps=9, light=(0.46, 1.16))
+WHITE_D = hue_ramp('#95a2bc', steps=6, light=(0.36, 1.0))
+HOLY = hue_ramp('#ffe9a8', steps=8, light=(0.55, 1.20))
+HOLY_HOT = [rgb('#fff4cc'), rgb('#fffbe8'), rgb('#ffffff')]
+PLATE_H = hue_ramp('#8a93a8', steps=9, light=(0.42, 1.16))
+PLATE_HD = hue_ramp('#4a5266', steps=6, light=(0.34, 1.0))
+
+
 ELF = hue_ramp('#8a6fbe', steps=9, hue_up=0.018, hue_down=0.075, light=(0.38, 1.14))
 ELF_D = hue_ramp('#5d4786', steps=6, light=(0.36, 1.0))
 HAIR = hue_ramp('#2c2740', steps=7, light=(0.42, 1.12))
@@ -160,10 +172,141 @@ def kirintor(a):
         a.line([(rx, ry), (rx + 1.6, ry + 1.4)], 0.6, ARCANE[6])
 
 
+
+def druid(a):
+    cx = 32.0
+    shadow(a, 14)
+    for s_ in (-1, 1):
+        a.limb((cx + 3.4 * s_, 34), (cx + 4.8 * s_, 46), 3.4, 2.6, DRUID, light=(-0.65 * s_, -0.5), base=0.44)
+        a.limb((cx + 4.8 * s_, 45), (cx + 5.2 * s_, 56), 2.6, 2.0, BARK, light=(-0.65 * s_, -0.5), base=0.40)
+        a.poly([(cx + 2.6 * s_, 55), (cx + 3.2 * s_, 61), (cx + 8.6 * s_, 61), (cx + 8.0 * s_, 54),
+                (cx + 5.2 * s_, 53)], BARK, base=0.42, light=(-0.5, -0.9))
+    # leaf cloak over a druidic robe
+    a.poly([(cx - 9, 18), (cx - 11, 30), (cx - 13, 46), (cx - 12.4, 58), (cx + 12.4, 58), (cx + 13, 46),
+            (cx + 11, 30), (cx + 9, 18), (cx + 5, 14.4), (cx - 5, 14.4)], DRUID, base=0.40,
+           light=(-0.8, -0.8), bulge=0.18, center=(cx, 34))
+    for i in (-1, 0, 1):
+        a.line([(cx + i * 6, 24), (cx + i * 7, 56)], 1.0, DRUID_D[1])
+    for i in range(9):
+        lx = cx - 11 + i * 2.8
+        ly = 19 + (i % 3) * 3.4
+        a.poly([(lx, ly), (lx + 2.4, ly + 1.4), (lx + 0.4, ly + 4.2)], LEAF, base=0.52,
+               light=(-0.6, -0.9))
+    a.poly([(cx - 9.4, 27), (cx + 9.4, 27), (cx + 8.4, 31), (cx - 8.4, 31)], BARK, base=0.46)
+    # antlered head
+    a.limb((cx, 13), (cx, 16), 2.2, 2.8, DRUID, light=(-0.5, -0.8), base=0.36)
+    a.ellipse((cx, 10.4), 4.6, 4.8, DRUID, base=0.50, light=(-0.75, -0.9))
+    for s_ in (-1, 1):
+        a.poly([(cx + 3.6 * s_, 9), (cx + 8.4 * s_, 5.6), (cx + 9.4 * s_, 7.4), (cx + 5 * s_, 11.4)],
+               DRUID, base=0.54, light=(0.7 * s_, -0.9))
+        a.ellipse((cx + 1.8 * s_, 10.4), 0.8, 0.7, [rgb('#1f2a18'), rgb('#33452a')], base=0.8)
+    a.poly([(cx - 4.8, 6.4), (cx + 4.8, 6.4), (cx + 4.4, 10), (cx - 4.4, 10)], DRUID_D, base=0.44,
+           light=(-0.7, -0.9), bulge=0.12, center=(cx, 8))
+    for s_ in (-1, 1):
+        a.limb((cx + 3.4 * s_, 6.6), (cx + 6.6 * s_, 1.6), 1.2, 0.6, BARK, light=(-0.6 * s_, -0.8), base=0.46)
+        a.limb((cx + 5.0 * s_, 4.6), (cx + 8.2 * s_, 2.2), 0.8, 0.5, BARK, light=(-0.6 * s_, -0.8), base=0.44)
+    # arms, one holding a gnarled staff
+    a.limb((cx - 8.6, 20), (cx - 11.6, 31), 3.0, 2.2, DRUID, light=(-0.9, -0.5), base=0.42)
+    a.limb((cx + 8.6, 20), (cx + 11.6, 31), 3.0, 2.2, DRUID, light=(0.9, -0.5), base=0.42)
+    a.ellipse((cx - 12.2, 33), 2.0, 1.8, DRUID, base=0.52, light=(-0.8, -0.7))
+    a.ellipse((cx + 12.2, 33), 2.0, 1.8, DRUID, base=0.52, light=(0.8, -0.7))
+    a.limb((cx - 13.4, 60), (cx - 12.4, 12), 1.2, 1.0, BARK, light=(-0.8, -0.4), base=0.40)
+    a.limb((cx - 12.6, 13), (cx - 14.6, 8.6), 1.0, 0.6, BARK, light=(-0.7, -0.7), base=0.44)
+    a.ellipse((cx - 12.4, 12), 2.0, 2.0, LEAF, base=0.62, light=(-0.7, -0.8))
+    a.glow(cx - 12.4, 12, 5.5, '#8fd85a', strength=0.26, falloff=2.0)
+
+
+def priest(a):
+    cx = 32.0
+    shadow(a, 13)
+    # long white robe with a gold sash
+    a.poly([(cx - 7.6, 18), (cx - 10, 30), (cx - 12.6, 46), (cx - 13, 60), (cx + 13, 60), (cx + 12.6, 46),
+            (cx + 10, 30), (cx + 7.6, 18), (cx + 4.6, 14.4), (cx - 4.6, 14.4)], WHITE, base=0.44,
+           light=(-0.8, -0.8), bulge=0.16, center=(cx, 34))
+    for i in (-1, 0, 1):
+        a.line([(cx + i * 5.6, 24), (cx + i * 7, 58)], 1.0, WHITE_D[1])
+    a.poly([(cx - 9.2, 26), (cx + 9.2, 26), (cx + 8, 30), (cx - 8, 30)], TRIM, base=0.50,
+           light=(-0.7, -0.9))
+    a.line([(cx - 12.6, 58.4), (cx + 12.6, 58.4)], 1.0, TRIM[6])
+    # shoulders and stole
+    a.poly([(cx - 9, 17), (cx + 9, 17), (cx + 8, 21), (cx - 8, 21)], WHITE_D, base=0.42)
+    for s_ in (-1, 1):
+        a.poly([(cx + 6.4 * s_, 18), (cx + 9.6 * s_, 19), (cx + 9.2 * s_, 34), (cx + 6.2 * s_, 34)],
+               TRIM, base=0.44, light=(-0.7 * s_, -0.8))
+    # head with a hood and a faint halo
+    a.limb((cx, 13), (cx, 16), 2.0, 2.6, DWARF, light=(-0.5, -0.8), base=0.36)
+    a.ellipse((cx, 10.2), 4.4, 4.6, DWARF, base=0.52, light=(-0.75, -0.9))
+    a.poly([(cx - 5.6, 12.6), (cx - 5, 6.6), (cx, 4.6), (cx + 5, 6.6), (cx + 5.6, 12.6), (cx + 3, 11.4),
+            (cx - 3, 11.4)], WHITE, base=0.48, light=(-0.8, -0.9), bulge=0.14, center=(cx, 9))
+    for s_ in (-1, 1):
+        a.ellipse((cx + 1.7 * s_, 10.4), 0.8, 0.7, [rgb('#2a2436'), rgb('#3d3550')], base=0.8)
+    a.glow(cx, 7.5, 9, '#ffe9a8', strength=0.22, falloff=2.2)
+    a.line([(cx - 4.4, 6.4), (cx + 4.4, 6.4)], 0.7, HOLY[7])
+    # arms: right holds a mace, left an open tome
+    a.limb((cx - 7.6, 20), (cx - 10.6, 30), 2.8, 2.2, WHITE, light=(-0.9, -0.5), base=0.44)
+    a.limb((cx + 7.6, 20), (cx + 10.6, 30), 2.8, 2.2, WHITE, light=(0.9, -0.5), base=0.44)
+    a.ellipse((cx - 11.2, 32), 2.0, 1.8, DWARF, base=0.54, light=(-0.8, -0.7))
+    a.ellipse((cx + 11.2, 32), 2.0, 1.8, DWARF, base=0.54, light=(0.8, -0.7))
+    a.limb((cx + 12.2, 20), (cx + 13.2, 34), 1.2, 1.0, TRIM, light=(0.8, -0.4), base=0.44)
+    a.ellipse((cx + 13.4, 17.6), 2.6, 2.4, HOLY, base=0.62, light=(-0.7, -0.9))
+    a.glow(cx + 13.4, 17.6, 6, '#ffe9a8', strength=0.28, falloff=2.0)
+    a.poly([(cx - 14.6, 34), (cx - 9.6, 33), (cx - 9.2, 39), (cx - 14.2, 40)], WHITE, base=0.50,
+           light=(-0.8, -0.8))
+    a.line([(cx - 12.1, 33.6), (cx - 11.9, 39.4)], 0.6, TRIM[6])
+
+
+def huntress(a):
+    cx = 32.0
+    shadow(a, 13)
+    # mounted-less huntress: light scout armour, glaive-thrower posture
+    for s_ in (-1, 1):
+        a.limb((cx + 3.2 * s_, 33), (cx + 4.8 * s_, 46), 3.2, 2.6, ELF, light=(-0.65 * s_, -0.5), base=0.44)
+        a.limb((cx + 4.8 * s_, 45), (cx + 5.2 * s_, 56), 2.6, 2.0, TEAL, light=(-0.65 * s_, -0.5), base=0.42)
+        a.poly([(cx + 2.6 * s_, 55), (cx + 3.2 * s_, 61), (cx + 8.4 * s_, 61), (cx + 7.8 * s_, 54),
+                (cx + 5.2 * s_, 53)], TEAL_D, base=0.42, light=(-0.5, -0.9))
+    a.poly([(cx - 6.6, 29), (cx + 6.6, 29), (cx + 7.6, 38), (cx, 42), (cx - 7.6, 38)], TEAL, base=0.42,
+           light=(-0.6, -0.9), bulge=0.10, center=(cx, 34))
+    a.poly([(cx - 7, 27.6), (cx + 7, 27.6), (cx + 6.6, 30.6), (cx - 6.6, 30.6)], SILVER, base=0.50)
+    a.poly([(cx - 7.6, 17), (cx - 9, 24), (cx - 6.6, 29), (cx + 6.6, 29), (cx + 9, 24), (cx + 7.6, 17),
+            (cx + 4.4, 14.4), (cx - 4.4, 14.4)], TEAL, base=0.42, light=(-0.8, -0.8), bulge=0.14,
+           center=(cx, 23))
+    # one pauldron, the other shoulder bare: scout asymmetry
+    a.poly([(cx - 10.6, 16), (cx - 6, 15), (cx - 5.6, 21), (cx - 10.2, 22)], SILVER, base=0.46,
+           light=(-0.8, -0.9), bulge=0.12, center=(cx - 8, 18))
+    a.limb((cx - 8.4, 20), (cx - 11.4, 31), 2.6, 2.0, LEATHER, light=(-0.9, -0.5), base=0.42)
+    a.limb((cx + 8.4, 20), (cx + 11.4, 30), 2.6, 2.0, ELF, light=(0.9, -0.5), base=0.44)
+    a.ellipse((cx - 11.8, 32.4), 1.9, 1.7, ELF, base=0.54, light=(-0.8, -0.7))
+    a.ellipse((cx + 11.8, 31.6), 1.9, 1.7, ELF, base=0.54, light=(0.8, -0.7))
+    a.limb((cx, 12), (cx, 15), 2.0, 2.4, ELF, light=(-0.5, -0.8), base=0.38)
+    a.ellipse((cx, 9.4), 4.2, 4.4, ELF, base=0.52, light=(-0.75, -0.9))
+    for s_ in (-1, 1):
+        a.poly([(cx + 3.4 * s_, 8.4), (cx + 8 * s_, 3.8), (cx + 9.2 * s_, 5.6), (cx + 4.8 * s_, 10.8)],
+               ELF, base=0.56, light=(0.7 * s_, -0.9))
+        a.ellipse((cx + 1.7 * s_, 9.6), 0.8, 0.7, [rgb('#3a2a4a'), rgb('#54406a')], base=0.8)
+    a.poly([(cx - 4.4, 5.8), (cx + 4.4, 5.8), (cx + 4, 9.2), (cx - 4, 9.2)], HAIR, base=0.46,
+           light=(-0.7, -0.9), bulge=0.12, center=(cx, 7.4))
+    a.limb((cx - 3.6, 7.4), (cx - 7.6, 20), 2.2, 1.4, HAIR, light=(-0.6, -0.5), base=0.42)
+    # throwing glaive held out to the right
+    a.limb((cx + 12.6, 29), (cx + 12.2, 24), 1.2, 1.0, LEATHER, light=(0.8, -0.4), base=0.40)
+    a.ellipse((cx + 12.2, 22.4), 4.6, 4.6, SILVER, base=0.52, light=(-0.8, -0.8))
+    a.ellipse((cx + 12.2, 22.4), 3.0, 3.0, TEAL_D, base=0.40)
+    for ang in (0, 90, 180, 270):
+        import math as _m
+        dx = _m.cos(_m.radians(ang)) * 5.4
+        dy = _m.sin(_m.radians(ang)) * 5.4
+        a.poly([(cx + 12.2 + dx * 0.4 - dy * 0.5, 22.4 + dy * 0.4 + dx * 0.5),
+                (cx + 12.2 + dx, 22.4 + dy),
+                (cx + 12.2 + dx * 0.4 + dy * 0.5, 22.4 + dy * 0.4 - dx * 0.5)],
+               SILVER, base=0.54, light=(-0.8, -0.8))
+
+
 BUILDERS = {
     'sentinel': sentinel,
     'rifleman': rifleman,
     'kirintor': kirintor,
+    'druid': druid,
+    'priest': priest,
+    'huntress': huntress,
 }
 
 

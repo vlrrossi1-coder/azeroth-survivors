@@ -6,7 +6,7 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
-(5 di 13 nemici fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
+(8 di 12 nemici standard fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
 
 ## AF01 — Protagonista
 
@@ -33,11 +33,11 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 | grunt | 64 | in gioco | 8/10 |
 | sentinel | 64 | in gioco | 9/10 |
 | rifleman | 64 | in gioco | 9/10 |
-| druid | 64 | da fare | — |
+| druid | 64 | in gioco | 9/10 |
 | kirintor | 64 | in gioco | 9/10 |
-| priest | 64 | da fare | — |
+| priest | 64 | in gioco | 8/10 |
 | paladin | 64 | da fare | — |
-| huntress | 64 | da fare | — |
+| huntress | 64 | in gioco | 8/10 |
 | knight | 64 | da fare | — |
 | treant (élite) | 96 | da fare | — |
 | elemental (élite) | 96 | da fare | — |
