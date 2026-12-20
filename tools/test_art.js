@@ -88,7 +88,9 @@ for (const m of npc.matchAll(/([a-z]+): \{\s*w: (\d+), h: (\d+),([\s\S]*?)rows: 
   const h = Number(m[3]);
   const rows = [...m[5].matchAll(/'([^']*)'/g)].map((r) => r[1]);
   ok('npc ' + name + ' is rectangular', rows.every((r) => r.length === w) && rows.length === h, w + 'x' + h + ' rows ' + rows.length);
-  ok('npc ' + name + ' is big enough to read', w >= 24 && h >= 30, w + 'x' + h);
+  ok('npc ' + name + ' is big enough to read', w >= 40 && h >= 50, w + 'x' + h);
+  const inks = rows.join('').split('').filter((ch) => ch !== '.').length;
+  ok('npc ' + name + ' carries real detail', inks > 600, String(inks));
 }
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL ART TESTS PASSED');
