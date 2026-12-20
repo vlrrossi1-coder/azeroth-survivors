@@ -27,16 +27,16 @@ const dbg = h.dbg;
 
 console.log('hub boot');
 ok('starts in the crossroads', dbg.S.mode === 'hub', dbg.S.mode);
-ok('four stations exist', dbg.stations.length === 4, dbg.stations.length);
+ok('five stations exist', dbg.stations.length === 5, dbg.stations.length);
 
 for (const st of dbg.stations) {
-  walkTo(h, st.ax, st.ay + 40);
+  walkTo(h, st.x, st.y + 46);
   ok('walk reaches ' + st.id, dbg.hub.near && dbg.hub.near.id === st.id,
     dbg.hub.near ? dbg.hub.near.id : 'none');
 }
 
 console.log('station sheets');
-for (const id of ['forge', 'armory', 'fountain', 'gate']) {
+for (const id of ['forge', 'armory', 'fountain', 'codex', 'gate']) {
   dbg.openStation(id);
   h.step(1000 / 60);
   const body = h.ids['st-body'];

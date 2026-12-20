@@ -42,10 +42,30 @@ if (kind === 'hub') {
   snapshot(out);
 } else if (kind === 'station') {
   const target = process.argv[6] || 'garrosh';
-  dbg.hub.x = dbg.stations.find((s) => s.id === target).ax;
+  const stn = dbg.stations.find((s) => s.id === target);
+  dbg.hub.x = stn.ax;
+  dbg.hub.y = stn.ay + 72;
   framesStep(20);
   dbg.openStation(target);
   framesStep(20);
+  snapshot(out);
+} else if (kind === 'boss') {
+  const target = process.argv[6] || 'maiev';
+  dbg.startRun('illidan', 'story');
+  h.pd(195, 430);
+  framesStep(30);
+  dbg.P.invuln = 0;
+  const champ = dbg.spawnChampion(target);
+  framesStep(frames, () => {
+    h.pm(195 + Math.cos(0.4) * 40, 430 + Math.sin(0.4) * 40);
+  }, () => {
+    const lv = h.ids['levelup'];
+    if (lv && !lv.classList.contains('hidden') && h.ids['cards'].children.length) {
+      h.ids['cards'].children[0].click();
+    }
+  });
+  console.log('champ hp', champ && Math.round(champ.hp), '/', champ && Math.round(champ.maxHp), 'phase', champ && champ.phase,
+    'telegraphs', dbg.telegraphs().length);
   snapshot(out);
 } else if (kind === 'play') {
   dbg.startRun('illidan', 'story');
