@@ -5026,7 +5026,9 @@
     druid: 'assets/enemies/druid.png',
     priest: 'assets/enemies/priest.png',
     huntress: 'assets/enemies/huntress.png',
-    maiev: 'assets/enemies/maiev.png'
+    maiev: 'assets/enemies/maiev.png',
+    tyrande: 'assets/enemies/tyrande.png',
+    jaina: 'assets/enemies/jaina.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};

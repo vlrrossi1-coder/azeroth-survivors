@@ -88,14 +88,16 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 9, Object.keys(enemyArt).join(','));
-const maievFile = path.join(ROOT, 'assets/enemies/maiev.png');
-ok('the first champion has a forged portrait', fs.existsSync(maievFile));
-if (fs.existsSync(maievFile)) {
-  const m = png(maievFile);
-  ok('the champion art is 192 px', m.w === 192 && m.h === 192, m.w + 'x' + m.h);
-  ok('the champion art keeps alpha', m.colorType === 6);
-  ok('the champion art stays light', m.buf.length < 70 * 1024, String(m.buf.length));
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 11, Object.keys(enemyArt).join(','));
+for (const champ of ['maiev', 'tyrande', 'jaina']) {
+  const f = path.join(ROOT, 'assets/enemies', champ + '.png');
+  ok('champion ' + champ + ' has forged art', fs.existsSync(f));
+  if (fs.existsSync(f)) {
+    const m = png(f);
+    ok('champion ' + champ + ' art is 192 px', m.w === 192 && m.h === 192, m.w + 'x' + m.h);
+    ok('champion ' + champ + ' art keeps alpha', m.colorType === 6);
+    ok('champion ' + champ + ' art stays light', m.buf.length < 70 * 1024, String(m.buf.length));
+  }
 }
 ok('enemy sprites fall back to the drawn art', dbg.enemyPhoto('footman') === null);
 dbg.startRun('illidan', 'story');
