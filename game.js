@@ -5030,7 +5030,9 @@
     tyrande: 'assets/enemies/tyrande.png',
     jaina: 'assets/enemies/jaina.png',
     treant: 'assets/enemies/treant.png',
-    elemental: 'assets/enemies/elemental.png'
+    elemental: 'assets/enemies/elemental.png',
+    knight: 'assets/enemies/knight.png',
+    paladin: 'assets/enemies/paladin.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
