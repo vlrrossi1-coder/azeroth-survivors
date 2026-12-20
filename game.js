@@ -3075,6 +3075,7 @@
     var dmg = weaponDmg(w);
     var am = weaponArea(w);
     var lvl = w.lvl;
+    var evo = !!w.evo;
     var tgt, ang, i, a, n;
 
     if (w.id === 'fireball') {
@@ -3084,16 +3085,16 @@
       for (i = 0; i < n; i++) {
         a = ang + (i - (n - 1) / 2) * 0.2;
         proj.push({ kind: 'fireball', x: P.x, y: P.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430,
-          r: 8 * am, dmg: dmg, pierce: 0, life: 1.6, hit: [], aoe: 36 * am, col: '#ff8a3d' });
+          r: 8 * am, dmg: dmg, pierce: 0, life: 1.6, hit: [], aoe: 36 * am, col: '#ff8a3d', evo: evo });
       }
       wpnSfx('fireball');
     } else if (w.id === 'whirlwind') {
       var R = 74 * am;
       hitRadius(P.x, P.y, R, dmg, WEAPONS.whirlwind.col);
-      pulses.push({ x: P.x, y: P.y, r: R, life: 0.16, max: 0.16, col: '#9fe8ff' });
+      pulses.push({ x: P.x, y: P.y, r: R, life: 0.16, max: 0.16, col: '#9fe8ff', spokes: evo });
       wpnSfx('whirlwind');
     } else if (w.id === 'holynova') {
-      rings.push({ x: P.x, y: P.y, r: 12 * am, maxR: 160 * am, grow: 360 * am, dmg: dmg, hit: [] });
+      rings.push({ x: P.x, y: P.y, r: 12 * am, maxR: 160 * am, grow: 360 * am, dmg: dmg, hit: [], evo: evo });
       wpnSfx('holynova');
     } else if (w.id === 'chain') {
       n = 2 + Math.min(4, Math.floor(lvl * 0.8)) + (P.sigChain || 0);
@@ -3110,7 +3111,7 @@
         dd *= 0.85;
         cur = t2;
       }
-      if (pts.length > 1) { bolts.push({ pts: pts, life: 0.18, max: 0.18 }); wpnSfx('chain'); }
+      if (pts.length > 1) { bolts.push({ pts: pts, life: 0.18, max: 0.18, evo: evo }); wpnSfx('chain'); }
     } else if (w.id === 'shadow') {
       tgt = nearestEnemy(P.x, P.y, 800);
       ang = tgt ? Math.atan2(tgt.y - P.y, tgt.x - P.x) : (P.face > 0 ? 0 : Math.PI);
@@ -3119,12 +3120,12 @@
         a = ang + (i - (n - 1) / 2) * 0.24;
         proj.push({ kind: 'shadow', x: P.x, y: P.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
           r: 9 * am, dmg: dmg, pierce: 2 + Math.floor(lvl / 2) + (P.sigPierce || 0), life: 1.3, hit: [],
-          col: '#b58bff' });
+          col: '#b58bff', evo: evo });
       }
       wpnSfx('shadow');
     } else if (w.id === 'conse') {
       zones.push({ x: P.x, y: P.y, r: 92 * am * (P.sigZone || 1), life: 4, maxLife: 4, tick: 0,
-        dmg: dmg * 0.55 });
+        dmg: dmg * 0.55, rune: evo });
       wpnSfx('conse');
     } else if (w.id === 'glaive') {
       tgt = nearestEnemy(P.x, P.y, 900);
@@ -3133,7 +3134,8 @@
       for (i = 0; i < n; i++) {
         a = ang + (i - (n - 1) / 2) * 0.9;
         proj.push({ kind: 'glaive', x: P.x, y: P.y, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470,
-          r: 12 * am, dmg: dmg, pierce: 99, life: 2.6, hit: [], out: 0.6, spin: Math.random() * TAU, col: '#7ceb3a' });
+          r: 12 * am, dmg: dmg, pierce: 99, life: 2.6, hit: [], out: 0.6, spin: Math.random() * TAU,
+          col: '#7ceb3a', evo: evo });
       }
       wpnSfx('glaive');
     }
@@ -3999,6 +4001,20 @@
     }
   }
 
+  function drawEvoHalo(x, y, r) {
+    g2.globalAlpha = 0.55;
+    g2.strokeStyle = '#ffd76b';
+    g2.lineWidth = 1;
+    g2.beginPath(); g2.arc(x, y, r + 3, 0, TAU); g2.stroke();
+    g2.globalAlpha = 0.9;
+    for (var i = 0; i < 3; i++) {
+      var a = (S.t * 4.2) + (i / 3) * TAU;
+      g2.fillStyle = i % 2 ? '#fff2bf' : '#ffd76b';
+      g2.fillRect(x + Math.cos(a) * (r + 6) - 1, y + Math.sin(a) * (r + 6) - 1, 2, 2);
+    }
+    g2.globalAlpha = 1;
+  }
+
   function drawHero() {
     if (P.invuln > 0 && (Math.floor(P.invuln * 18) % 2 === 0)) { return; }
     var cx = P.x - cam.x;
@@ -4575,11 +4591,29 @@
 
     for (i = 0; i < zones.length; i++) {
       var z = zones[i];
-      g2.fillStyle = 'rgba(255,215,107,0.06)';
-      g2.beginPath(); g2.arc(z.x - cam.x, z.y - cam.y, z.r, 0, TAU); g2.fill();
-      g2.strokeStyle = 'rgba(255,215,107,0.40)';
-      g2.lineWidth = 2;
-      g2.beginPath(); g2.arc(z.x - cam.x, z.y - cam.y, z.r, 0, TAU); g2.stroke();
+      var zx = z.x - cam.x, zy = z.y - cam.y;
+      g2.fillStyle = z.rune ? 'rgba(255,215,107,0.10)' : 'rgba(255,215,107,0.06)';
+      g2.beginPath(); g2.arc(zx, zy, z.r, 0, TAU); g2.fill();
+      g2.strokeStyle = z.rune ? 'rgba(255,235,150,0.62)' : 'rgba(255,215,107,0.40)';
+      g2.lineWidth = z.rune ? 3 : 2;
+      g2.beginPath(); g2.arc(zx, zy, z.r, 0, TAU); g2.stroke();
+      if (z.rune) {
+        var spin = (S.t * 0.7) % TAU;
+        g2.strokeStyle = 'rgba(255,255,255,0.5)';
+        g2.lineWidth = 1;
+        g2.beginPath();
+        g2.arc(zx, zy, z.r * 0.72, spin, spin + TAU * 0.68);
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(zx, zy, z.r * 0.52, -spin, -spin + TAU * 0.55);
+        g2.stroke();
+        for (var rz = 0; rz < 8; rz++) {
+          var ra = spin + (rz / 8) * TAU;
+          var rr = z.r * 0.86;
+          g2.fillStyle = rz % 2 ? '#ffe9b0' : 'rgba(255,215,107,0.75)';
+          g2.fillRect(zx + Math.cos(ra) * rr - 1, zy + Math.sin(ra) * rr - 2, 2, 4);
+        }
+      }
     }
 
     for (i = 0; i < gems.length; i++) {
@@ -4650,17 +4684,29 @@
       var pimg = p.kind === 'glaive' ? projCanvas.pglaive
         : (p.kind === 'fireball' ? projCanvas.pfire
         : (p.kind === 'shadow' ? projCanvas.pshadow : null));
-      drawShotTrail(psx, psy, p.vx || 0, p.vy || 0, p.col || '#ceff82', p.r || 5);
+      drawShotTrail(psx, psy, p.vx || 0, p.vy || 0, p.evo ? '#ffd76b' : (p.col || '#ceff82'), p.r || 5);
       if (pimg) {
         var ang = p.kind === 'glaive' ? p.spin : Math.atan2(p.vy, p.vx) + Math.PI / 2;
         g2.save();
         g2.translate(psx, psy);
         g2.rotate(ang);
+        if (p.evo) {
+          g2.globalAlpha = 0.55;
+          g2.drawImage(pimg, -7, -7, 14, 14);
+          g2.globalAlpha = 1;
+          g2.save();
+          g2.rotate(Math.PI * 0.5);
+          g2.globalAlpha = 0.85;
+          g2.drawImage(pimg, -5, -5, 10, 10);
+          g2.restore();
+        }
         g2.drawImage(pimg, -8, -8, 16, 16);
         g2.restore();
+        if (p.evo) { drawEvoHalo(psx, psy, p.r || 8); }
       } else {
         g2.fillStyle = p.col;
         g2.beginPath(); g2.arc(psx, psy, p.r, 0, TAU); g2.fill();
+        if (p.evo) { drawEvoHalo(psx, psy, p.r || 8); }
       }
     }
 
@@ -4682,9 +4728,25 @@
 
     for (i = 0; i < rings.length; i++) {
       var r = rings[i];
-      g2.strokeStyle = 'rgba(255,232,154,' + clamp(0.9 * (1 - r.r / r.maxR) + 0.1, 0, 1).toFixed(2) + ')';
+      var rx = r.x - cam.x, ry = r.y - cam.y;
+      var fade = clamp(0.9 * (1 - r.r / r.maxR) + 0.1, 0, 1);
+      g2.strokeStyle = 'rgba(255,232,154,' + fade.toFixed(2) + ')';
       g2.lineWidth = 4;
-      g2.beginPath(); g2.arc(r.x - cam.x, r.y - cam.y, r.r, 0, TAU); g2.stroke();
+      g2.beginPath(); g2.arc(rx, ry, r.r, 0, TAU); g2.stroke();
+      if (r.evo) {
+        g2.strokeStyle = 'rgba(255,255,235,' + (fade * 0.85).toFixed(2) + ')';
+        g2.lineWidth = 2;
+        g2.beginPath(); g2.arc(rx, ry, Math.max(1, r.r * 0.78), 0, TAU); g2.stroke();
+        for (var rc = 0; rc < 8; rc++) {
+          var ca = (rc / 8) * TAU + r.r * 0.01;
+          var cx2 = rx + Math.cos(ca) * r.r;
+          var cy2 = ry + Math.sin(ca) * r.r;
+          g2.globalAlpha = fade;
+          g2.fillStyle = '#fff6d0';
+          g2.fillRect(cx2 - 1, cy2 - 6, 2, 6);
+          g2.globalAlpha = 1;
+        }
+      }
     }
     for (i = 0; i < pulses.length; i++) {
       var pu = pulses[i];
@@ -4692,6 +4754,18 @@
       g2.strokeStyle = pu.col;
       g2.lineWidth = 3;
       g2.beginPath(); g2.arc(pu.x - cam.x, pu.y - cam.y, pu.r, 0, TAU); g2.stroke();
+      if (pu.spokes) {
+        var psp = (S.t * 9) % TAU;
+        g2.strokeStyle = '#eaffd0';
+        g2.lineWidth = 2;
+        for (var ps = 0; ps < 8; ps++) {
+          var sa2 = psp + (ps / 8) * TAU;
+          g2.beginPath();
+          g2.moveTo(pu.x - cam.x + Math.cos(sa2) * pu.r * 0.42, pu.y - cam.y + Math.sin(sa2) * pu.r * 0.42);
+          g2.lineTo(pu.x - cam.x + Math.cos(sa2) * pu.r, pu.y - cam.y + Math.sin(sa2) * pu.r);
+          g2.stroke();
+        }
+      }
       g2.globalAlpha = 1;
     }
     for (i = 0; i < bolts.length; i++) {
@@ -4705,6 +4779,26 @@
         g2.lineTo(b.pts[k].x - cam.x, b.pts[k].y - cam.y);
       }
       g2.stroke();
+      if (b.evo) {
+        g2.strokeStyle = '#eaf6ff';
+        g2.lineWidth = 1;
+        for (var bk = 1; bk < b.pts.length; bk++) {
+          var ax2 = b.pts[bk - 1].x - cam.x, ay2 = b.pts[bk - 1].y - cam.y;
+          var bx2 = b.pts[bk].x - cam.x, by2 = b.pts[bk].y - cam.y;
+          var mx2 = (ax2 + bx2) / 2, my2 = (ay2 + by2) / 2;
+          var nx2 = -(by2 - ay2), ny2 = (bx2 - ax2);
+          var nl = Math.sqrt(nx2 * nx2 + ny2 * ny2) || 1;
+          g2.beginPath();
+          g2.moveTo(mx2, my2);
+          var wob = (bk % 2 ? 3 : -3);
+          g2.lineTo(mx2 + (nx2 / nl) * 11 + wob, my2 + (ny2 / nl) * 11 + wob);
+          g2.stroke();
+        }
+        g2.fillStyle = '#ffffff';
+        for (var bf = 0; bf < b.pts.length; bf++) {
+          g2.fillRect(b.pts[bf].x - cam.x - 1, b.pts[bf].y - cam.y - 1, 3, 3);
+        }
+      }
       g2.globalAlpha = 1;
     }
 
@@ -7264,6 +7358,13 @@
           x: joystick.x, y: joystick.y, resume: S.stickResume || null };
       },
       weapons: function () { return WEAPONS; },
+      giveEvo: function (id) {
+        for (var i = 0; i < P.weapons.length; i++) {
+          if (P.weapons[i].id === id) { P.weapons[i].evo = true; P.weapons[i].lvl = 7; return true; }
+        }
+        P.weapons.push({ id: id, lvl: 7, cd: 0.05, evo: true });
+        return true;
+      },
       passives: function () { return PASSIVES; },
       upgradePool: function () { return upgradePool(); },
       boons: function () { return BOONS; },
@@ -7372,7 +7473,15 @@
       metaMods: metaMods,
       saveMeta: saveMeta,
       counts: function () {
-        return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
+        var evoProj = 0, evoZone = 0, evoRing = 0, evoPulse = 0, evoBolt = 0;
+        for (var ep = 0; ep < proj.length; ep++) { if (proj[ep].evo) { evoProj++; } }
+        for (var ez = 0; ez < zones.length; ez++) { if (zones[ez].rune) { evoZone++; } }
+        for (var er = 0; er < rings.length; er++) { if (rings[er].evo) { evoRing++; } }
+        for (var eu = 0; eu < pulses.length; eu++) { if (pulses[eu].spokes) { evoPulse++; } }
+        for (var eb = 0; eb < bolts.length; eb++) { if (bolts[eb].evo) { evoBolt++; } }
+        return { enemies: enemies.length, proj: proj.length, eproj: eproj.length,
+          gems: gems.length, zones: zones.length,
+          evo: { proj: evoProj, zone: evoZone, ring: evoRing, pulse: evoPulse, bolt: evoBolt } };
       },
       loopErrors: function () { return loopErrorLog; },
       frameStats: function () {
