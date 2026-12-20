@@ -46,11 +46,32 @@ def main(out, zoom=2):
     img = Image.new('RGBA', (W, H), (7, 9, 15, 255))
     d = ImageDraw.Draw(img)
     tile = 46
-    for ty in range(0, H, tile):
-        for tx in range(0, W, tile):
-            c = '#161a26' if ((tx // tile) + (ty // tile)) % 2 else '#10141d'
-            d.rectangle([tx, ty, tx + tile - 1, ty + tile - 1], fill=c)
-    d.rectangle([54, 54, W - 54, H - 54], outline='#2a3040', width=3)
+    tiles = {}
+    for key in ('floor0', 'floor1', 'floor2', 'floor3', 'floor4', 'floor5',
+                'path0', 'path1', 'path2', 'brick0', 'brick1'):
+        tiles[key] = Image.open(os.path.join(ROOT, 'assets', 'hub', 'tile_%s.png' % key)).convert('RGBA')
+
+    def h2(gx, gy):
+        n = (gx * 73856093) ^ (gy * 19349663)
+        return ((n >> 3) & 1023) / 1023.0
+
+    wall = 54
+    for ty in range(-2, H // tile + 2):
+        for tx in range(-2, W // tile + 2):
+            wx, wy = tx * tile, ty * tile
+            h = h2(tx, ty)
+            inside = (wx >= wall - tile and wx < W - wall and wy >= wall - tile and wy < H - wall)
+            if not inside:
+                img.paste(tiles['brick%d' % (0 if h < 0.5 else 1)].resize((tile, tile // 2)),
+                          (wx, wy))
+                continue
+            path = abs(wx + tile / 2 - 300) < 62 or abs(wy + tile / 2 - 600) < 58
+            if path:
+                key = 'path0' if h > 0.72 else ('path1' if h > 0.36 else 'path2')
+            else:
+                key = 'floor0' if h < 0.34 else ('floor1' if h < 0.62 else ('floor2' if h < 0.74 else
+                      ('floor3' if h < 0.84 else ('floor4' if h < 0.93 else 'floor5'))))
+            img.paste(tiles[key].resize((tile, tile)), (wx, wy))
 
     items = []
     for kind, x, y, npc in stations:

@@ -6,10 +6,10 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01-AF05 completate**: protagonista, 12 nemici, 11 campioni, 7 armi e **30 icone disegnate da noi**.
-**AF07 quasi chiusa**: quindici arredi del Crocevia sono sprite forgiati e gia' in gioco (fontana lunare,
-portale del Fel, Trono Gelido, armeria, statua, braciere, torcia, leggio, stendardo, cassa, botte,
-cristallo, trofeo, rampicante, tappeto). Restano solo la pavimentazione e le pareti, ancora procedurali.
-Prossime: AF06 animazione, AF08 effetti.
+**AF06, AF07 e AF08 chiuse**: quindici arredi del Crocevia, pavimento e pareti come sprite; Illidan
+animato su 16 frame (idle 4, camminata 6, attacco 6); libreria di impatti per otto elementi con forme
+distintive, dissolvenza dei morti a moti ascendenti, scia dei proiettili e telegraph dei boss finalmente
+disegnati. Prossime: AF09 interfaccia, poi bilanciamento.
 
 ## AF01 — Protagonista (rifatto)
 
@@ -147,12 +147,25 @@ repository. Foglio di confronto: `docs/art/bench-icons.png` (64 px a 2x e 28 px,
 Tre icone sono state rifatte dopo la lettura della silhouette (falce, guanto, stivale alato): la prima
 versione era una macchia scura illeggibile a 28 px.
 
-## AF06 — Animazione
+## AF06 — Animazione (protagonista)
 
-Non iniziata. La produzione statica e' chiusa (personaggi, nemici, campioni, armi, icone): ora ogni
-personaggio puo' avere un pivot coerente e un foglio di frame (idle 4-8, walk 6-8, attack 6-12).
+`tools/forge/hero_anim.py` chiama 16 volte lo stesso generatore con un dizionario di posa: ali, due
+gambe, braccia con warglaive, torso e testa sono disegnati su layer separati e composti con
+`illidan.paste` (offset intero nello spazio supersampled). Foglio 384x192 in
+`assets/sprites/hero_anim.png`, righe: idle 4 (4 fps), camminata 6 (10 fps), attacco 6 (27 fps).
+Il gioco sceglie la riga dallo stato (`P.moving`, `P.swing`) sia in partita sia nel Crocevia, con
+fallback allo sprite statico se il foglio non e' caricato.
 
-## AF07 — Ambienti (in corso)
+| Riga | Frame | Come si muove |
+| --- | --- | --- |
+| idle | 4 | respiro (bob del torso e testa), colpo d'ala, braccia che seguono |
+| walk | 6 | passo alternato con oscillazione laterale, controllo del peso, braccia in controfase |
+| attack | 6 | caricamento con ali spiegate, colpo in avanti, ritorno |
+
+Benchmark: `docs/art/bench-hero-anim.png`. Nemici e campioni hanno ancora l'animazione procedurale
+(respiro, inclinazione, scatto) e non un foglio di frame proprio: e' il prossimo passo naturale.
+
+## AF07 — Ambienti (chiusa)
 
 Gli arredi del Crocevia sono sprite veri, non piu' primitive nel canvas:
 
@@ -182,12 +195,50 @@ browser). In gioco il prop si disegna con `hubPropDraw`; se il PNG manca si torn
 Il tappeto e' disegnato prima di tutto il resto (`oy` per l'ancoraggio centrale) cosi' non copre
 mai fontana, leggio o giocatore.
 
-Resta da fare solo la pavimentazione (piastrelle procedurali con giunti, crepe e muschio) e le pareti
-dell'hub.
+### Pavimento e pareti
+
+`tools/forge/tiles.py` forgia nove tessere in **esattamente la griglia di pixel del canvas**: il
+Crocevia e' disegnato a una unita' d'arte ogni due pixel, quindi una piastrella da 46 unita' e' larga
+23 px. Le tessere sono native 23x23 e vengono ridisegnate a 46 unita': un pixel di sprite su un pixel
+di canvas, senza ricampionamento.
+
+| Tessera | Nativo | Uso |
+| --- | --- | --- |
+| floor0-1 | 23x23 | lastra base, due varianti di tono |
+| floor2 | 23x23 | scheggiata |
+| floor3 | 23x23 | muschio (piu' raro) |
+| floor4 | 23x23 | incrinata (piu' rara) |
+| floor5 | 23x23 | macchia Fel tenue |
+| path0-2 | 23x23 | sentiero piu' chiaro, rombo dorato, crepe |
+| brick0-1 | 22x9 | conci della parete nord |
+
+La scelta e' pesata su `hash2` per una distribuzione stabile: 34% lastra chiara, 28% base, 12%
+scheggiata, 10% muschio, 9% incrinata, 7% Fel. Benchmark: `docs/art/bench-tiles.png`.
+AF07 e' chiusa: nessun prop, tessera o parete del Crocevia e' piu' disegnato a rettangoli.
 
 ## AF08 — Effetti
 
-Particelle e glow procedurali, nessun asset dedicato.
+Libreria per elemento in `game.js` (`ELEMENT_FX` + `ELEMENT_SHAPE_GEO`), otto famiglie con palette,
+forma e fisica proprie:
+
+| Elemento | Forma | Fisica | Fonte |
+| --- | --- | --- | --- |
+| fel | schegge verticali 1x3.4 | spinta forte, gravita' leggera | Warglaive |
+| fire | faville 2x2 | salgono (gravita' -140), freno alto | Palla di Fuoco |
+| frost | schegge | lente, si allungano | Turbine |
+| holy | raggi 1x4.2 | verso l'alto, vita breve | Nova Sacra, Consacrazione |
+| shadow | volute 2.6x2.6 | lente, salgono | Dardo d'Ombra |
+| nature | foglie 2.4x1.4 | cadono (gravita' +24) | druidi, treant |
+| arcane | schegge fredde | medie | Fulmine a Catena |
+| physical | scintille 1.6x1.6 | rapidissime, si spengono subito | colpi fisici |
+
+In piu': dissolvenza dei nemici con moti che salgono (18 per i campioni), burst bianco-dorato sui
+critici, scia a tre pixel dietro ogni proiettile, e **i telegraph dei boss ora si vedono**: prima
+esistevano nella logica (danno ad area, cono, radice) ma non venivano disegnati, quindi si subivano
+colpi ad area senza nessun avviso. Ora c'e' cerchio che si riempie con anello pulsante e scintille
+sul bordo, oppure striscia ruotata per i raggi.
+
+Il pool delle particelle resta limitato a 420 elementi e `S.lowFx` dimezza i conteggi.
 
 ## AF09 — Interfaccia
 
@@ -229,6 +280,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF07: chiudere con pavimentazione e pareti dell'hub.
-2. AF06: fogli di animazione per Illidan e per i campioni.
-3. AF08: libreria di effetti per elemento (Fel, gelo, fuoco, sacro, ombra, natura).
+1. AF09: cornici e texture dell'interfaccia (HUD, carte, pannelli dei vendor).
+2. AF06: fogli di frame anche per i campioni e i nemici principali.
+3. AF08: effetti dedicati alle abilita' evolute.

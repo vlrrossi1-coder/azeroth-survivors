@@ -7,6 +7,8 @@ warglaives gripped in his hands instead of floating next to the body.
 
 import math
 
+import numpy as np
+
 from artkit import Art, hue_ramp, rgb
 from scale import Scaled
 from shapes import blade, spike
@@ -32,6 +34,33 @@ WING_MEM = hue_ramp('#4a2f6e', steps=9, light=(0.26, 1.10))
 HORN = hue_ramp('#5b4a6b', steps=10, light=(0.28, 1.22))
 HORN_D = hue_ramp('#2a213a', steps=6, light=(0.30, 1.0))
 TOOTH = hue_ramp('#e8e0cc', steps=8, light=(0.44, 1.18))
+
+
+def paste(dst, src, dx, dy):
+    """Composite a supersampled layer onto the canvas at an integer pixel offset."""
+    a = np.zeros_like(dst.a)
+    rgb = np.zeros_like(dst.rgb)
+    H, W = a.shape
+    x0 = max(0, dx)
+    y0 = max(0, dy)
+    x1 = min(W, W + dx)
+    y1 = min(H, H + dy)
+    if x1 <= x0 or y1 <= y0:
+        return
+    a[y0:y1, x0:x1] = src.a[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+    rgb[y0:y1, x0:x1] = src.rgb[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+    dst.blend(a, rgb)
+
+
+def handglaive(a, s):
+    hx, hy = 64 + 26 * s, 83
+    warglaive(a, hx, hy, s)
+    a.ellipse((hx, hy), 4.6, 4.2, LEATHER, base=0.50, light=(-0.7, -0.7))
+    a.ellipse((hx, hy - 0.6), 3.4, 3.0, SKIN, base=0.56, light=(-0.7, -0.7))
+    for i in range(3):
+        dy = -2.4 + i * 2.4
+        a.line([(hx - 3.6, hy + dy), (hx + 3.4, hy + dy + 0.3)], 1.0, SKIN[1])
+    a.ellipse((hx - 1.4 * s, hy - 2.4), 1.6, 1.3, SKIN, base=0.66, light=(-0.8, -0.9))
 
 
 def shadow(a):
@@ -77,8 +106,8 @@ def wings(a):
         a.glow((21 if s < 0 else 107), 24, 6, '#2f7d19', strength=0.10, falloff=2.0)
 
 
-def legs(a):
-    for s in (-1, 1):
+def legs(a, only=None):
+    for s in ((-1, 1) if only is None else (only,)):
         a.limb((64 + 7 * s, 74), (64 + 8.5 * s, 96), 7.4, 6.0, PANTS, light=(-0.6 * s, -0.5),
                base=0.42)
         a.limb((64 + 8.5 * s, 94), (64 + 9.5 * s, 108), 6.0, 4.6, PANTS, light=(-0.6 * s, -0.5),
@@ -119,8 +148,8 @@ def torso(a):
     a.line([(60, 57), (64, 60), (68, 57)], 1.0, FEL[11])
 
 
-def arms(a):
-    for s in (-1, 1):
+def arms(a, only=None):
+    for s in ((-1, 1) if only is None else (only,)):
         a.ellipse((64 + 17 * s, 47), 7.0, 5.6, SKIN, base=0.54, light=(-0.8 * s, -0.85))
         a.limb((64 + 17 * s, 48), (64 + 23 * s, 64), 5.6, 4.6, SKIN, light=(-0.7, -0.5),
                base=0.46)
@@ -195,28 +224,29 @@ def head(a):
             a.line([(hx2 - 1.5, hy2 + 1.1), (hx2 + 1.5, hy2 - 1.1)], 0.8, HORN_D[1])
 
 
-def build(native=256, ss=None, colors=56):
+def build(native=256, ss=None, colors=56, pose=None):
+    pose = pose or {}
     k = native / 128.0
     ss = ss or max(2, int(round(1024.0 / max(64, native))))
     a = Art(native, native, ss=ss)
-    inner = Scaled(Art(native, native, ss=ss), k)
-    shadow(inner)
-    wings(inner)
-    legs(inner)
-    torso(inner)
-    arms(inner)
-    for s in (-1, 1):
-        hx, hy = 64 + 26 * s, 83
-        warglaive(inner, hx, hy, s)
-        inner.ellipse((hx, hy), 4.6, 4.2, LEATHER, base=0.50, light=(-0.7, -0.7))
-        inner.ellipse((hx, hy - 0.6), 3.4, 3.0, SKIN, base=0.56, light=(-0.7, -0.7))
-        for i in range(3):
-            dy = -2.4 + i * 2.4
-            inner.line([(hx - 3.6, hy + dy), (hx + 3.4, hy + dy + 0.3)], 1.0, SKIN[1])
-        inner.ellipse((hx - 1.4 * s, hy - 2.4), 1.6, 1.3, SKIN, base=0.66, light=(-0.8, -0.9))
-    head(inner)
+    shadow(Scaled(a, k))
 
-    a.blend(inner.a, inner.rgb)
+    def part(fn, args, dx, dy):
+        art = Art(native, native, ss=ss)
+        fn(Scaled(art, k), *args)
+        paste(a, art, int(round(dx * k * ss)), int(round(dy * k * ss)))
+
+    part(wings, (), 0, pose.get('wing', 0.0))
+    for s in (-1, 1):
+        key = 'legA' if s < 0 else 'legB'
+        part(legs, (s,), pose.get(key + 'x', 0.0), pose.get(key, 0.0))
+    part(torso, (), pose.get('lean', 0.0) * 0.4, pose.get('bob', 0.0))
+    for s in (-1, 1):
+        key = 'armA' if s < 0 else 'armB'
+        part(arms, (s,), 0, pose.get(key, 0.0))
+        part(handglaive, (s,), 0, pose.get(key, 0.0))
+    part(head, (), pose.get('lean', 0.0) * 0.5, pose.get('bob', 0.0) * 1.2)
+
     a.rim('#c9a8e8', dx=-1 * k, dy=0, mix=0.34)
     a.rim('#241a3a', dx=1 * k, dy=0, mix=0.40)
     a.outline(OUTLINE, thickness=max(1, int(round(k))))

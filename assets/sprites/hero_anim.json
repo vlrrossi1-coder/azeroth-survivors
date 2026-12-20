@@ -1,0 +1,21 @@
+{
+  "frame": 64,
+  "cols": 6,
+  "rows": {
+    "idle": {
+      "y": 0,
+      "count": 4,
+      "fps": 4
+    },
+    "walk": {
+      "y": 1,
+      "count": 6,
+      "fps": 10
+    },
+    "attack": {
+      "y": 2,
+      "count": 6,
+      "fps": 27
+    }
+  }
+}
