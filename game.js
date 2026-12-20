@@ -1983,6 +1983,11 @@
       rings.push({ x: e.x, y: e.y, r: 4, grow: 210, maxR: 22 + e.r, dmg: 0, hit: [], col: '#ffe066', thin: true });
       if (!S.shakeOff) { S.shake = Math.max(S.shake, 2.5); }
     }
+    var rdx = e.x - (sx === undefined ? e.x : sx);
+    var rdy = e.y - (sy === undefined ? e.y : sy);
+    var rdl = Math.sqrt(rdx * rdx + rdy * rdy) || 1;
+    e.rx = (rdx / rdl) * (crit ? 3.4 : 2.2);
+    e.ry = (rdy / rdl) * (crit ? 3.4 : 2.2);
     if (sx !== undefined && !e.boss) {
       var kx = e.x - sx, ky = e.y - sy;
       var kd = Math.sqrt(kx * kx + ky * ky) || 1;
@@ -2328,6 +2333,8 @@
   }
 
   function fireWeapon(w) {
+    P.swing = Math.max(P.swing || 0, 0.22);
+    P.swingDir = P.face || 1;
     var dmg = weaponDmg(w);
     var am = weaponArea(w);
     var lvl = w.lvl;
@@ -2430,6 +2437,7 @@
     if (P.rootT > 0) { pspd *= 0.15; }
     P.x += mx * pspd * dt;
     P.y += my * pspd * dt;
+    if (P.swing > 0) { P.swing -= dt; }
     if (P.invuln > 0) { P.invuln -= dt; }
     if (P.regen > 0 && P.hp < P.maxHp) {
       P.hp = Math.min(P.maxHp, P.hp + P.regen * dt);
@@ -2442,6 +2450,7 @@
       var e = enemies[i];
       if (e.dead) { continue; }
       if (e.flash > 0) { e.flash -= dt; }
+      if (e.rx) { e.rx *= 0.82; e.ry *= 0.82; if (Math.abs(e.rx) < 0.1) { e.rx = 0; e.ry = 0; } }
       var dx = px - e.x, dy = py - e.y;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
 
@@ -2995,6 +3004,66 @@
     }
   }
 
+  function tileLandmark(world, cx, cy, seed, st) {
+    g2.fillStyle = 'rgba(0,0,0,0.28)';
+    g2.beginPath();
+    g2.ellipse(cx, cy + 8, 16, 6, 0, 0, TAU);
+    g2.fill();
+    if (world === 0) {
+      if (seed > 0.98) {
+        g2.fillStyle = st.propDark;
+        g2.fillRect(cx - 8, cy - 2, 16, 10);
+        g2.fillStyle = st.propLight;
+        g2.fillRect(cx - 6, cy - 6, 10, 6);
+        g2.fillRect(cx + 2, cy - 10, 4, 8);
+      } else {
+        g2.fillStyle = st.propDark;
+        g2.fillRect(cx - 2, cy - 18, 4, 26);
+        g2.fillRect(cx - 10, cy - 14, 8, 3);
+        g2.fillRect(cx + 2, cy - 18, 8, 3);
+        g2.fillStyle = st.propLight;
+        g2.fillRect(cx - 1, cy - 16, 1, 20);
+      }
+    } else if (world === 1) {
+      g2.fillStyle = 'rgba(124,235,58,0.22)';
+      g2.fillRect(cx - 14, cy - 14, 28, 24);
+      g2.fillStyle = '#2e5a1a';
+      g2.fillRect(cx - 4, cy - 12, 6, 20);
+      g2.fillRect(cx + 3, cy - 6, 5, 14);
+      g2.fillStyle = '#7ceb3a';
+      g2.fillRect(cx - 3, cy - 10, 2, 14);
+      g2.fillRect(cx + 4, cy - 5, 2, 10);
+      g2.fillStyle = '#ceff82';
+      g2.fillRect(cx - 3, cy - 12, 1, 2);
+    } else if (world === 2) {
+      g2.fillStyle = '#3d5872';
+      g2.fillRect(cx - 9, cy - 8, 18, 14);
+      g2.fillStyle = '#5c82a8';
+      g2.fillRect(cx - 6, cy - 10, 12, 8);
+      g2.fillStyle = '#bfe4ff';
+      g2.fillRect(cx - 4, cy - 9, 4, 2);
+      g2.fillRect(cx + 3, cy - 5, 2, 5);
+    } else if (world === 3) {
+      g2.fillStyle = '#2c2140';
+      g2.fillRect(cx - 6, cy - 20, 12, 28);
+      g2.fillStyle = '#493463';
+      g2.fillRect(cx - 4, cy - 18, 8, 24);
+      g2.fillStyle = 'rgba(181,139,255,0.55)';
+      g2.fillRect(cx - 1, cy - 16, 2, 8);
+      g2.fillRect(cx - 1, cy - 4, 2, 6);
+    } else {
+      g2.fillStyle = '#2c4a44';
+      g2.fillRect(cx - 6, cy - 2, 12, 4);
+      g2.fillStyle = '#4a2f2a';
+      g2.fillRect(cx - 4, cy - 6, 8, 6);
+      g2.fillStyle = '#8f4a3a';
+      g2.fillRect(cx - 3, cy - 11, 7, 5);
+      g2.fillStyle = 'rgba(120,220,210,0.35)';
+      g2.fillRect(cx + 7, cy - 12, 1, 8);
+      g2.fillRect(cx + 10, cy - 10, 1, 6);
+    }
+  }
+
   function drawTiles() {
     var st = STAGES[S.stage];
     g2.fillStyle = st.floor;
@@ -3013,14 +3082,18 @@
 
         g2.fillStyle = h > 0.5 ? st.tile : st.tileDim;
         g2.fillRect(sx, sy, TILE, TILE);
-        if (h > 0.78) {
+        if (h > 0.72) {
           g2.fillStyle = st.tileDim;
-          g2.fillRect(sx + 3, sy + 5, TILE - 16, 6);
-          g2.fillRect(sx + 9, sy + 30, TILE - 22, 5);
-        } else if (h < 0.22) {
+          g2.fillRect(sx + 8, sy + 12, 18, 4);
+          g2.fillRect(sx + 30, sy + 40, 14, 3);
+          g2.fillRect(sx + 16, sy + 62, 22, 3);
+        } else if (h < 0.28) {
           g2.fillStyle = st.tile;
-          g2.fillRect(sx + 6, sy + 18, TILE - 20, 5);
+          g2.fillRect(sx + 14, sy + 26, 16, 4);
+          g2.fillRect(sx + 34, sy + 54, 12, 3);
         }
+        var lm = hash2(gx * 31 + 5, gy * 37 + 11);
+        if (lm > 0.955) { tileLandmark(world, sx + TILE / 2, sy + TILE / 2, lm, st); }
         g2.fillStyle = 'rgba(0,0,0,0.16)';
         g2.fillRect(sx, sy + TILE - 1, TILE, 1);
         g2.fillRect(sx + TILE - 1, sy, 1, TILE);
@@ -3071,7 +3144,7 @@
   }
 
   function drawEnemy(e) {
-    var sx = e.x - cam.x, sy = e.y - cam.y;
+    var sx = e.x - cam.x + (e.rx || 0), sy = e.y - cam.y + (e.ry || 0);
     if (sx < -100 || sy < -100 || sx > W + 100 || sy > H + 100) { return; }
     var a = ENEMY_ART[e.art];
     if (!a) { return; }
@@ -3123,9 +3196,24 @@
     var bob = P.moving ? (Math.floor(S.t * 9) % 2) * SPRITE_SCALE : 0;
     var w = HERO_W * SPRITE_SCALE;
     var h = HERO_H * SPRITE_SCALE;
-    var ox = Math.round((cx - w / 2) / ART) * ART;
+    var swing = P.swing || 0;
+    var lunge = swing > 0 ? Math.round(Math.sin((swing / 0.22) * Math.PI) * 4) * (P.face || 1) : 0;
+    var ox = Math.round((cx - w / 2 + lunge) / ART) * ART;
     var oy = Math.round((cy - h / 2 + SPRITE_SCALE * 3 + bob) / ART) * ART;
     g2.drawImage(heroCanvas, ox, oy, w, h);
+
+    if (swing > 0) {
+      var t = 1 - swing / 0.22;
+      var ang = (P.face < 0 ? Math.PI : 0) + (-0.9 + t * 1.9);
+      var rad = 22 + t * 8;
+      g2.globalAlpha = 0.55 * (1 - t);
+      g2.strokeStyle = '#ceff82';
+      g2.lineWidth = 3;
+      g2.beginPath();
+      g2.arc(cx + lunge, cy, rad, ang - 0.5, ang + 0.5);
+      g2.stroke();
+      g2.globalAlpha = 1;
+    }
   }
 
   function drawNumbers() {
@@ -3144,29 +3232,60 @@
     }
   }
 
+  function hudFrame(x, y, w, h, fill, edge) {
+    g2.fillStyle = edge || 'rgba(120,150,200,0.30)';
+    g2.fillRect(x - 1, y - 1, w + 2, h + 2);
+    g2.fillStyle = fill || 'rgba(8,12,20,0.78)';
+    g2.fillRect(x, y, w, h);
+  }
+
   function drawHud() {
     g2.setTransform(1, 0, 0, 1, 0, 0);
 
+    var hpR = clamp(P.hp / P.maxHp, 0, 1);
+    var barW = 62;
+
+    hudFrame(3, 4, barW, 7, 'rgba(6,10,18,0.85)', 'rgba(90,120,170,0.35)');
+    g2.fillStyle = hpR < 0.3 ? '#ff4560' : (hpR < 0.6 ? '#ffb340' : '#3ee06a');
+    g2.fillRect(4, 5, Math.round((barW - 2) * hpR), 5);
+    g2.fillStyle = 'rgba(255,255,255,0.22)';
+    g2.fillRect(4, 5, Math.round((barW - 2) * hpR), 1);
+    for (var hpTick = 1; hpTick < 4; hpTick++) {
+      g2.fillStyle = 'rgba(0,0,0,0.30)';
+      g2.fillRect(4 + Math.round((barW - 2) * (hpTick / 4)), 5, 1, 5);
+    }
+    var hpTxt = String(Math.max(0, Math.round(P.hp)));
+    var hpTx = 5 + barW - 3 - textW(hpTxt);
+    pxText(hpTxt, hpTx + 1, 7, 'rgba(0,0,0,0.65)');
+    pxText(hpTxt, hpTx, 6, '#ffffff');
+
+    hudFrame(3, 13, 26, 8, 'rgba(6,10,18,0.70)');
+    pxText('LV' + P.lvl, 5, 15, '#cfe0ff');
+
+    var kt = String(S.kills);
+    var kw = textW(kt) + 16;
+    hudFrame(AW - kw - 3, 13, kw, 8, 'rgba(6,10,18,0.70)');
+    g2.fillStyle = '#e8e2d0';
+    g2.fillRect(AW - kw + 2, 15, 4, 3);
+    g2.fillRect(AW - kw + 3, 18, 2, 2);
+    pxText(kt, AW - kw + 9, 15, '#e8e2d0');
+
+    var tt = fmtTime(S.t);
+    var tw2 = textW(tt, 1) + 12;
+    hudFrame(Math.round(AW / 2 - tw2 / 2), 2, tw2, 11, 'rgba(6,10,18,0.80)', 'rgba(255,215,107,0.35)');
+    pxText(tt, Math.round(AW / 2 - textW(tt, 1) / 2), 5, '#ffe9b0');
+
     var xpW = Math.round(AW * clamp(P.xp / P.xpNext, 0, 1));
-    g2.fillStyle = '#0e1830';
+    g2.fillStyle = 'rgba(6,10,18,0.9)';
     g2.fillRect(0, 0, AW, 2);
     g2.fillStyle = '#4ad9ff';
     g2.fillRect(0, 0, xpW, 2);
-
-    var barW = 54;
-    g2.fillStyle = '#0a1220';
-    g2.fillRect(4, 5, barW + 2, 6);
-    g2.fillStyle = P.hp / P.maxHp < 0.3 ? '#ff4d6d' : '#3ee06a';
-    g2.fillRect(5, 6, Math.round(barW * clamp(P.hp / P.maxHp, 0, 1)), 4);
-
-    pxText('LV' + P.lvl, 4, 13, '#a8c0e0');
-    var kt = 'KILL ' + S.kills;
-    pxText(kt, AW - 4 - textW(kt), 13, '#8fa2c8');
-
-    var tt = fmtTime(S.t);
-    pxText(tt, Math.round(AW / 2 - textW(tt, 2) / 2), 3, '#ffffff', 2);
+    g2.fillStyle = 'rgba(255,255,255,0.35)';
+    g2.fillRect(0, 0, xpW, 1);
 
     var stn = STAGES[S.stage].name;
+    var stw = textW(stn) + 10;
+    hudFrame(Math.round(AW / 2 - stw / 2), AH - 11, stw, 9, 'rgba(6,10,18,0.55)', 'rgba(120,150,200,0.18)');
     pxText(stn, Math.round(AW / 2 - textW(stn) / 2), AH - 9, STAGES[S.stage].accentName || '#b9a6f0');
 
     if (S.stageBanner > 0 && !(S.bossIntro && S.bossIntro.t > 0)) {
@@ -3183,30 +3302,42 @@
 
     var ico = 13;
     var gap = 2;
-    var ix = 3;
+    var ix = 4;
     var iy = AH - 30;
-    var stripW = Math.min(AW - 6, (P.weapons.length + Object.keys(P.pass).length) * (ico + gap) + 4);
-    g2.fillStyle = 'rgba(6,9,16,0.42)';
-    g2.fillRect(1, iy - 2, stripW, ico + 5);
+    var stripW = Math.min(AW - 8, (P.weapons.length + Object.keys(P.pass).length) * (ico + gap) + 4);
+    hudFrame(2, iy - 2, stripW, ico + 6, 'rgba(6,9,16,0.62)', 'rgba(90,120,170,0.22)');
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
       var wic = iconCanvas(wp.evo ? 'evo_' + wp.id : wp.id);
-      g2.fillStyle = wp.evo ? 'rgba(255,215,107,0.22)' : 'rgba(8,12,20,0.72)';
+      g2.fillStyle = wp.evo ? 'rgba(255,215,107,0.30)' : 'rgba(120,150,200,0.28)';
       g2.fillRect(ix - 1, iy - 1, ico + 2, ico + 2);
+      g2.fillStyle = wp.evo ? 'rgba(40,28,8,0.9)' : 'rgba(8,12,20,0.86)';
+      g2.fillRect(ix, iy, ico, ico);
       if (wic) { g2.drawImage(wic, ix, iy, ico, ico); }
-      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      var wcd = WEAPONS[wp.id] ? clamp(1 - (wp.cd || 0) / Math.max(0.01, WEAPONS[wp.id].cd / (P.haste || 1)), 0, 1) : 1;
+      if (wcd < 0.92) {
+        g2.globalAlpha = 0.45;
+        g2.fillStyle = '#050810';
+        g2.fillRect(ix, iy + Math.round(ico * wcd), ico, ico - Math.round(ico * wcd));
+        g2.globalAlpha = 1;
+      }
+      g2.fillStyle = 'rgba(0,0,0,0.7)';
       g2.fillRect(ix, iy + ico + 1, ico, 2);
-      g2.fillStyle = wp.evo ? '#ffd76b' : '#7fe8ff';
-      g2.fillRect(ix, iy + ico + 1, Math.round(ico * (Math.min(6, wp.lvl) / 6)), 2);
+      for (var pip = 0; pip < Math.min(6, wp.lvl); pip++) {
+        g2.fillStyle = wp.evo ? '#ffd76b' : '#7fe8ff';
+        g2.fillRect(ix + pip * 2, iy + ico + 1, 1, 2);
+      }
       ix += ico + gap;
     }
     ix += 4;
     for (var tk in P.pass) {
       var tic = iconCanvas(tk);
-      g2.fillStyle = 'rgba(8,12,20,0.72)';
+      g2.fillStyle = 'rgba(120,150,200,0.20)';
       g2.fillRect(ix - 1, iy - 1, ico + 2, ico + 2);
+      g2.fillStyle = 'rgba(8,12,20,0.86)';
+      g2.fillRect(ix, iy, ico, ico);
       if (tic) { g2.drawImage(tic, ix, iy, ico, ico); }
-      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      g2.fillStyle = 'rgba(0,0,0,0.7)';
       g2.fillRect(ix, iy + ico + 1, ico, 2);
       g2.fillStyle = '#8fd7ff';
       g2.fillRect(ix, iy + ico + 1, Math.round(ico * (P.pass[tk] / PASSIVES[tk].max)), 2);
