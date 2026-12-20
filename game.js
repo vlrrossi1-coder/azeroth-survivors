@@ -3678,7 +3678,7 @@
     if (S.mode === 'hub') {
       ev.preventDefault();
       var hitSt = hubTapStation(ev.clientX, ev.clientY);
-      if (hitSt && HUB.near && HUB.near.id === hitSt.id && !(HUB.closedT > 0) && !(HUB.openedT > 0)) {
+      if (hitSt && HUB.near && HUB.near.id === hitSt.id && !(HUB.tapLock > 0)) {
         openStation(hitSt.id);
         return;
       }
@@ -4133,11 +4133,7 @@
 
     HUB.near = hubNearest();
     HUB.hintT += dt;
-    if (HUB.openedT > 0) { HUB.openedT -= dt; }
-    if (HUB.closedT > 0) {
-      HUB.closedT -= dt;
-      if (!HUB.moving) { HUB.closedT = Math.max(HUB.closedT, 0.12); }
-    }
+    if (HUB.tapLock > 0) { HUB.tapLock -= dt; }
 
     if (HUB.embers.length < 30 && Math.random() < dt * 12) {
       HUB.embers.push({
@@ -5121,7 +5117,6 @@
 
   function openStation(id) {
     HUB.open = id;
-    HUB.openedT = 0.35;
     HUB.near = hubStation(id);
     renderStation(id);
     showEl($station);
@@ -5135,7 +5130,7 @@
     hideEl($station);
     S.mode = 'hub';
     HUB.open = null;
-    HUB.closedT = 0.5;
+    HUB.tapLock = 0.25;
     joystick.active = false;
     joystick.id = null;
   }

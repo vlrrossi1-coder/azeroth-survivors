@@ -1,4 +1,4 @@
-const CACHE = 'azeroth-survivors-v11';
+const CACHE = 'azeroth-survivors-v12';
 const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', './hero.png',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
