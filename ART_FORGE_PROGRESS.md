@@ -284,15 +284,36 @@ sul bordo, oppure striscia ruotata per i raggi.
 
 Il pool delle particelle resta limitato a 420 elementi e `S.lowFx` dimezza i conteggi.
 
-## AF09 — Interfaccia (avviata)
+## AF09 — Interfaccia (cornici forgiate)
 
-Le carte del level up hanno ora una **cornice per tipo**: verde Fel per le abilita,
+Le carte del level up hanno una **cornice per tipo**: verde Fel per le abilita,
 bronzo per i talenti, oro con bagliore interno per le evoluzioni, viola per
-l'Ascensione, con un gradiente che entra dal lato. Nessuna immagine nuova: solo il
-linguaggio visivo della schermata, che prima era uniforme.
+l'Ascensione.
 
-Tessere e griglie fatte, ma senza cornici e texture proprie: le icone nuove di AF05 guideranno
-il resto.
+I pannelli, le carte e la barra dell'HUD non sono piu rettangoli CSS: `tools/forge/ui_frame.py`
+forgia cinque ritagli a nove caselle in `assets/ui/`.
+
+| Ritaglio | Nativo | Dove |
+| --- | --- | --- |
+| `plate.png` | 64, bordo 10 | pannelli dei vendor, pausa, statistiche finali |
+| `plate_gold.png` | 64, bordo 10 | cornice d'oro, intestazioni |
+| `plate_thin.png` | 40, bordo 7 | carte del level up |
+| `plate_thin_gold.png` | 40, bordo 7 | carte leggendarie ed evoluzioni |
+| `rail.png` / `rail_hud.png` | 20x9 / 12x7 | barre dell'HUD (vita, tempo, contatori, strip abilita) |
+| `ornament.png` | 16x11 (4x) | gemma centrale dei titoli di sezione |
+
+Regola d'oro imparata qui: **un bordo si legge se il fascio superiore-sinistro e chiaro e
+quello inferiore-destro e scuro.** La prima versione usava la stessa rampa sui quattro lati e
+sembrava piatta; girando la rampa opposta sul lato in ombra il metallo compare. I rivetti
+hanno un contorno nero, altrimenti si confondono con la fascia su cui stanno: la prima bozza
+era invisibile perche usava gli stessi colori del bordo.
+
+Due pesi, non uno: il pannello usa il bordo da 10 px (18 px CSS), le carte da 7 px (10 px CSS),
+perche una cornice pesante su una carta alta 70 px mangia icona e testo.
+
+L'HUD disegnato su canvas usa la rotaia a tre caselle (cappucci da 3 px) al posto del
+`fillRect` con bordo a 1 px: `uiRail()` in `game.js`, con il ripiego al rettangolo piatto se
+l'immagine non e ancora caricata.
 
 ## Performance misurata
 
@@ -329,6 +350,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF09: cornici e texture dell'interfaccia (HUD, carte, pannelli dei vendor).
-2. AF08: effetti dedicati alle abilita' evolute.
-3. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
+1. AF08: effetti dedicati alle abilita' evolute.
+2. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
+3. AF09: pulsanti e schermata di morte con la stessa cornice forgiata.

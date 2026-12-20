@@ -97,5 +97,17 @@ for (const size of [[402, 690], [320, 560], [430, 932]]) {
   });
 }
 
+console.log('the hud wears the forged rail');
+const h3 = bootGame({ width: 402, height: 690, dpr: 2, search: '?debug' });
+const d3 = h3.dbg;
+d3.stubUiArt('railHud', 24, 14);
+d3.stubUiArt('plate', 128, 128);
+d3.startRun();
+for (let i = 0; i < 20; i++) { h3.step(1000 / 60); }
+ok('the hud renders with the rail in place', d3.frameStats().errors === 0, JSON.stringify(d3.frameStats()));
+const uiArt = d3.uiArt();
+ok('the engine knows every interface frame', Object.keys(uiArt).length === 4, Object.keys(uiArt).join(','));
+ok('the rail is marked ready once stubbed', uiArt.railHud && uiArt.railHud.ready === true);
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nRENDER OK');
 process.exit(fails ? 1 : 0);
