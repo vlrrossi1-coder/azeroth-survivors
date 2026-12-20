@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 from artkit import on_bg
 import props
 
-ORDER = ['fountain', 'gate', 'throne', 'armory', 'statue', 'brazier', 'torch', 'codex']
+ORDER = list(props.BUILDERS)
 
 def main(out='docs/art/bench-props.png', zoom=2):
     arts = {k: props.build(k) for k in ORDER}
