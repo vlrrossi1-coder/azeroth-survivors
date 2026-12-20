@@ -122,6 +122,8 @@ function bootGame(opts) {
     clearTimeout: () => {}
   };
 
+  if (opts.audio) { win.AudioContext = opts.audio; }
+
   const sandbox = {
     window: win,
     document,

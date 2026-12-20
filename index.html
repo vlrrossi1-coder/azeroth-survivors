@@ -169,6 +169,19 @@
   .toggle{width:100%;max-width:400px;padding:10px;font:inherit;font-size:11px;font-weight:800;
     letter-spacing:.1em;color:#8c99b8;background:rgba(24,32,52,.95);
     border:2px solid rgba(130,170,255,.18);cursor:pointer}
+  .mix{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;padding:4px 0}
+  .mixrow{display:flex;align-items:center;gap:10px}
+  .mixrow span{width:92px;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#8fa2c4}
+  .mixrow input[type=range]{flex:1;height:26px;background:transparent;accent-color:#7ceb3a;
+    -webkit-appearance:none;appearance:none;outline:none}
+  .mixrow input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:2px;
+    background:linear-gradient(180deg,#16203a,#0d1526);border:1px solid #2b3a5e}
+  .mixrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:18px;margin-top:-6px;
+    background:linear-gradient(180deg,#a8ff64,#5ec72a);border:1px solid #08210a;border-radius:2px}
+  .mixrow input[type=range]::-moz-range-track{height:8px;background:#16203a;border:1px solid #2b3a5e}
+  .mixrow input[type=range]::-moz-range-thumb{width:16px;height:18px;border-radius:2px;
+    background:#7ceb3a;border:1px solid #08210a}
+  .mixrow b{width:38px;text-align:right;font-size:11px;color:#ffd76b}
   .toggle.on{color:#08210a;background:linear-gradient(180deg,#a8ff64,#5ec72a);
     border-color:#2f6d12}
   .savebox{width:100%;max-width:400px;min-height:56px;font:inherit;font-size:10px;
@@ -217,6 +230,18 @@
   <button class="play ghost" id="pause-quit">TORNA AL CROCEVIA</button>
 </div>
 
+<div id="audio" class="screen hidden">
+  <div class="hub-head">
+    <div class="hub-title">
+      <h1>AUDIO</h1>
+      <div class="shards"><span id="audio-state">MIXER</span></div>
+    </div>
+  </div>
+  <p class="sub">Musica, effetti e volume generale. Il mixer ricorda le tue scelte e le applica a ogni corsa.</p>
+  <section class="panel" id="audio-body"></section>
+  <button class="play ghost" id="audio-close">CHIUDI</button>
+</div>
+
 <div id="crash" class="screen hidden">
   <h1>QUALCOSA SI E ROTTO</h1>
   <p class="sub">Copia questo testo e mandalo: serve a correggere il bug.</p>
@@ -237,6 +262,6 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js?v=18"></script>
+<script src="game.js?v=19"></script>
 </body>
 </html>
