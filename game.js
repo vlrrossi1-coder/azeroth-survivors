@@ -11,50 +11,46 @@
   var SPRITE_SCALE = 2;
 
   var HERO_SPRITE = [
-    '.....KHHK.........KHHK....',
-    '......KHhK.......KhHK.....',
-    '.......KHhK.KKK.KhHK......',
-    '........KHhKhhhKhHK.......',
-    '.........KHhhhhhHK........',
-    '........KhhhhhhhhhK.......',
-    '........KhhhhhhhhhK.......',
-    '........KhhgghgghhK.......',
-    '........KhhKKKKKhhK.......',
-    '........KhhGGgGGhhK.......',
-    '........KhhhhhhhhhK.......',
-    '.......KvhhhhhhhhhvK......',
-    '......KWWvhhhhhhhvWWK.....',
-    '.....KWvvvhhhhhhhvvvWK....',
-    '.....KwvvvvvSSSvvvvvK.....',
-    '..K.KwvwvvvsssssvvvvwK.K..',
-    '.KGKwvKwsssssssssssKvwKGK.',
-    'KGbKvKwvssssgsgsssswKvKbGK',
-    'KBKbKwvKsssgsssgsssvwKbKBK',
-    '.KBbKvKsggssgsgssggsvKbBK.',
-    '.KwBbKKssssgsssgssssKbBwK.',
-    'KwKvBbvssKsssgsssKssbBvKwK',
-    '.KvwBvbssKkkkokkkKsbvBwvK.',
-    '..KwvBbssKkkkkkkkKsbBvwK..',
-    '.KwvKKBbkkddsssddkbBkKvwK.',
-    '.KvK.KkBbkdddKdddbBkkKKvK.',
-    '..K..KkkkkdddKdddkkkkK.K..',
-    '......KKkKdddKdddkKKK.....',
-    '........KKdddKdddK........',
-    '.........KdddKdddK........',
-    '.........KKKdKdKKK........',
-    '........KkkkkKkkkkK.......',
-    '........KkokkKkokkK.......',
-    '.........KKKK.KKKK........'
+    '...KK................KK...',
+    '..KssK..............KssK..',
+    '...KsHK............KHsK...',
+    '....KHHK..........KHHK....',
+    '.....KHHK........KHHK.....',
+    '......KHHK......KHHK......',
+    '.......KHHK....KHHK.......',
+    '........KHHKKKKHHK........',
+    '.........KHHhhHHK.........',
+    '........KggGGgGGgK........',
+    '........KhsSSSSshK........',
+    '........KhGGggGGhK........',
+    '.......KWhtssssthWK.......',
+    '......KWhhssttsshhWK......',
+    '.....KKWhhvttttvhhWKK.....',
+    '...KKWWWhhkkookkhhWWWKK...',
+    'KKKWvWvWhhtSSSSthhWvWvWKKK',
+    'GGWWWWWWhhtssssthhWWWWWWGG',
+    'bbWWvWvWhhtsggsthhWvWvWWbb',
+    'WbbWWWWWggtgssgtggWWWWWbbW',
+    'WWbbvWvWsstsggstssWvWvbbWW',
+    'KwwbbwwssstgssgtssswwbbwwK',
+    '.KwwbbwssstsggstssswbbwwK.',
+    '.KWKwbbssstsssstsssbbwKWK.',
+    '..K.KKbbsskkookkssbbKK.K..',
+    '.....KkkkkddddddkkkkK.....',
+    '.....KssssddKKddssssK.....',
+    '......KKKdddKKdddKKK......',
+    '........KdddKKdddK........',
+    '........KdddKKdddK........',
+    '........KdddKKdddK........',
+    '........KdddKKdddK........',
+    '.......KkkkkKKkkkkK.......',
+    '.......KkkkkKKkkkkK.......',
+    '........KoKK..KoKK........',
+    '.........K.....K..........'
   ];
   var HERO_W = 26;
-  var HERO_H = 34;
-  var HERO_PAL = { K: '#100c1a', s: '#8f7fa8', S: '#a89ac0', t: '#6a5c80', h: '#241a33', H: '#3a2b4d', g: '#7ceb3a', G: '#ceff82', w: '#2e1c44', W: '#583a7a', v: '#452a63', d: '#241b2e', k: '#3a2c1e', b: '#c8d8e8', B: '#8fa2bd', o: '#c9a94a' };
-  var HERO_W = 26;
-  var HERO_H = 34;
-  var HERO_PAL = { K: '#100c1a', s: '#8f7fa8', S: '#a89ac0', t: '#6a5c80', h: '#241a33', H: '#3a2b4d', g: '#7ceb3a', G: '#ceff82', w: '#2e1c44', W: '#583a7a', v: '#452a63', d: '#241b2e', k: '#3a2c1e', b: '#c8d8e8', B: '#8fa2bd', o: '#c9a94a' };
-  var HERO_W = 26;
-  var HERO_H = 34;
-  var HERO_PAL = { K: '#100c1a', s: '#8f7fa8', S: '#a89ac0', t: '#6a5c80', h: '#241a33', H: '#3a2b4d', g: '#7ceb3a', G: '#ceff82', w: '#2e1c44', W: '#583a7a', v: '#452a63', d: '#241b2e', k: '#3a2c1e', b: '#c8d8e8', o: '#c9a94a' };
+  var HERO_H = 36;
+  var HERO_PAL = { K: '#0e0a16', s: '#9d8cb8', S: '#bcabd6', t: '#6d5e88', h: '#1d1529', H: '#31233f', g: '#7ceb3a', G: '#ceff82', w: '#251536', W: '#4a2f66', v: '#6a4691', d: '#191322', k: '#33261a', o: '#c9a94a', b: '#cddaea', B: '#8b9cb5', e: '#f2f7ff' };
 
   var BOSS_ART = {
     maiev: {
@@ -3931,83 +3927,87 @@
 
   var HUB_NPC_ART = {
     lichking: {
-      w: 26, h: 34,
-      pal: { K: '#080b14', M: '#6a7f9e', m: '#3d4a60', I: '#a8d8f8', E: '#8ff0ff', c: '#1a2438', C: '#2b3a52', B: '#dfeaf8', s: '#5a7fa8' },
+      w: 26, h: 36,
+      pal: { K: '#080a12', M: '#63799a', m: '#39465c', i: '#a8d8f8', I: '#d8f0ff', E: '#8ff0ff', c: '#141d2e', C: '#233149', b: '#cddaea', B: '#7f93ad', s: '#5c7fa8', g: '#e8f6ff' },
       rows: [
-        '..........KKEEEKK.........',
-        '.....KK..KIsIIIsIK..KK....',
-        '....KIIK.KIIIIIIIK.KIIKK..',
-        '....KIIKKKIIIIIIIKKKIIIIK.',
-        '....KIIIIIIIIIIIIIIIIIKEK.',
-        '....KIIIIEIMMMMMIEIIIIKK..',
-        '....KIIIIIImmmmmIIIIIIKK..',
-        '.....KKKKIImmmmmIIKKKsKK..',
-        '.....K..KIIEEEEmIIK.KsKK..',
-        '....KEKKKIImmEmmIIKKEsKK..',
-        '...KIKKIKIImmmmmIIIKKEKK..',
-        '....KIIKKIImmmmmIIKIIsKK..',
-        '....KMMMMIIIIIIIIIMMMsKK..',
-        '...KKMMMMIIImmmIIIMMMsEK..',
-        '..KccMMMMMMMMMMMMMMMMsKK..',
-        '..KccMMMMMMMIIIIMMMMMsKK..',
-        '..KccMMMMMMMIEIIMMMMMEKK..',
-        '..KccccMMMmMIIIImMMMcsKK..',
-        '..KccccMMMmIIIIImMMMcsKK..',
-        '..KccccMMMmMMMMMmMMEcsEEK.',
-        '..KccccMIImMMMMMmIIIIIIIIK',
-        '..KccccMMMmMMMMMmMIIIIIIIK',
-        '..KccccMMMmMMMMMmMMEcsKEK.',
-        '..KccccMMMmIIIIImMMMcsKK..',
-        '..KccccMMMmIIIIImMMMcsKK..',
-        '..KccccMMMmMMMMMmMMMcsKK..',
-        '..KcccmmmmmmmcmmmmmmmsKK..',
-        '..KcccmmmmmmmcmmmmmmmsKK..',
-        '..KcccmmmmmmmcmmmmmmmBKK..',
-        '...KCcccccmmmcmmmccccBKK..',
-        '....KCccccmmmCmmmcccCKK...',
-        '.....KKKKKmmmKmmmKKKK.....',
-        '........KMMMMKMMMMK.......',
-        '........KMMMMKMMMMK.......'
+        '......KKK..KggK..KKK......',
+        '.....KIIiK.KggK.KiIIK.....',
+        '.....KIIIIKKEEKKIIIIK.....',
+        '.....KIIIIKKggKKIIIIK.....',
+        '.....KIIIIEIggIEIIIIK.....',
+        '.....KIIIIIIggIIIIIIK.....',
+        '......KKKmmmmmmmmKKK......',
+        '........KMMMMMMMMK........',
+        '....K...KMmEEmEEMK...K....',
+        '...KEK..KMMMMMMMMK.KKEKK..',
+        '....KIKKKMMMMMMMMKKEIKKEK.',
+        '.....KiiKMMmmmmMMKiiIIIK..',
+        '.....KMMMMIImmIIMMMMMiMK..',
+        '..KKKmmmmmmKKKKmmmmmmbbBK.',
+        '.KcccMMMMMMMMMMMMMMMcbbBK.',
+        '.KccccccciiiiiiiiccccbEBK.',
+        '.KccccccMMmMEEMmMMcccbbBK.',
+        '.KccccccMMmMMMMmMMcccbbBK.',
+        '.KccccccMMmiiiimMMcccbbBK.',
+        '.KcccccciimMMMMmMMcccbEBK.',
+        '.KccccccMMmMMMMmMMcccbbBK.',
+        '.KccccccMMmMMMMmMMcccbbBK.',
+        '.KcccccmmmmMMMMmmmmccbbBK.',
+        '.KcccccmmmiiiiiimmmccbEBK.',
+        '.KcccccmmmIIEEIImmmccbbBK.',
+        '.KcccccmmmmMMMMmmmmccbbBK.',
+        '.KcccccccmmmccmmmccccbbBK.',
+        '..KccccccmmmccmmmccccbbBK.',
+        '...KcccccmmmccmmmccccbbBK.',
+        '....KccccmmmccmmmccccKKBK.',
+        '.....KCCCmmmCCmmmCCCKKKK..',
+        '.....KCCCmmmCCmmmCCCK.....',
+        '.....KCCCmmmCCmmmCCCK.....',
+        '.....KCCMMMMMMMMMMCCK.....',
+        '......KMMMMMMMMMMMMK......',
+        '.......KKKKKKKKKKKK.......'
       ]
     },
     garrosh: {
-      w: 26, h: 34,
-      pal: { K: '#0d0b08', s: '#6d8a3c', S: '#88a850', t: '#4d6526', h: '#141210', A: '#4a3a26', a: '#6a5238', o: '#c9a94a', k: '#2e2116', d: '#3a2a1c', g: '#3f5a20', E: '#ffd24a', T: '#f2ecd8', B: '#8fa2b4' },
+      w: 26, h: 36,
+      pal: { K: '#0b0906', s: '#6d8a3c', S: '#8bab4f', t: '#4a6224', h: '#121010', A: '#4a3a26', a: '#6b5334', o: '#c9a94a', k: '#2b1f14', d: '#3a2a1c', g: '#3f5a20', E: '#ffd24a', T: '#f4eeda', B: '#93a6b8', b: '#c3d2e0', f: '#7a6444' },
       rows: [
-        '...........KKhKK..........',
-        '..........KhhKhhK.........',
-        '.........KhhhhhhhK........',
-        '.........KhhhhhhhK..K...K.',
-        '........KhhhhhhhhhKKBK.KBK',
-        '........KhhSSSSShhBBBKKKBB',
-        '.......KhhhSEEEShhhBBBBBBB',
-        '........KhhESSSEhhBBaBBBaB',
-        '..K....KhhhtSSSthhhBBBoBBB',
-        '.KoKK...KhTSSSSSThBBBBBBBB',
-        '..KooKKKKhhSSSSShhBBBBoBBB',
-        '..KAAAAAAAsSTSTSsABBaBBBaB',
-        '..KAaaaaaAsSSSSSsABBBBBBBB',
-        '..KAaaaaaAsssssssABBaakAKB',
-        '..KAaaaaaASSSSSSSAaaaakAKK',
-        '..KAAAAAAASSSSSSSAAAAAkAK.',
-        '..KAAoAoAAsssssssAAoAokAK.',
-        '...KKtssstsggsggstssstkK..',
-        '....KtssstssssssstssstkK..',
-        '....KtssstsgsssgstssstkK..',
-        '....KtttstssssssststttkK..',
-        '....KtssstssssssstssstkK..',
-        '....KtssstssssssstssstkK..',
-        '....KtssskkkkkkkkkssstkK..',
-        '....KtssskkkkokkkkssstkK..',
-        '....KtssskkkkkkkkkssstkK..',
-        '...KkkkkkKdddKdddKkkkkkK..',
-        '...KkkkkkKdddKdddKkkkkkK..',
-        '...KkkkkkKdddKdddKkkkkkK..',
-        '....KKKKKKdddKdddKKKKKkK..',
-        '.........KdddKdddK...KkK..',
-        '.........KdddKdddK....K...',
-        '........KkookKkookK.......',
-        '........KkkkkKkkkkK.......'
+        '.........KKhhhhKK.........',
+        '........KhKhhhhKhK........',
+        '.........KKhhhhKK.........',
+        '..........KhhhhK..........',
+        '.........KhhhhhhK...KK.KK.',
+        '........KhhhhhhhhK.KBBKBBK',
+        '.......KKshhhhhhsKKKBaaaBK',
+        '......KhhsSSSSSSshhBBBBBBB',
+        '...K..Khhsttttttshhbabbbab',
+        '..KoKKKhhssEEsEEshhBBaBaBB',
+        '...KooKhhsTssssTshhKookKKK',
+        '..KKAAAhhsThhhhTshhAAAkK..',
+        '.KAAAAAhhssKssKsshhAAAkAK.',
+        '.KAAAAAhhsstKKtsshhAAAAkK.',
+        '..KaaaahhsssssssshhaaaakK.',
+        '..KffKKhhAAAAAAAAhhKKffkK.',
+        '.KfKKKssstsSSSSstsssKKKkK.',
+        '..K..KssstsssssstsssK.KkK.',
+        '.....KssstsgssgstsssK..KkK',
+        '.....KssstsssssstsssK..KkK',
+        '.....KststssggsststsK..KkK',
+        '.....KssstkkookktsssK..KkK',
+        '.....KssstkkkkkktsssK..KkK',
+        '....KsssstsssssstssssK..Kk',
+        '....KstsstsssssstsstsK...K',
+        '....KsssstsssssstssssK....',
+        '....KsssskkkookkkssssK....',
+        '....KkkkktAAAAAAtkkkkK....',
+        '.....KKKKdddKKdddKKKK.....',
+        '........KdddKKdddK........',
+        '........KdddKKdddK........',
+        '........KdddKKdddK........',
+        '........KdddKKdddK........',
+        '.......KkokkkkkokkK.......',
+        '......KkkkkkkkkkkkkK......',
+        '.......KKKKKKKKKKKK.......'
       ]
     }
   };
@@ -4781,20 +4781,13 @@
     var w = def.w * SPRITE_SCALE, h = def.h * SPRITE_SCALE;
     g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
 
-    if (HUB.near && HUB.near.id === st.id && st.talk) {
-      var line = st.talk;
-      var lw = textW(line, 1) + 10;
-      var bx2 = Math.round(hubClamp(x - lw / 2, 4, W - lw - 4));
-      var by2 = Math.round(y - h - 6);
-      g2.fillStyle = 'rgba(7,10,18,0.9)';
-      g2.fillRect(bx2 - 1, by2 - 1, lw + 2, 11);
-      g2.strokeStyle = 'rgba(181,139,255,0.7)';
-      g2.lineWidth = 1;
-      g2.beginPath();
-      g2.rect(bx2 - 0.5, by2 - 0.5, lw + 1, 11);
-      g2.stroke();
-      pxText(line, bx2 + 4, by2 + 3, '#e6e0ff', 1);
-    }
+    var near = HUB.near && HUB.near.id === st.id;
+    var label = near && st.talk ? st.talk : st.name;
+    var lw = textW(label, 1);
+    var bx2 = Math.round(hubClamp(x - lw / 2, 3, W - lw - 3));
+    var by2 = Math.round(y - h - 8);
+    pxText(label, bx2 + 1, by2 + 1, 'rgba(4,6,12,0.9)', 1);
+    pxText(label, bx2, by2, near ? '#e8dcff' : '#8e9cba', 1);
 
     if (st.npc === 'garrosh') {
       g2.fillStyle = '#2a2e38';
