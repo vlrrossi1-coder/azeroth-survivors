@@ -4,6 +4,10 @@
   var TAU = Math.PI * 2;
   var RUN_TIME = 600;
   var STAGE_TIME = 120;
+  var BOSS_DELAY = 76;
+  var PORTAL_W = 152;
+  var PORTAL_H = 86;
+  var PORTAL_R = 40;
   var MOB_DMG = 0.8;
   var TILE = 84;
 
@@ -2409,6 +2413,14 @@
       beep(140, 0.45, 'sawtooth', 0.16, 420);
       setTimeout(function () { beep(520, 0.3, 'square', 0.12, 780); }, 120);
     },
+    portal: function () {
+      beep(160, 0.5, 'sawtooth', 0.12, 520);
+      setTimeout(function () { beep(620, 0.3, 'sine', 0.12, 940); }, 220);
+    },
+    warp: function () {
+      beep(880, 0.28, 'sine', 0.12, 220);
+      setTimeout(function () { beep(220, 0.35, 'triangle', 0.12, 110); }, 140);
+    },
     trophy: function () {
       beep(392, 0.12, 'triangle', 0.13);
       setTimeout(function () { beep(587, 0.12, 'triangle', 0.13); }, 90);
@@ -2624,6 +2636,11 @@
     var bcount = S.runMode === 'endless' ? 8 : 5;
     for (var bk = 0; bk < bcount && bk < bpool.length; bk++) { S.bossQueue.push(bpool[bk]); }
     S.stage = 0;
+    S.worldStart = 0;
+    S.championAlive = false;
+    S.warp = null;
+    portal = null;
+    S.nextBossAt = BOSS_DELAY;
     S.stageBanner = 2.6;
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = []; hazards = [];
@@ -2641,6 +2658,8 @@
     HUB.open = null;
     initAudio();
     MUSIC.boss = false;
+    preloadPortalArt();
+    if (S.runMode === 'story') { spawnWorldPortal(0, 0, true); }
     musicStage(S.stage);
   }
 
@@ -2918,6 +2937,10 @@
       S.bossKill = { id: e.champion, name: e.name, title: e.title, art: e.art, col: e.col,
         t: 3.1, max: 3.1, shards: reward, fresh: fresh, boon: lore.reward || '', wins: rec.wins };
       sfx.trophy();
+      if (S.runMode === 'story') {
+        S.championAlive = false;
+        openWorldPortal(e.x, e.y);
+      }
     }
     if (e.boss) {
       S.hitstop = 0.11;
@@ -3257,7 +3280,18 @@
       }
       S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25);
     }
-    if (S.t >= S.nextBossAt) {
+    if (S.runMode === 'story') {
+      if (!S.championAlive && S.t >= S.nextBossAt && (!portal || portal.state === 'dormant')) {
+        var q0 = S.bossQueue || [];
+        var id0 = q0.shift();
+        if (!id0) { id0 = BOSS_ORDER[Math.floor(Math.random() * BOSS_ORDER.length)]; }
+        S.champion = id0;
+        S.championAlive = true;
+        var sp0 = spawnPoint();
+        spawnChampion(id0, sp0.x, sp0.y);
+        S.zoomT = 1.85;
+      }
+    } else if (S.t >= S.nextBossAt) {
       var bp = spawnPoint();
       var q = S.bossQueue || [];
       var nextId = q.shift();
@@ -3367,6 +3401,13 @@
   ];
   var worldEvent = null;
   var eventTimer = 40;
+
+  var portal = null;
+  var PORTAL_ART = 'assets/art/portal/dark_portal.png';
+  var portalImg = null;
+  var portalReady = false;
+  var portalHeroImg = null;
+  var portalHeroReady = false;
 
   function eventDef(id) {
     for (var i = 0; i < WORLD_EVENTS.length; i++) {
@@ -3599,14 +3640,11 @@
       dist: Math.round(Math.sqrt((ex - cx) * (ex - cx) + (ey - cy) * (ey - cy))) };
   }
 
-  function drawEventMarker() {
-    if (!worldEvent || worldEvent.done) { return; }
-    var ev = worldEvent;
-    if (ev.id !== 'altar' && ev.id !== 'merchant') { return; }
-    var m = eventMarkerInfo(ev);
+  function drawMarkerTo(tx, ty, col) {
+    var m = eventMarkerInfo({ x: tx, y: ty });
     var pulse = 0.5 + 0.5 * Math.sin(S.t * 6);
     g2.globalAlpha = 0.55 + pulse * 0.45;
-    g2.fillStyle = ev.def.col;
+    g2.fillStyle = col;
     if (m.onScreen) {
       var bob = Math.sin(S.t * 5) * 3;
       var ty = m.ey - 48 + bob;
@@ -3634,8 +3672,18 @@
     var lx = Math.round(m.mx - Math.cos(m.ang) * 24 - textW(lbl) / 2);
     var ly = Math.round(m.my - Math.sin(m.ang) * 24 - 3);
     pxText(lbl, lx + 1, ly + 1, 'rgba(0,0,0,0.65)');
-    pxText(lbl, lx, ly, ev.def.col);
+    pxText(lbl, lx, ly, col);
     g2.globalAlpha = 1;
+  }
+
+  function drawEventMarker() {
+    if (worldEvent && !worldEvent.done &&
+      (worldEvent.id === 'altar' || worldEvent.id === 'merchant')) {
+      drawMarkerTo(worldEvent.x, worldEvent.y, worldEvent.def.col);
+    }
+    if (portal && portal.state === 'open') {
+      drawMarkerTo(portal.x, portal.y, '#8dff7a');
+    }
   }
 
   function updateWorldEventHud(dt) {
@@ -3646,6 +3694,254 @@
     }
   }
 
+
+  function preloadPortalArt() {
+    if (typeof Image === 'undefined') { return; }
+    portalImg = new Image();
+    portalImg.onload = function () { portalReady = true; };
+    portalImg.onerror = function () { portalReady = false; };
+    portalImg.src = PORTAL_ART;
+    portalHeroImg = new Image();
+    portalHeroImg.onload = function () { portalHeroReady = true; };
+    portalHeroImg.onerror = function () { portalHeroReady = false; };
+    portalHeroImg.src = 'assets/art/portal/dark_portal_hero.png';
+  }
+
+  function portalSpot(x, y) {
+    var dx = x - P.x, dy = y - P.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 150) {
+      var a = d > 4 ? Math.atan2(dy, dx) : Math.random() * TAU;
+      return { x: P.x + Math.cos(a) * 170, y: P.y + Math.sin(a) * 170 };
+    }
+    return { x: x, y: y };
+  }
+
+  function spawnWorldPortal(x, y, dormant) {
+    var a = Math.random() * TAU;
+    var spot = dormant ? { x: P.x + Math.cos(a) * 320, y: P.y + Math.sin(a) * 320 } : portalSpot(x, y);
+    portal = {
+      x: spot.x,
+      y: spot.y,
+      state: dormant ? 'dormant' : 'igniting',
+      t: dormant ? 0 : 3.2,
+      max: 3.2,
+      age: 0,
+      runes: 8
+    };
+    if (!dormant) {
+      S.announce = { text: 'IL PORTALE SI APRE', sub: 'RAGGIUNGILO PER CAMBIARE MONDO',
+        col: '#7cf07c', t: 3.4, max: 3.4 };
+      S.flash = Math.max(S.flash, 0.3);
+      S.flashCol = '#7cf07c';
+      rings.push({ x: portal.x, y: portal.y, r: 10, grow: 260, maxR: 160, dmg: 0, hit: [], col: '#7cf07c' });
+      burstParts(portal.x, portal.y, 'nature', 2);
+      sfx.portal();
+    }
+    return portal;
+  }
+
+  function openWorldPortal(px, py) {
+    if (!portal) { spawnWorldPortal(px, py, false); return portal; }
+    var spot = portalSpot(px === undefined ? portal.x : px, py === undefined ? portal.y : py);
+    portal.x = spot.x;
+    portal.y = spot.y;
+    portal.grace = 0;
+    portal.state = 'igniting';
+    portal.t = 3.2;
+    portal.age = 0;
+    S.announce = { text: 'IL PORTALE SI APRE', sub: 'RAGGIUNGILO PER CAMBIARE MONDO',
+      col: '#7cf07c', t: 3.4, max: 3.4 };
+    sfx.portal();
+    return portal;
+  }
+
+  function updatePortal(dt) {
+    if (!portal) { return; }
+    portal.age += dt;
+    if (portal.state === 'igniting') {
+      portal.t -= dt;
+      if (Math.random() < 0.5) {
+        burstParts(portal.x + rand(-40, 40), portal.y + rand(-10, 30), 'nature', 1);
+      }
+      if (portal.t <= 0) {
+        portal.state = 'open';
+        portal.grace = 0.6;
+        S.flash = Math.max(S.flash, 0.34);
+        S.flashCol = '#b6ff9a';
+        if (!S.shakeOff) { S.shake = Math.max(S.shake, 7); }
+        rings.push({ x: portal.x, y: portal.y, r: 12, grow: 320, maxR: 190, dmg: 0, hit: [], col: '#7cf07c' });
+        sfx.warp();
+      }
+      return;
+    }
+    if (portal.state !== 'open') { return; }
+    if (portal.grace > 0) { portal.grace -= dt; return; }
+    var dx = P.x - portal.x, dy = P.y - portal.y;
+    if (dx * dx + dy * dy < PORTAL_R * PORTAL_R) { beginWarp(); }
+  }
+
+  function beginWarp() {
+    if (!portal || portal.state !== 'open') { return false; }
+    portal.state = 'warp';
+    S.warp = { t: 1.05, max: 1.05 };
+    S.flash = Math.max(S.flash, 0.5);
+    S.flashCol = '#9dff9a';
+    sfx.warp();
+    return true;
+  }
+
+  function updateWarp(dt) {
+    if (!S.warp) { return false; }
+    S.warp.t -= dt;
+    if (portal) {
+      P.x += (portal.x - P.x) * Math.min(1, dt * 6);
+      P.y += (portal.y - P.y) * Math.min(1, dt * 6);
+      cam.x += (portal.x - W / 2 - cam.x) * Math.min(1, dt * 6);
+      cam.y += (portal.y - H / 2 - cam.y) * Math.min(1, dt * 6);
+    }
+    if (S.warp.t <= 0) {
+      S.warp = null;
+      enterNextWorld();
+    }
+    return true;
+  }
+
+  function worldTitle(world) {
+    return STAGES[clamp(world, 0, STAGES.length - 1)].name;
+  }
+
+  function enterNextWorld() {
+    var next = S.stage + 1;
+    if (next >= STAGES.length) { endRun(true); return; }
+    S.stage = next;
+    S.worldStart = S.t;
+    S.nextBossAt = S.t + BOSS_DELAY;
+    S.champion = null;
+    S.championAlive = false;
+    S.bossIntro = null;
+    portal = null;
+    S.stageBanner = 3;
+    S.shake = 9;
+    S.flash = 0.55;
+    S.flashCol = '#9dff9a';
+    enemies = [];
+    eproj = [];
+    telegraphs = [];
+    hazards = [];
+    zones = [];
+    sparks = [];
+    hazardTimer = 8;
+    worldEvent = null;
+    eventTimer = 34;
+    S.slowField = 0;
+    S.announce = null;
+    P.x = 0;
+    P.y = 0;
+    cam.x = -W / 2;
+    cam.y = -H / 2;
+    S.spawnCd = 1.4;
+    S.nextBossAt = S.t + BOSS_DELAY;
+    musicStage(next);
+    spawnWorldPortal(0, 0, true);
+  }
+
+  function drawPortal() {
+    if (!portal) { return; }
+    var px = portal.x - cam.x, py = portal.y - cam.y;
+    var half = PORTAL_W / 2;
+    if (px < -half - 120 || py < -PORTAL_H - 120 || px > W + half + 120 || py > H + 160) { return; }
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 3.2);
+    var live = portal.state === 'open' || portal.state === 'warp';
+    var charge = portal.state === 'igniting' ? clamp(1 - portal.t / portal.max, 0, 1) : (live ? 1 : 0);
+
+    g2.globalAlpha = 0.10 + charge * 0.16 + pulse * 0.05;
+    var glow = g2.createRadialGradient(px, py + 10, 4, px, py + 10, PORTAL_W * 0.62);
+    glow.addColorStop(0, live ? '#9dff9a' : '#3a6b32');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = glow;
+    g2.beginPath();
+    g2.arc(px, py + 10, PORTAL_W * 0.62, 0, TAU);
+    g2.fill();
+    g2.globalAlpha = 1;
+
+    if (portalReady) {
+      g2.globalAlpha = portal.state === 'dormant' ? 0.55 : 1;
+      g2.drawImage(portalImg, Math.round(px - half), Math.round(py - PORTAL_H / 2),
+        PORTAL_W, PORTAL_H);
+      g2.globalAlpha = 1;
+    } else {
+      g2.fillStyle = '#3b3b44';
+      g2.fillRect(px - half, py - PORTAL_H / 2, PORTAL_W, PORTAL_H);
+      g2.fillStyle = '#1d2b1a';
+      g2.fillRect(px - half + 22, py - PORTAL_H / 2 + 16, PORTAL_W - 44, PORTAL_H - 34);
+    }
+
+    var vx = px, vy = py - PORTAL_H * 0.02;
+    var vr = PORTAL_W * 0.19;
+    if (charge > 0.02) {
+      g2.globalAlpha = 0.16 * charge + pulse * 0.12;
+      g2.fillStyle = '#a8ff8a';
+      g2.beginPath();
+      g2.arc(vx, vy, vr * (1.05 + pulse * 0.06), 0, TAU);
+      g2.fill();
+      g2.globalAlpha = 0.55 * charge;
+      g2.strokeStyle = '#e8ffd8';
+      g2.lineWidth = 2;
+      for (var sp = 0; sp < 3; sp++) {
+        var a0 = S.t * (2.2 + sp * 0.7) + sp * 2.1;
+        g2.beginPath();
+        g2.arc(vx, vy, vr * (0.42 + sp * 0.24), a0, a0 + TAU * 0.32);
+        g2.stroke();
+      }
+      g2.lineWidth = 1;
+      for (var rn = 0; rn < portal.runes; rn++) {
+        var lit = Math.floor(charge * portal.runes) > rn || (live && (Math.floor(S.t * 8) + rn) % 5 !== 0);
+        if (!lit) { continue; }
+        var ra = (rn / portal.runes) * TAU + S.t * 0.6;
+        var rx2 = px + Math.cos(ra) * (half * 0.82);
+        var ry2 = py + Math.sin(ra) * (PORTAL_H * 0.34);
+        g2.fillStyle = live ? '#d8ffc0' : '#8ad07a';
+        g2.fillRect(rx2 - 1, ry2 - 3, 2, 6);
+        g2.fillRect(rx2 - 3, ry2 - 1, 6, 2);
+      }
+      g2.globalAlpha = 1;
+    }
+
+    if (portal.state === 'dormant') {
+      g2.globalAlpha = 0.5 + pulse * 0.2;
+      g2.fillStyle = '#1a1a20';
+      g2.fillRect(px - half + 12, py - PORTAL_H * 0.30, PORTAL_W - 24, 5);
+      g2.fillStyle = '#6b6b74';
+      g2.fillRect(px - 4, py - PORTAL_H * 0.28, 8, 9);
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function drawWarp() {
+    if (!S.warp) { return; }
+    var k = clamp(1 - S.warp.t / S.warp.max, 0, 1);
+    g2.globalAlpha = Math.min(0.92, k * 1.1);
+    if (portalHeroReady) {
+      var scale = 1 + k * 0.35;
+      var dw = AW * scale, dh = AH * scale;
+      g2.drawImage(portalHeroImg, (AW - dw) / 2, (AH - dh) / 2, dw, dh);
+    } else {
+      g2.fillStyle = '#0a1410';
+      g2.fillRect(0, 0, AW, AH);
+    }
+    g2.globalAlpha = Math.min(1, k * 1.3);
+    g2.fillStyle = k < 0.55 ? 'rgba(9,20,12,0.55)' : '#06110a';
+    g2.fillRect(0, 0, AW, AH);
+    var rad = Math.max(6, (1 - k) * AW * 0.9);
+    g2.globalAlpha = 0.5;
+    g2.fillStyle = '#0a1a10';
+    g2.beginPath();
+    g2.rect(0, 0, AW, AH);
+    g2.arc(AW / 2, AH / 2, rad, 0, TAU, true);
+    g2.fill();
+    g2.globalAlpha = 1;
+  }
 
   function hazardFor(world) {
     return HAZARDS[clamp(world, 0, HAZARDS.length - 1)];
@@ -4063,14 +4359,14 @@
   function update(dt) {
     if (S.paused || S.mode !== 'play') { return; }
     updateFx(dt);
+    if (S.warp) { updateWarp(dt); return; }
 
     S.t += dt;
-    if (S.runMode === 'story' && S.t >= RUN_TIME) { endRun(true); return; }
 
     var rawStage = Math.floor(S.t / STAGE_TIME);
     var si = S.runMode === 'endless'
       ? rawStage % STAGES.length
-      : Math.min(STAGES.length - 1, rawStage);
+      : S.stage;
     if (si !== S.stage) {
       S.stage = si;
       S.stageBanner = 2.6;
@@ -4088,6 +4384,7 @@
     updateRings(dt);
     updateHazards(dt);
     updateWorldEvents(dt);
+    updatePortal(dt);
     updateWorldEventHud(dt);
     updateGems(dt);
     sweepDead();
@@ -4841,6 +5138,21 @@
       g2.globalAlpha = 1;
     }
 
+    if (portal) {
+      var hxr = (portal.x - cam.x) / ART;
+      var hyr = (portal.y - cam.y) / ART - (PORTAL_H / 2) / ART - 9;
+      var plabel = portal.state === 'open' ? 'ENTRA' :
+        (portal.state === 'igniting' ? 'SI APRE' : 'SIGILLATO');
+      var pcol = portal.state === 'open' ? '#8dff7a' :
+        (portal.state === 'igniting' ? '#ffe066' : '#8fa2c4');
+      if (hxr > 6 && hyr > 14 && hxr < AW - 6 && hyr < AH - 14) {
+        var plw = textW(plabel) + 6;
+        hudFrame(Math.round(hxr - plw / 2), Math.round(hyr) - 2, plw, 9,
+          'rgba(6,10,8,0.72)', 'rgba(120,255,140,0.22)');
+        pxText(plabel, Math.round(hxr - textW(plabel) / 2), Math.round(hyr), pcol);
+      }
+    }
+
     var shownBoss = null;
     for (var b = 0; b < enemies.length; b++) {
       if (enemies[b].boss && !enemies[b].dead) { shownBoss = enemies[b]; break; }
@@ -5249,6 +5561,7 @@
 
     drawHazards();
     drawWorldEvent();
+    drawPortal();
 
     for (i = 0; i < gems.length; i++) {
       var g = gems[i];
@@ -5473,6 +5786,7 @@
     drawStormSky();
     drawEventMarker();
     drawHud();
+    drawWarp();
     drawHudButtons();
     drawJoystick();
 
@@ -8229,6 +8543,33 @@
           dist: m.dist, col: worldEvent.def.col };
       },
       stormTint: function () { return S.slowField > 0; },
+      portal: function () {
+        if (!portal) { return null; }
+        return { state: portal.state, x: portal.x, y: portal.y,
+          t: portal.t, img: portalReady, hero: portalHeroReady };
+      },
+      openPortal: function () { openWorldPortal(); return portal ? portal.state : null; },
+      enterPortal: function () {
+        if (!portal) { return false; }
+        if (portal.state === 'igniting') { portal.state = 'open'; }
+        return beginWarp();
+      },
+      moveToPortal: function () {
+        if (!portal) { return false; }
+        P.x = portal.x;
+        P.y = portal.y;
+        return true;
+      },
+      warp: function () { return S.warp ? S.warp.t : 0; },
+      worldIndex: function () { return S.stage; },
+      setWorld: function (n) {
+        S.stage = clamp(n | 0, 0, STAGES.length - 1);
+        S.worldStart = S.t;
+        S.nextBossAt = S.t + 0.2;
+        return S.stage;
+      },
+      worlds: function () { return STAGES.length; },
+      championAlive: function () { return !!S.championAlive; },
       xpCurve: function () {
         var out = [];
         for (var i = 1; i <= 12; i++) { out.push(xpForLevel(i)); }
@@ -8478,6 +8819,18 @@
           made++;
         }
         return made;
+      },
+      killChampion: function () {
+        var hit = 0;
+        for (var i = 0; i < enemies.length; i++) {
+          if (enemies[i].boss && !enemies[i].dead) {
+            for (var k = 0; k < 80 && !enemies[i].dead; k++) {
+              damageEnemy(enemies[i], enemies[i].maxHp, enemies[i].x, enemies[i].y);
+            }
+            hit++;
+          }
+        }
+        return hit;
       },
       spawnChampion: function (id) {
         var e = spawnChampion(id, P.x + 120, P.y);

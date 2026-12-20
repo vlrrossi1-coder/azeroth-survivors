@@ -4,14 +4,15 @@ Stato di partenza: v56 online, 23 suite verdi, 5 mondi, 10 campioni, Crocevia fi
 progressione permanente (Paragon, 15 talenti, armeria, fucina). Il combattimento c'e.
 Quello che manca e **la forma della partita**: oggi il loop e un cerchio, deve diventare un viaggio.
 
-Principio guida: **un mondo non si attraversa per timer, si conquista**. Il boss apre la strada,
-il giocatore la percorre a piedi dentro il Portale Oscuro, e la strada scelta cambia la run.
+Principio guida: **un mondo non si attraversa per timer, si conquista**. Il campione apre la strada,
+il giocatore la percorre a piedi dentro il Portale Oscuro e passa al mondo successivo. Cinque mondi,
+cinque campioni, una strada sola: nessuna mappa ramificata da gestire.
 
 ---
 
 ## ATTO I — IL PORTALE (fondamenta del nuovo loop)
 
-### W13 — Il Portale Oscuro come uscita fisica di mondo
+### W13 — Il Portale Oscuro come uscita fisica di mondo (FATTO, v57)
 Il portale non e un menu: e un oggetto nello spazio che si accende quando il campione cade.
 
 - **Asset**: la pixel art fornita dall'utente viene scontornata in pipeline (maschera per colore +
@@ -25,21 +26,14 @@ Il portale non e un menu: e un oggetto nello spazio che si accende quando il cam
   Se il boss e vivo il portale e `sealed`: pietra spenta, catene, e un suggerimento contestuale.
 - **Orientamento**: la freccia a schermo introdotta in v56 diventa il sistema universale di wayfinding
   (portale, eventi, santuari) con distanza in metri.
-- **Mondo V → Portale Antico**: dopo l'ultimo campione si apre il portale dorato verso Aman'Thul.
+- **Mondo V → Portale Antico**: dopo l'ultimo campione si apre il portale dorato, attraversarlo chiude
+  la run in vittoria.
+- **Eventi di mondo estesi** (assorbono le idee dei vecchi nodi, senza mappa ramificata):
+  `Fucina` (un'incudine mobile che porta un'abilita al tier successivo), `Elite` (branchi d'elite con
+  reliquia garantita), `Rovina` (zona piena di trappole e loot alto), `Patto` (cursa la run per teschi).
+  Sono eventi dentro il mondo, con lo stesso sistema di annuncio e indicatore gia in produzione.
 
-### W14 — La mappa ramificata: 3 portali, una scelta
-Uscire da un mondo significa **scegliere dove andare**. Fra un mondo e il successivo il Crocevia delle
-Rotte mostra 2–3 portali affiancati, ognuno con tipo, modificatore e ricompensa dichiarata.
-
-Nodi: `Combat` · `Elite` (branchi d'elite + reliquia) · `Rovina` (trappole, loot alto) · `Santuario`
-(altare o mercante garantito) · `Fucina` (porta un'abilita al tier successivo) · `Patto` (cursa la run,
-paga in teschi) · `Boss`.
-
-- Mappa generata a inizio run con seed, visibile come striscia verticale compatta nell'HUD.
-- Ogni nodo e un **mondo fisico**: si cammina, si combatte, si esce dal portale. Niente schermate-muro.
-- Prima run: percorso lineare guidato. Dalla seconda: biforcazioni reali.
-
-### W15 — Arene disegnate a mano dentro i mondi
+### W14 — Arene disegnate a mano dentro i mondi
 Fine dello scorrimento infinito: ogni nodo e un'**arena delimitata** con camera che segue dentro i bordi,
 spawn dalle soglie. Tre arene per mondo, 15 totali, ognuna con un'idea meccanica propria.
 
@@ -65,7 +59,7 @@ spawn dalle soglie. Tre arene per mondo, 15 totali, ognuna con un'idea meccanica
 
 ## ATTO II — IL TEATRO (boss, mondi, atmosfera)
 
-### W16 — Boss come evento che cambia la stanza
+### W15 — Boss come evento che cambia la stanza
 Ogni campione non e un nemico con piu vita: quando entra in fase 2 **modifica l'arena**.
 
 - Jaina allaga e ghiaccia porzioni di suolo; Malfurion fa crescere radici che bloccano passaggi;
@@ -74,7 +68,7 @@ Ogni campione non e un nemico con piu vita: quando entra in fase 2 **modifica l'
 - Telegrafi con linguaggio visivo coerente, finestre di vulnerabilita, dialogo breve all'ingresso.
 - Priorita: Maiev, Jaina, Thrall (i tre che insegnano meglio), poi gli altri.
 
-### W17 — Il Crocevia che ricorda
+### W16 — Il Crocevia che ricorda
 Progressione **visibile**, non solo numeri.
 
 - Ogni campione sconfitto la prima volta lascia una statua nel cerchio dei trofei, uno stendardo nuovo,
@@ -82,7 +76,7 @@ Progressione **visibile**, non solo numeri.
 - I venditori commentano i progressi; il codicex passa da "silhouette" a ritratto, poi a ritratto con ferite.
 - Il portale del Crocevia mostra i mondi conquistati come archi accesi.
 
-### W18 — Identita di build e reliquie
+### W17 — Identita di build e reliquie
 - Le **evoluzioni** non si comprano col level-up: si sbloccano nei nodi `Fucina`, cosi la run ha una
   direzione scelta e non un dado.
 - 20 reliquie con effetti strani, non percentuali: "Occhio di Sargeras" (i critici esplodono),
@@ -90,7 +84,7 @@ Progressione **visibile**, non solo numeri.
 - 8 archetipi riconoscibili: Fel critico, Frost controllo, Fire area, Arcane proiettili, Shadow sustain,
   Holy supporto, Nature veleno, Physical velocita.
 
-### W19 — Audio e atmosfera per mondo
+### W18 — Audio e atmosfera per mondo
 - Una traccia ambient per mondo + strato di combattimento che sale con la densita di nemici.
 - Stinger per boss e per fase, SFX portale (carica, apertura, attraversamento), suoni di acquisto,
   vittoria, sconfitta. Controlli separati musica/effetti/voce.
@@ -99,20 +93,20 @@ Progressione **visibile**, non solo numeri.
 
 ## ATTO III — IL LUNGO PERIODO
 
-### W20 — Modalita
+### W19 — Modalita
 - **Boss Rush** dal Crocevia: catena di campioni, niente orde, un errore e finita.
 - **Daily Run**: seed deterministico, stringa condivisibile, classifica locale.
 - **Patto del Traditore**: cursare la run per teschi (equivalente Hades Heat): 12 modificatori
   combinabili, moltiplicatore ricompense dichiarato prima di partire.
 
-### W21 — Mobile, performance, accessibilita
+### W20 — Mobile, performance, accessibilita
 - Object pooling, partizionamento spaziale, budget particelle adattivo, tetto entita per fascia di device.
 - Test a 300+ nemici con misurazione reale di fps e frame time, non dichiarazioni.
 - Touch: joystick, aree tap, safe area iOS, niente scroll; tastiera e gamepad.
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
-### W22 — Release candidate
+### W21 — Release candidate
 - Tutorial non invasivo (3 stanze), onboarding del portale, schermate di fine run con record.
 - Salvataggi versionati e migrabili, export/import, recupero da corruzione.
 - Changelog, crediti, licenze asset, report test reali.
@@ -121,16 +115,16 @@ Progressione **visibile**, non solo numeri.
 
 ## Ordine di esecuzione
 
-1. **W13** portale fisico (asset + macchina a stati + transizione). Sblocca tutto il resto.
-2. **W14** scelta delle rotte (struttura della run).
-3. **W15a** prime 3 arene disegnate a mano (Teldrassil + Northrend).
-4. **W16a** Maiev/Jaina/Thrall con arena che cambia.
-5. **W17** Crocevia che ricorda (impatto emotivo alto, costo basso).
-6. **W18** reliquie + evoluzioni da Fucina.
-7. **W19** audio per mondo.
-8. **W15b** arene restanti (Outland, Roccavento, Ulduar) + set piece.
-9. **W20** modalita.
-10. **W21–W22** rifinitura, misura, release candidate.
+1. ~~**W13** portale fisico (asset + macchina a stati + transizione)~~ — fatto in v57.
+2. **W13b** eventi Fucina, Elite, Rovina, Patto.
+3. **W14a** prime 3 arene disegnate a mano (Teldrassil + Northrend).
+4. **W15a** Maiev/Jaina/Thrall con arena che cambia.
+5. **W16** Crocevia che ricorda (impatto emotivo alto, costo basso).
+6. **W17** reliquie + evoluzioni da Fucina.
+7. **W18** audio per mondo.
+8. **W14b** arene restanti (Outland, Roccavento, Ulduar) + set piece.
+9. **W19** modalita.
+10. **W20–W21** rifinitura, misura, release candidate.
 
 ## Regole di ingaggio
 
