@@ -112,9 +112,27 @@ La corsa attraversa cinque mondi, uno ogni 2:00, ognuno con pavimento e mostri p
 
 Il boss è il **Signore del Terrore**, a 4:00 e a 8:00 (più forte il secondo).
 
+### Audio
+
+Tutta la musica è **procedurale**, generata a runtime con WebAudio: nessun file audio, nessuna licenza.
+Sei temi (Crocevia + cinque mondi) con scala, tempo, timbro e giro armonico diversi, più un **strato boss**
+che entra quando un Campione scende in campo e sparisce quando lo uccidi.
+
+- Il motore non usa timer: `musicTick()` viene chiamato nel loop di gioco e mette in coda le note con
+  ~220 ms di anticipo sull'orologio di `AudioContext`, così il ritmo non dipende dal frame rate.
+- **Mixer a tre canali** (musica, effetti, generale), salvato in `localStorage['azeroth.mix']` e applicato
+  a ogni avvio. Si apre dalla **cassa acustica in alto a destra nel Crocevia** o da **Pausa → MIXER AUDIO**.
+- La pausa abbassa la musica al 35% invece di tagliarla; il mute la spegne del tutto.
+- Effetti dedicati per arma, uccisione, danno, level-up, boss, acquisto, vittoria e sconfitta.
+
+```bash
+node tools/test_audio.js    # grafo, tema per scena, strato boss, mixer, persistenza, frequenze finite
+```
+
 ### Feel e comandi
 
 - **Pausa** e **mute** con i due pulsanti in basso a destra; pausa automatica quando esci dall'app.
+  La musica si abbassa in pausa e il mixer a tre canali si apre dal Crocevia o dalla pausa.
 - **Hitstop** sui colpi pesanti, flash bianco al level up, flash rosso quando vieni colpito,
   leggero knockback sui nemici, zoom quando entra il boss, suono diverso per ogni abilità.
 - **Qualità adattiva**: se il frame rate scende sotto i 46 fps le particelle vengono dimezzate.
@@ -208,4 +226,4 @@ node tools/sheet.js HUB_NPC_ART /tmp/npc.png 9
 ```
 
 Il codice di debug (`window.__AZ`) si attiva solo con `?debug` nell'URL: espone `S`, `P`, `hub`,
-`stations`, `openStation`, `closeStation`, `startRun`, `endRun`, `meta`.
+`stations`, `openStation`, `closeStation`, `startRun`, `endRun`, `meta`, `audio`, `setMix`, `openAudio`.
