@@ -3357,6 +3357,33 @@
   var heroCanvas = null;
 
   var iconCache = {};
+  var WEAPON_ICON_SRC = {
+    wglaive: 'assets/weapons/wglaive_56.png',
+    wchaos: 'assets/weapons/wchaos_56.png',
+    wflame: 'assets/weapons/wflame_56.png',
+    wmoon: 'assets/weapons/wmoon_56.png',
+    wvoid: 'assets/weapons/wvoid_56.png',
+    wsoul: 'assets/weapons/wsoul_56.png',
+    wlight: 'assets/weapons/wlight_56.png'
+  };
+  var weaponIconImg = {};
+
+  function preloadWeaponIcons() {
+    if (typeof Image === 'undefined') { return; }
+    for (var key in WEAPON_ICON_SRC) {
+      (function (k) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          weaponIconImg[k] = im;
+          delete iconCache[k];
+          if (S.mode === 'station' && HUB.open) { renderStation(HUB.open); }
+        };
+        im.src = WEAPON_ICON_SRC[k];
+      })(key);
+    }
+  }
+
   var ICON_ASSETS = (typeof window !== 'undefined' && window.AZ_ICONS) ? window.AZ_ICONS : null;
   var ICON_CATS = (typeof window !== 'undefined' && window.AZ_ICON_CATEGORY) ? window.AZ_ICON_CATEGORY : null;
   var ICON_FRAME_COL = {
@@ -3436,7 +3463,8 @@
     if (!cx) { return null; }
     cx.imageSmoothingEnabled = true;
     var cat = iconCat(id);
-    if (!(iconReady[id] && iconImg[id])) { drawPixelIcon(cx, id); }
+    if (weaponIconImg[id]) { cx.drawImage(weaponIconImg[id], 0, 0, 56, 56); }
+    else if (!(iconReady[id] && iconImg[id])) { drawPixelIcon(cx, id); }
     else { cx.drawImage(iconImg[id], 0, 0, 56, 56); }
 
     var frame = ICON_FRAME_COL[cat] || ICON_FRAME_COL.ability;
@@ -6604,6 +6632,7 @@
     preloadIcons();
     preloadNpcArt();
     preloadEnemyArt();
+    preloadWeaponIcons();
     preloadHeroArt();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
@@ -6707,6 +6736,13 @@
         return out;
       },
       enemyPhoto: function (k) { return enemyPhoto(k); },
+      weaponIcons: function () {
+        var out = {};
+        for (var k in WEAPON_ICON_SRC) { out[k] = { src: WEAPON_ICON_SRC[k], ready: !!weaponIconImg[k] }; }
+        return out;
+      },
+      weaponIcon: function (k) { return weaponIconImg[k] || null; },
+      stubWeaponIcon: function (k, w, h) { weaponIconImg[k] = { width: w, height: h }; delete iconCache[k]; },
       stubEnemyPhoto: function (k, w, h) {
         enemyPhotoImg[k] = { width: w, height: h };
         enemyPhotoReady[k] = true;
