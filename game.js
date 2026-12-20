@@ -1943,6 +1943,53 @@
     secondwind: { name: 'Ultima Risorsa', icon: 'vitality', tier: 2, max: 1, mech: true,
       desc: 'Una volta per corsa sopravvivi a un colpo letale con 1 vita', cost: [400] }
   };
+  var GEAR = {
+    helm: { name: 'Elmo del Lupo', icon: 'vitality', cost: 90,
+      mods: { hp: 10 }, desc: '+10 vita massima' },
+    shoulders: { name: 'Spalle di Garrosh', icon: 'might', cost: 120,
+      mods: { dmg: 0.02 }, desc: '+2% danno' },
+    chest: { name: 'Petto del Signore della Guerra', icon: 'armor', cost: 160,
+      mods: { hp: 18 }, desc: '+18 vita massima' },
+    bracers: { name: 'Bracciali di ferro', icon: 'haste', cost: 140,
+      mods: { haste: 0.04 }, desc: '+4% velocita attacco' },
+    legs: { name: 'Gambali del Massacro', icon: 'velocity', cost: 130,
+      mods: { speed: 0.03 }, desc: '+3% movimento' },
+    boots: { name: 'Stivali della Corsa', icon: 'magnet', cost: 110,
+      mods: { magnet: 0.08 }, desc: '+8% raccolta XP' },
+    belt: { name: 'Cintura dei Trofei', icon: 'shard', cost: 150,
+      mods: { greed: 0.10 }, desc: '+10% frammenti' },
+    cloak: { name: 'Tabarro di Sangue', icon: 'shadow', cost: 180,
+      mods: { armor: 0.03 }, desc: '-3% danni subiti' }
+  };
+  var GEAR_ORDER = ['helm', 'shoulders', 'chest', 'bracers', 'legs', 'boots', 'belt', 'cloak'];
+  var GEAR_SET = [
+    { need: 4, mods: { hp: 20 }, text: '+20 vita' },
+    { need: 8, mods: { dmg: 0.05, armor: 0.05 }, text: '+5% danno, -5% danni' }
+  ];
+
+  function gearCount() {
+    var g = meta.gear || {};
+    var n = 0;
+    for (var i = 0; i < GEAR_ORDER.length; i++) { if (g[GEAR_ORDER[i]]) { n++; } }
+    return n;
+  }
+
+  function gearMods(out) {
+    var g = meta.gear || {};
+    for (var i = 0; i < GEAR_ORDER.length; i++) {
+      var id = GEAR_ORDER[i];
+      if (!g[id]) { continue; }
+      var mods = GEAR[id].mods;
+      for (var k in mods) { out[k] = (out[k] || 0) + mods[k]; }
+    }
+    var count = gearCount();
+    for (var si = 0; si < GEAR_SET.length; si++) {
+      if (count < GEAR_SET[si].need) { continue; }
+      for (var k2 in GEAR_SET[si].mods) { out[k2] = (out[k2] || 0) + GEAR_SET[si].mods[k2]; }
+    }
+    return out;
+  }
+
   var TALENT_TIERS = [
     { label: 'I', ids: ['vigor', 'force'], need: 0 },
     { label: 'II', ids: ['alacrity', 'swift', 'keen'], need: 2 },
@@ -1989,8 +2036,8 @@
   };
   var ARM_MAX = 10;
   var SAVE_VERSION = 3;
-  var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
-    pick: 'glaive', bestiary: {}, boons: {} };
+  var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
+    unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
   var saveBroken = false;
 
   function clampInt(v, lo, hi) {
@@ -2000,8 +2047,8 @@
   }
 
   function sanitizeMeta(raw) {
-    var out = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
-      pick: 'glaive', bestiary: {}, boons: {} };
+    var out = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
+      unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
     if (!raw || typeof raw !== 'object') { return out; }
     out.shards = clampInt(raw.shards, 0, 99999999);
     out.weapon = clampInt(raw.weapon, 0, ARM_MAX);
@@ -2011,6 +2058,9 @@
         var lvl = clampInt(raw.talents[tid] || 0, 0, META_TALENTS[tid].max);
         if (lvl > 0) { out.talents[tid] = lvl; }
       }
+    }
+    if (raw.gear && typeof raw.gear === 'object') {
+      for (var gid in GEAR) { if (raw.gear[gid]) { out.gear[gid] = 1; } }
     }
     if (raw.unlocked && typeof raw.unlocked === 'object') {
       for (var rk in RACK) { if (raw.unlocked[rk]) { out.unlocked[rk] = 1; } }
@@ -2137,17 +2187,18 @@
 
   function metaMods() {
     var t = meta.talents || {};
+    var gear = gearMods({});
     return {
-      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0) + boonSum('dmg'),
-      hp: 10 * meta.armor + 12 * (t.vigor || 0) + boonSum('hp'),
-      armor: Math.min(0.45, 0.02 * meta.armor + boonSum('armor')),
-      haste: 1 + 0.04 * (t.alacrity || 0),
-      speed: 1 + 0.03 * (t.swift || 0) + boonSum('speed'),
-      magnet: 1 + 0.15 * (t.hunger || 0),
-      greed: 1 + 0.10 * (t.greed || 0),
-      crit: boonSum('crit'),
-      area: 1 + boonSum('area'),
-      regen: boonSum('regen')
+      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0) + boonSum('dmg') + (gear.dmg || 0),
+      hp: 10 * meta.armor + 12 * (t.vigor || 0) + boonSum('hp') + (gear.hp || 0),
+      armor: Math.min(0.45, 0.02 * meta.armor + boonSum('armor') + (gear.armor || 0)),
+      haste: 1 + 0.04 * (t.alacrity || 0) + (gear.haste || 0),
+      speed: 1 + 0.03 * (t.swift || 0) + boonSum('speed') + (gear.speed || 0),
+      magnet: 1 + 0.15 * (t.hunger || 0) + (gear.magnet || 0),
+      greed: 1 + 0.10 * (t.greed || 0) + (gear.greed || 0),
+      crit: boonSum('crit') + (gear.crit || 0),
+      area: 1 + boonSum('area') + (gear.area || 0),
+      regen: boonSum('regen') + (gear.regen || 0)
     };
   }
 
@@ -5723,6 +5774,27 @@
     }
   }
   var NPC_IMG_H = { lichking: 124, garrosh: 124 };
+  var NPC_IMG_TOP = {};
+
+  function measureNpcTop(key, img) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      var cx = c.getContext('2d');
+      if (!cx) { return; }
+      cx.drawImage(img, 0, 0);
+      var data = cx.getImageData(0, 0, img.width, img.height).data;
+      for (var y = 0; y < img.height; y++) {
+        for (var x = 0; x < img.width; x++) {
+          if (data[(y * img.width + x) * 4 + 3] > 24) {
+            NPC_IMG_TOP[key] = y / img.height;
+            return;
+          }
+        }
+      }
+    } catch (e) { NPC_IMG_TOP[key] = 0; }
+  }
   var npcImg = {}, npcReady = {};
 
   function preloadNpcArt() {
@@ -5734,6 +5806,7 @@
           if (!im.width || !im.height) { return; }
           npcImg[k] = im;
           npcReady[k] = true;
+          measureNpcTop(k, im);
           delete npcPhotoCanvas[k];
           if (S.mode === 'station' && HUB.open) { renderStation(HUB.open); }
         };
@@ -6783,20 +6856,31 @@
     }
 
     var near = HUB.near && HUB.near.id === st.id;
-    var label = (st.npcName || st.name) + (near ? '  TAPPA' : '');
+    var label = st.npcName || st.name;
     var lw = textW(label, 2);
-    var pad = 6;
-    var bx2 = Math.round(hubClamp(x - lw / 2, 2, W - lw - 2));
-    var by2 = Math.round(y - h - 18);
-    g2.fillStyle = 'rgba(5,8,16,0.90)';
-    g2.fillRect(bx2 - pad, by2 - 3, lw + pad * 2, 15);
-    g2.fillStyle = near ? 'rgba(124,235,58,0.85)' : 'rgba(150,170,210,0.45)';
-    g2.fillRect(bx2 - pad, by2 - 3, lw + pad * 2, 1);
-    g2.fillRect(bx2 - pad, by2 + 11, lw + pad * 2, 1);
-    g2.fillRect(bx2 - pad, by2 - 3, 1, 15);
-    g2.fillRect(bx2 + lw + pad - 1, by2 - 3, 1, 15);
-    pxText(label, bx2 + 1, by2 + 1, 'rgba(2,4,10,0.95)', 2);
-    pxText(label, bx2, by2, near ? '#eaffc8' : '#dce8ff', 2);
+    var pad = 9;
+    var plateW = lw + pad * 2;
+    var bx2 = Math.round(hubClamp(x - plateW / 2, 3, W - plateW - 3));
+    var artTop = (NPC_IMG_TOP[st.npc] !== undefined ? NPC_IMG_TOP[st.npc] : 0);
+    var headY = y - h + 2 + Math.round(h * artTop);
+    var by2 = Math.round(headY - 26);
+    if (by2 + 22 > headY) { by2 = Math.round(headY - 22); }
+    if (by2 < 6) { by2 = 6; }
+    g2.fillStyle = 'rgba(4,7,14,0.94)';
+    g2.fillRect(bx2, by2, plateW, 19);
+    g2.fillStyle = near ? 'rgba(124,235,58,0.95)' : 'rgba(160,180,220,0.62)';
+    g2.fillRect(bx2, by2, plateW, 2);
+    g2.fillRect(bx2, by2 + 17, plateW, 2);
+    g2.fillRect(bx2, by2, 2, 19);
+    g2.fillRect(bx2 + plateW - 2, by2, 2, 19);
+    g2.fillStyle = near ? 'rgba(124,235,58,0.30)' : 'rgba(150,170,210,0.16)';
+    g2.fillRect(bx2 + 2, by2 + 2, plateW - 4, 1);
+    g2.fillStyle = near ? '#7ceb3a' : 'rgba(160,180,220,0.62)';
+    g2.fillRect(Math.round(x) - 4, by2 + 19, 8, 2);
+    g2.fillRect(Math.round(x) - 2, by2 + 21, 4, 2);
+    g2.fillRect(Math.round(x), by2 + 23, 2, 2);
+    pxText(label, bx2 + pad + 1, by2 + 6, 'rgba(2,4,10,0.95)', 2);
+    pxText(label, bx2 + pad, by2 + 5, near ? '#f4ffe4' : '#e8f0ff', 2);
 
     if (st.npc === 'lichking') {
       g2.fillStyle = 'rgba(127,232,255,0.16)';
@@ -7072,7 +7156,23 @@
       $stBody.appendChild(upGrid);
       $stBody.appendChild(stNote('Danno attuale: <b>+' + (meta.weapon * 5 + (meta.talents.force || 0) * 6) + '%</b>.'));
     } else if (id === 'armory') {
-      $stBody.appendChild(stSection('FERRO DA GUERRA · VITA E ARMATURA'));
+      var gearOwned = gearCount();
+      $stBody.appendChild(stSection('OTTO PEZZI · OGNUNO RESTA PER SEMPRE'));
+      var gearGrid = document.createElement('div');
+      gearGrid.className = 'grid2';
+      for (var gi = 0; gi < GEAR_ORDER.length; gi++) {
+        (function (gid) {
+          var g = GEAR[gid];
+          var owned = (meta.gear || {})[gid] ? 1 : 0;
+          gearGrid.appendChild(shopRow(g.icon, g.name, g.desc, owned, 1,
+            owned ? 0 : g.cost, function () {
+              meta.gear = meta.gear || {};
+              meta.gear[gid] = 1;
+            }, owned === 1));
+        })(GEAR_ORDER[gi]);
+      }
+      $stBody.appendChild(gearGrid);
+      $stBody.appendChild(stSection('FUCINA DELL_ACCIAIO · POTENZIAMENTI'));
       var armGrid = document.createElement('div');
       armGrid.className = 'grid2';
       armGrid.appendChild(shopRow('armor', 'Corazza di Garrosh',
@@ -7081,6 +7181,13 @@
       armGrid.appendChild(shopRow('vitality', 'Vita di partenza', String(100 + metaMods().hp) + ' PV',
         0, 1, 0, function () { }, true));
       $stBody.appendChild(armGrid);
+      var setTxt = 'Set ' + gearOwned + '/8';
+      for (var si2 = 0; si2 < GEAR_SET.length; si2++) {
+        var sb = GEAR_SET[si2];
+        setTxt += ' &middot; ' + sb.need + ' pezzi: ' + (gearOwned >= sb.need ? '<b>' : '') +
+          sb.text + (gearOwned >= sb.need ? '</b>' : '');
+      }
+      $stBody.appendChild(stNote(setTxt));
     } else if (id === 'fountain') {
       $stBody.appendChild(stSection('TALENTI · RESTANO DOPO LA MORTE'));
       var talGrid = document.createElement('div');
@@ -7106,6 +7213,7 @@
       $stBody.appendChild(stStat('Vita di partenza', String(rk.hp + metaMods().hp)));
       $stBody.appendChild(stStat('Danno permanente', '+' + Math.round((metaMods().dmg - 1) * 100) + '%'));
       $stBody.appendChild(stStat('Armatura permanente', '-' + Math.round(metaMods().armor * 100) + '% danni'));
+      $stBody.appendChild(stStat('Ferro indossato', gearCount() + ' / 8'));
       $stBody.appendChild(stStat('Talenti comprati', talentCount() + ' / ' + talentMax()));
       $stBody.appendChild(stStat('Record', fmtTime(best)));
       $stBody.appendChild(stNote('Frammenti: <b>' + meta.shards + '</b>. Li guadagni uccidendo e sopravvivendo, li spendi qui.'));
@@ -7234,12 +7342,37 @@
     return n;
   }
 
+  var stationFitTries = 0;
+
+  function fitStation() {
+    if (!$stBody) { return null; }
+    var sh = Number($stBody.scrollHeight) || 0;
+    var ch = Number($stBody.clientHeight) || 0;
+    if (!sh || !ch) { return { scroll: sh, client: ch, level: stationFitTries, unknown: true }; }
+    var level = 0;
+    if (sh > ch + 2) {
+      $stBody.classList.add('tight');
+      level = 1;
+      sh = Number($stBody.scrollHeight) || 0;
+      if (sh > ch + 2) {
+        $stBody.classList.add('tighter');
+        level = 2;
+      }
+    } else {
+      $stBody.classList.remove('tight');
+      $stBody.classList.remove('tighter');
+    }
+    stationFitTries = level;
+    return { scroll: sh, client: ch, level: level, unknown: false };
+  }
+
   function openStation(id) {
     HUB.open = id;
     HUB.near = hubStation(id);
     renderStation(id);
     showEl($station);
     S.mode = 'station';
+    setTimeout(function () { fitStation(); }, 0);
     joystick.active = false;
     joystick.id = null;
     sfx.pick();
@@ -7463,6 +7596,28 @@
           x: joystick.x, y: joystick.y, resume: S.stickResume || null };
       },
       weapons: function () { return WEAPONS; },
+      stationFit: function () { return fitStation(); },
+      gear: function () {
+        var out = [];
+        for (var i = 0; i < GEAR_ORDER.length; i++) {
+          var id = GEAR_ORDER[i];
+          out.push({ id: id, name: GEAR[id].name, cost: GEAR[id].cost, mods: GEAR[id].mods,
+            owned: !!((meta.gear || {})[id]) });
+        }
+        return out;
+      },
+      buyGear: function (id) { meta.gear = meta.gear || {}; meta.gear[id] = 1; return gearCount(); },
+      gearSet: function () { return GEAR_SET; },
+      npcLabels: function () {
+        var out = [];
+        for (var i = 0; i < HUB_STATIONS.length; i++) {
+          var st = HUB_STATIONS[i];
+          if (!st.npc) { continue; }
+          out.push({ id: st.id, label: st.npcName || st.name,
+            top: NPC_IMG_TOP[st.npc] === undefined ? null : NPC_IMG_TOP[st.npc] });
+        }
+        return out;
+      },
       hazards: function () {
         var out = [];
         for (var i = 0; i < hazards.length; i++) {
