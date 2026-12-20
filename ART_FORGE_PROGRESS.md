@@ -497,6 +497,21 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Ritmo: `xpForLevel` 12 x 1,55^(lvl-1) con `XP_SCALE` 0,7. Misurato con `tools/simulate.js 180 1`:
   livello 11 a 2:48 (prima il tetto si toccava a 2:30). `tools/test_pacing.js` blinda la curva.
 
+## v57 - Il Portale Oscuro (W13)
+
+- Asset derivati dalla pixel art fornita: `assets/art/portal/dark_portal.png` (128x72),
+  `dark_portal_icon.png` (64x36), `dark_portal_hero.png` (512x289, fondale della transizione).
+  Sorgente conservata in `assets/source/dark_portal_ref.jpg`, pipeline `tools/forge/dark_portal.py`
+  (maschera per colore + sagoma ad arco, 60,7% dei pixel conservati).
+- Il mondo non avanza piu col tempo: ogni mondo ha un campione, la sua morte accende il portale
+  (3,2 s di carica), attraversarlo porta al mondo successivo. Il quinto portale chiude la run in vittoria.
+- Gate dormiente visibile dall'inizio di ogni mondo, con etichetta (`SIGILLATO` / `SI APRE` / `ENTRA`).
+- Transizione: zoom sul vortice, fondale del portale a schermo intero, iride, flash verde, taglio netto.
+- Wayfinding unificato: `drawMarkerTo` serve eventi e portale (freccia al bordo + distanza).
+- `tools/test_portal.js`: 22 asserzioni su gate dormiente, gate che non si apre col tempo, uccisione del
+  campione, carica, apertura, attraversamento, mondo successivo, divieto a portale chiuso, vittoria
+  sull'ultimo portale, endless senza portale.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
