@@ -4992,7 +4992,7 @@
   }
 
   var NPC_IMG_SRC = { lichking: 'assets/npc/lichking.png', garrosh: 'assets/npc/garrosh.png' };
-  var NPC_IMG_H = { lichking: 128, garrosh: 132 };
+  var NPC_IMG_H = { lichking: 124, garrosh: 124 };
   var npcImg = {}, npcReady = {};
 
   function preloadNpcArt() {

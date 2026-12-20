@@ -70,6 +70,10 @@ class Art(object):
 
     # ---------- palette ----------
     def lerp_ramp(self, t, col_ramp):
+        if isinstance(col_ramp, np.ndarray) and col_ramp.ndim == 1:
+            col_ramp = [col_ramp, col_ramp]
+        if isinstance(col_ramp, np.ndarray) and col_ramp.ndim == 2:
+            col_ramp = [c for c in col_ramp]
         n = len(col_ramp)
         tt = np.clip(t, 0.0, 1.0) * (n - 1)
         i0 = np.floor(tt).astype(np.int32)
@@ -81,6 +85,8 @@ class Art(object):
     # ---------- compositing ----------
     def blend(self, mask, col):
         m = np.clip(mask, 0.0, 1.0)
+        if isinstance(col, (list, tuple)):
+            col = np.asarray(col, dtype=np.float32)
         if np.isscalar(col) or (isinstance(col, np.ndarray) and col.ndim == 1):
             col = np.ones((self.H, self.W, 3), dtype=np.float32) * np.asarray(col, dtype=np.float32)
         m3 = m[..., None]
