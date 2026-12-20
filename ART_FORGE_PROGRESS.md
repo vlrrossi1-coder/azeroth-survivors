@@ -315,6 +315,28 @@ L'HUD disegnato su canvas usa la rotaia a tre caselle (cappucci da 3 px) al post
 `fillRect` con bordo a 1 px: `uiRail()` in `game.js`, con il ripiego al rettangolo piatto se
 l'immagine non e ancora caricata.
 
+## AF08 — Effetti delle evoluzioni (chiusa)
+
+Prima un'abilita evoluta cambiava solo i numeri: stesso proiettile, stesso colore, stessa forma.
+Ora ogni evoluzione ha una firma riconoscibile a colpo d'occhio, disegnata su canvas (nessun PNG
+nuovo da scaricare) e accesa solo quando `w.evo` e vero.
+
+| Evoluzione | Firma visiva |
+| --- | --- |
+| Warglaive | scia dorata, alone con tre scintille orbitanti, lama gemella controlante |
+| Fireball | alone dorato sul proiettile, scia calda |
+| Whirlwind | otto raggi che ruotano dentro l'onda |
+| Holy Nova | seconda onda interna piu un giro di colonne di luce |
+| Chain | biforcazioni dal punto medio di ogni segmento e nodi bianchi |
+| Shadow Bolt | alone dorato sul proiettile viola |
+| Consecration | zona con due archi runici che ruotano e otto sigilli sul bordo |
+
+La traccia di scia di un proiettile evoluto passa da verde Fel a oro: e il segnale piu leggibile
+durante un'orda, perche si vede in movimento anche quando la forma e coperta dai nemici.
+
+Le biforcazioni del fulmine sono deterministiche (nessun `Math.random` nel disegno): un effetto
+casuale per frame avrebbe tremato e reso i test non riproducibili.
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -350,6 +372,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF08: effetti dedicati alle abilita' evolute.
-2. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
-3. AF09: pulsanti e schermata di morte con la stessa cornice forgiata.
+1. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
+2. AF09: pulsanti e schermata di morte con la stessa cornice forgiata.
+3. AF10: foglio di confronto delle evoluzioni in combattimento affollato.

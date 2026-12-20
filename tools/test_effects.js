@@ -186,5 +186,25 @@ ok('a walker renders from its strip without throwing', dbg.frameStats().errors =
   JSON.stringify(dbg.loopErrors()));
 ok('the walkers reached the field', walkers === 4, String(walkers));
 
+console.log('every evolution has its own signature on screen');
+const evoRun = bootGame({ width: 402, height: 690, dpr: 2, search: '?debug' });
+const ed = evoRun.dbg;
+ed.startRun();
+for (const id of ['glaive', 'fireball', 'whirlwind', 'holynova', 'chain', 'shadow', 'conse']) {
+  ok('the engine accepts an evolved ' + id, ed.giveEvo(id) === true);
+}
+ed.spawnWave(10, 'footman');
+for (let i = 0; i < 40; i++) { evoRun.step(1000 / 60); }
+ok('the evolved arsenal renders without errors', ed.frameStats().errors === 0,
+  JSON.stringify(ed.frameStats()));
+const evoFxNow = ed.counts().evo;
+ok('evolved effects are flagged as evolved', !!evoFxNow, JSON.stringify(evoFxNow));
+const evoTotal = evoFxNow.proj + evoFxNow.zone + evoFxNow.ring + evoFxNow.pulse + evoFxNow.bolt;
+ok('at least one evolved signature is live on the field', evoTotal > 0, JSON.stringify(evoFxNow));
+ed.giveEvo('conse');
+for (let i = 0; i < 40; i++) { evoRun.step(1000 / 60); }
+ok('the evolved consecration keeps a rune zone alive', ed.counts().evo.zone > 0,
+  JSON.stringify(ed.counts().evo));
+
 console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
