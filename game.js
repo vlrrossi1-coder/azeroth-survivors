@@ -2587,7 +2587,7 @@
     P.maxHp = P.baseHp;
     P.hp = P.baseHp;
     P.x = 0; P.y = 0; P.face = 1;
-    P.lvl = 1; P.xp = 0; P.xpNext = 5; P.invuln = 0;
+    P.lvl = 1; P.xp = 0; P.xpNext = xpForLevel(1); P.invuln = 0;
     P.weapons = [{ id: c.start, lvl: 1, cd: 0.35 }];
     P.pass = {};
     P.moving = false; P.mvx = 0; P.mvy = 0;
@@ -2632,6 +2632,8 @@
     eventTimer = 45;
     S.slowField = 0;
     S.eventBanner = 0;
+    S.announce = null;
+    S.eventName = '';
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = []; sparks = [];
     hideEl($station);
     hideEl($over);
@@ -2977,12 +2979,19 @@
     if (P.hp <= 0) { P.hp = 0; endRun(false); }
   }
 
+  var XP_SCALE = 0.7;
+  var XP_STEP = 1.55;
+
+  function xpForLevel(lvl) {
+    return Math.round(12 * Math.pow(XP_STEP, Math.max(0, lvl - 1)));
+  }
+
   function addXp(v) {
-    P.xp += v * P.xpMul;
+    P.xp += v * P.xpMul * XP_SCALE;
     while (P.xp >= P.xpNext) {
       P.xp -= P.xpNext;
       P.lvl++;
-      P.xpNext = Math.round(5 * Math.pow(1.2, P.lvl - 1));
+      P.xpNext = xpForLevel(P.lvl);
       S.pendingLevels++;
       if (P.lvl % 5 === 0) { S.extraPicks = (S.extraPicks || 0) + 1; }
     }
@@ -3366,14 +3375,23 @@
     return WORLD_EVENTS[0];
   }
 
+  function popText(x, y, txt, col) {
+    dmgNumbers.push({ x: x, y: y, val: 0, txt: txt, col: col, life: 1.15, vy: -54, crit: false });
+    if (dmgNumbers.length > 70) { dmgNumbers.shift(); }
+  }
+
   function startWorldEvent(id) {
     var def = eventDef(id);
-    var ev = { def: def, id: def.id, t: def.life, max: def.life, done: false, x: 0, y: 0 };
+    var ev = { def: def, id: def.id, t: def.life, max: def.life, done: false,
+      x: 0, y: 0, age: 0, runes: [], flash: 1 };
     if (def.id === 'altar' || def.id === 'merchant') {
       var a = Math.random() * TAU;
       var d = rand(150, 300);
       ev.x = P.x + Math.cos(a) * d;
       ev.y = P.y + Math.sin(a) * d;
+      for (var r = 0; r < 8; r++) { ev.runes.push((r / 8) * TAU + rand(-0.12, 0.12)); }
+      rings.push({ x: ev.x, y: ev.y, r: 6, grow: 190, maxR: 74, dmg: 0, hit: [], col: def.col });
+      burstParts(ev.x, ev.y, def.id === 'altar' ? 'fel' : 'holy', 2);
     }
     if (def.id === 'wave') {
       for (var i = 0; i < 10; i++) {
@@ -3383,37 +3401,64 @@
           STAGES[S.stage].pool[i % STAGES[S.stage].pool.length], 1.7 + S.t / 220);
         if (e) { e.xp = (e.xp || 1) * 2; }
       }
+      S.flash = Math.max(S.flash, 0.42);
+      S.flashCol = '#ff2b4d';
+      if (!S.shakeOff) { S.shake = Math.max(S.shake, 13); }
+      rings.push({ x: P.x, y: P.y, r: 12, grow: 620, maxR: 320, dmg: 0, hit: [], col: '#ff5c7a' });
+      rings.push({ x: P.x, y: P.y, r: 6, grow: 420, maxR: 210, dmg: 0, hit: [], col: '#ffd0d8' });
+      for (var w = 0; w < 12; w++) {
+        var wa = (w / 12) * TAU;
+        burstParts(P.x + Math.cos(wa) * 60, P.y + Math.sin(wa) * 60, 'physical', 1);
+      }
     }
-    if (def.id === 'storm') { S.slowField = def.life; }
+    if (def.id === 'storm') {
+      S.slowField = def.life;
+      S.flash = Math.max(S.flash, 0.3);
+      S.flashCol = '#7cc6ff';
+      rings.push({ x: P.x, y: P.y, r: 8, grow: 520, maxR: 280, dmg: 0, hit: [], col: '#7cc6ff' });
+    }
     worldEvent = ev;
     S.eventBanner = 2.4;
     S.eventName = def.name;
     S.eventCol = def.col;
+    S.announce = { text: def.name, sub: def.tip, col: def.col, t: 2.9, max: 2.9 };
     return ev;
   }
 
   function updateWorldEvents(dt) {
     if (worldEvent) {
+      worldEvent.age += dt;
+      if (worldEvent.flash > 0) { worldEvent.flash -= dt * 3; }
       worldEvent.t -= dt;
       if (worldEvent.t <= 0) {
         worldEvent = null;
       } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant')) {
         var ddx = P.x - worldEvent.x, ddy = P.y - worldEvent.y;
-        if (ddx * ddx + ddy * ddy < 34 * 34) {
+        if (ddx * ddx + ddy * ddy < 40 * 40) {
           worldEvent.done = true;
+          var wx = worldEvent.x, wy = worldEvent.y, wcol = worldEvent.def.col;
           if (worldEvent.id === 'altar') {
-            addXp(Math.max(6, Math.round(P.xpNext * 0.35)));
+            var gain = Math.max(6, Math.round(P.xpNext * 0.35));
+            addXp(gain);
             P.hp = Math.min(P.maxHp, P.hp + 12);
-            burstParts(worldEvent.x, worldEvent.y, 'fel', 2);
+            popText(wx, wy - 14, '+' + gain + ' XP', wcol);
+            popText(wx, wy - 2, '+12 PV', '#7cf07c');
+            burstParts(wx, wy, 'fel', 2);
             sfx.level();
           } else {
             var paid = Math.round(rand(45, 75) * metaMods().greed);
             meta.shards += paid;
             S.lastGain = paid;
             saveMeta();
-            burstParts(worldEvent.x, worldEvent.y, 'holy', 2);
-            sfx.coin ? sfx.coin() : sfx.level();
+            popText(wx, wy - 14, '+' + paid, wcol);
+            burstParts(wx, wy, 'holy', 2);
+            if (sfx.coin) { sfx.coin(); } else { sfx.level(); }
           }
+          if (!S.shakeOff) { S.shake = Math.max(S.shake, 7); }
+          S.flash = Math.max(S.flash, 0.24);
+          S.flashCol = wcol;
+          rings.push({ x: wx, y: wy, r: 10, grow: 340, maxR: 150, dmg: 0, hit: [], col: wcol });
+          rings.push({ x: wx, y: wy, r: 4, grow: 210, maxR: 96, dmg: 0, hit: [], col: '#ffffff' });
           worldEvent.t = 0.8;
         }
       }
@@ -3428,46 +3473,177 @@
     }
   }
 
+  function drawEventPillar(ex, ey, ev) {
+    var col = ev.def.col;
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 3.4);
+    var h = 96 + pulse * 10;
+    var g = g2.createLinearGradient(ex, ey - h, ex, ey + 6);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.55, col);
+    g.addColorStop(1, col);
+    g2.globalAlpha = 0.18 + pulse * 0.1;
+    g2.fillStyle = g;
+    g2.beginPath();
+    g2.moveTo(ex - 4, ey + 4);
+    g2.lineTo(ex - 13, ey - h);
+    g2.lineTo(ex + 13, ey - h);
+    g2.lineTo(ex + 4, ey + 4);
+    g2.closePath();
+    g2.fill();
+    g2.globalAlpha = 0.5 + pulse * 0.4;
+    g2.fillStyle = col;
+    g2.fillRect(ex - 1, ey - h + 10, 2, h - 14);
+    g2.globalAlpha = 1;
+  }
+
   function drawWorldEvent() {
     if (!worldEvent) { return; }
     var ev = worldEvent;
     if (ev.id === 'altar' || ev.id === 'merchant') {
       var ex = ev.x - cam.x, ey = ev.y - cam.y;
-      if (ex < -120 || ey < -120 || ex > W + 120 || ey > H + 120) { return; }
+      if (ex < -160 || ey < -160 || ex > W + 160 || ey > H + 160) { return; }
       var pulse = 0.5 + 0.5 * Math.sin(S.t * 4);
-      g2.globalAlpha = 0.22 + pulse * 0.2;
-      g2.fillStyle = ev.def.col;
-      g2.beginPath(); g2.arc(ex, ey, 34 + pulse * 6, 0, TAU); g2.fill();
-      g2.globalAlpha = ev.done ? 0.3 : 0.9;
+      var grow = Math.min(1, ev.age / 0.45);
+      var rad = (26 + pulse * 5) * (0.4 + grow * 0.6);
+      g2.globalAlpha = 0.20 + pulse * 0.18;
+      var g = g2.createRadialGradient(ex, ey, 2, ex, ey, rad * 1.9);
+      g.addColorStop(0, ev.def.col);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      g2.fillStyle = g;
+      g2.beginPath(); g2.arc(ex, ey, rad * 1.9, 0, TAU); g2.fill();
+      drawEventPillar(ex, ey, ev);
+      g2.globalAlpha = ev.done ? 0.25 : 0.85;
       g2.strokeStyle = ev.def.col;
       g2.lineWidth = 2;
       g2.beginPath(); g2.arc(ex, ey, 26, 0, TAU); g2.stroke();
-      g2.beginPath();
-      g2.arc(ex, ey, 18, S.t * 1.7, S.t * 1.7 + TAU * 0.6);
-      g2.stroke();
-      g2.fillStyle = ev.def.col;
-      for (var k = 0; k < 6; k++) {
-        var ka = (k / 6) * TAU + S.t * 0.9;
-        g2.fillRect(ex + Math.cos(ka) * 26 - 1, ey + Math.sin(ka) * 26 - 2, 2, 4);
+      g2.lineWidth = 1;
+      g2.globalAlpha = ev.done ? 0.2 : 0.6;
+      g2.beginPath(); g2.arc(ex, ey, 18, S.t * 1.7, S.t * 1.7 + TAU * 0.62); g2.stroke();
+      g2.beginPath(); g2.arc(ex, ey, 11, -S.t * 2.3, -S.t * 2.3 + TAU * 0.5); g2.stroke();
+      g2.globalAlpha = ev.done ? 0.3 : 1;
+      for (var k = 0; k < ev.runes.length; k++) {
+        var ka = ev.runes[k] + S.t * 0.85;
+        var kx = ex + Math.cos(ka) * 26, ky = ey + Math.sin(ka) * 26;
+        var lift = Math.sin(S.t * 2.4 + k) * 6 - 4;
+        g2.fillStyle = k % 2 ? '#ffffff' : ev.def.col;
+        g2.fillRect(kx - 1, ky + lift, 2, 5);
+        g2.fillRect(kx - 3, ky + lift + 1, 6, 1);
       }
       if (ev.id === 'merchant') {
         g2.fillStyle = '#3a2a12';
-        g2.fillRect(ex - 7, ey - 12, 14, 10);
+        g2.fillRect(ex - 9, ey - 13, 18, 11);
+        g2.fillStyle = '#5c4320';
+        g2.fillRect(ex - 11, ey - 17, 22, 5);
         g2.fillStyle = '#ffd76b';
-        g2.fillRect(ex - 7, ey - 8, 14, 2);
-        g2.fillRect(ex - 2, ey - 15, 4, 4);
+        g2.fillRect(ex - 11, ey - 17, 22, 1);
+        g2.fillRect(ex - 9, ey - 9, 18, 2);
+        g2.fillRect(ex - 2, ey - 22, 4, 5);
+        g2.fillStyle = 'rgba(255,215,107,' + (0.25 + pulse * 0.3) + ')';
+        g2.beginPath(); g2.arc(ex, ey - 22, 9 + pulse * 3, 0, TAU); g2.fill();
       } else {
         g2.fillStyle = '#2f6d12';
-        g2.fillRect(ex - 9, ey - 2, 18, 6);
+        g2.fillRect(ex - 11, ey - 3, 22, 7);
+        g2.fillStyle = '#1d4a0a';
+        g2.fillRect(ex - 11, ey + 2, 22, 2);
         g2.fillStyle = ev.def.col;
-        g2.fillRect(ex - 3, ey - 14, 6, 14);
+        g2.fillRect(ex - 3, ey - 17, 2, 14);
+        g2.fillRect(ex + 1, ey - 17, 2, 14);
+        g2.fillRect(ex - 5, ey - 20, 10, 4);
+        g2.fillStyle = '#eaffd0';
+        g2.fillRect(ex - 1, ey - 26 - pulse * 2, 2, 6);
+      }
+      if (!ev.done) {
+        var left = Math.max(0, ev.t / ev.max);
+        g2.globalAlpha = 0.75;
+        g2.strokeStyle = 'rgba(0,0,0,0.5)';
+        g2.lineWidth = 3;
+        g2.beginPath(); g2.arc(ex, ey, 33, -Math.PI / 2, -Math.PI / 2 + TAU * left); g2.stroke();
+        g2.strokeStyle = ev.def.col;
+        g2.lineWidth = 2;
+        g2.beginPath(); g2.arc(ex, ey, 33, -Math.PI / 2, -Math.PI / 2 + TAU * left); g2.stroke();
       }
       g2.globalAlpha = 1;
     }
   }
 
+  function drawStormSky() {
+    if (S.slowField <= 0) { return; }
+    var k = Math.min(1, S.slowField / 2.5);
+    g2.globalAlpha = 0.14 * k;
+    g2.fillStyle = '#3f7fd8';
+    g2.fillRect(0, 0, W, H);
+    g2.globalAlpha = 0.5 * k;
+    g2.strokeStyle = 'rgba(160,210,255,0.55)';
+    g2.lineWidth = 1;
+    for (var i = 0; i < 26; i++) {
+      var seed = i * 37.13;
+      var rx = (seed * 13 + S.t * 520) % (W + 60) - 30;
+      var ry = ((seed * 29 + S.t * 900) % (H + 60)) - 30;
+      g2.beginPath();
+      g2.moveTo(rx, ry);
+      g2.lineTo(rx - 4, ry + 16);
+      g2.stroke();
+    }
+    g2.globalAlpha = 1;
+  }
+
+  function eventMarkerInfo(ev) {
+    var ex = ev.x - cam.x, ey = ev.y - cam.y;
+    var pad = 30;
+    var cx = W / 2, cy = H / 2;
+    var onScreen = ex > pad && ey > pad && ex < W - pad && ey < H - pad;
+    var ang = Math.atan2(ey - cy, ex - cx);
+    var mx = cx + Math.cos(ang) * (W / 2 - 30);
+    var my = cy + Math.sin(ang) * (H / 2 - 30);
+    return { ex: ex, ey: ey, onScreen: onScreen, mx: mx, my: my, ang: ang,
+      dist: Math.round(Math.sqrt((ex - cx) * (ex - cx) + (ey - cy) * (ey - cy))) };
+  }
+
+  function drawEventMarker() {
+    if (!worldEvent || worldEvent.done) { return; }
+    var ev = worldEvent;
+    if (ev.id !== 'altar' && ev.id !== 'merchant') { return; }
+    var m = eventMarkerInfo(ev);
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 6);
+    g2.globalAlpha = 0.55 + pulse * 0.45;
+    g2.fillStyle = ev.def.col;
+    if (m.onScreen) {
+      var bob = Math.sin(S.t * 5) * 3;
+      var ty = m.ey - 48 + bob;
+      g2.beginPath();
+      g2.moveTo(m.ex, ty + 10);
+      g2.lineTo(m.ex - 8, ty - 4);
+      g2.lineTo(m.ex + 8, ty - 4);
+      g2.closePath();
+      g2.fill();
+      g2.globalAlpha = 1;
+      return;
+    }
+    g2.save();
+    g2.translate(m.mx, m.my);
+    g2.rotate(m.ang);
+    g2.beginPath();
+    g2.moveTo(11, 0);
+    g2.lineTo(-6, -8);
+    g2.lineTo(-2, 0);
+    g2.lineTo(-6, 8);
+    g2.closePath();
+    g2.fill();
+    g2.restore();
+    var lbl = m.dist + 'M';
+    var lx = Math.round(m.mx - Math.cos(m.ang) * 24 - textW(lbl) / 2);
+    var ly = Math.round(m.my - Math.sin(m.ang) * 24 - 3);
+    pxText(lbl, lx + 1, ly + 1, 'rgba(0,0,0,0.65)');
+    pxText(lbl, lx, ly, ev.def.col);
+    g2.globalAlpha = 1;
+  }
+
   function updateWorldEventHud(dt) {
     if (S.eventBanner > 0) { S.eventBanner -= dt; }
+    if (S.announce) {
+      S.announce.t -= dt;
+      if (S.announce.t <= 0) { S.announce = null; }
+    }
   }
 
 
@@ -4511,10 +4687,13 @@
     for (var i = 0; i < dmgNumbers.length; i++) {
       var n = dmgNumbers[i];
       var a = clamp(n.life / 0.7, 0, 1);
-      var str = n.crit ? n.val + '!' : String(n.val);
+      var str = n.txt ? n.txt : (n.crit ? n.val + '!' : String(n.val));
       var ax = Math.round((n.x - cam.x) / ART - textW(str) / 2);
       var ay = Math.round((n.y - cam.y) / ART);
-      if (n.crit) {
+      if (n.txt) {
+        pxText(str, ax + 1, ay + 1, 'rgba(0,0,0,0.75)');
+        pxText(str, ax, ay, n.col || '#ffffff');
+      } else if (n.crit) {
         pxText(str, ax + 1, ay + 1, 'rgba(0,0,0,0.7)');
         pxText(str, ax, ay, a > 0.5 ? '#ffe066' : '#ffb340');
       } else {
@@ -4618,14 +4797,28 @@
     g2.fillStyle = 'rgba(255,255,255,0.35)';
     g2.fillRect(0, 0, xpW, 1);
 
-    if (S.eventBanner > 0 && S.eventName) {
-      var ebA = Math.min(1, S.eventBanner / 0.5);
-      g2.globalAlpha = ebA;
-      var ebw = textW(S.eventName) + 10;
-      hudFrame(Math.round(AW / 2 - ebw / 2), 28, ebw, 9, 'rgba(10,14,24,0.80)',
-        S.eventCol || 'rgba(255,215,107,0.35)');
-      pxText(S.eventName, Math.round(AW / 2 - textW(S.eventName) / 2), 29,
-        S.eventCol || '#ffd76b');
+    if (S.announce && (S.announce.text || S.announce.sub)) {
+      var an = S.announce;
+      var anAge = an.max - an.t;
+      var anA = Math.min(1, anAge / 0.22, an.t / 0.55);
+      var ty0 = Math.round(AH * 0.27);
+      var tScale = 2;
+      while (tScale > 1 && textW(an.text, tScale) > AW - 24) { tScale--; }
+      var tstr = cutText(an.text, AW - 24, tScale);
+      var tw = textW(tstr, tScale);
+      g2.globalAlpha = anA * 0.55;
+      g2.fillStyle = an.col || '#ffd76b';
+      g2.fillRect(Math.round(AW / 2 - tw / 2) - 6, ty0 - 6, 3, tScale * 5 + 12);
+      g2.fillRect(Math.round(AW / 2 + tw / 2) + 3, ty0 - 6, 3, tScale * 5 + 12);
+      g2.globalAlpha = anA;
+      pxText(tstr, Math.round(AW / 2 - tw / 2) + 1, ty0 + 1, 'rgba(0,0,0,0.75)', tScale);
+      pxText(tstr, Math.round(AW / 2 - tw / 2), ty0, an.col || '#ffd76b', tScale);
+      if (an.sub) {
+        var sstr = cutText(an.sub, AW - 20, 1);
+        pxText(sstr, Math.round(AW / 2 - textW(sstr) / 2) + 1, ty0 + tScale * 5 + 6,
+          'rgba(0,0,0,0.7)');
+        pxText(sstr, Math.round(AW / 2 - textW(sstr) / 2), ty0 + tScale * 5 + 5, '#dfe9ff');
+      }
       g2.globalAlpha = 1;
     }
 
@@ -5277,6 +5470,8 @@
       g2.globalAlpha = 1;
     }
     drawNumbers();
+    drawStormSky();
+    drawEventMarker();
     drawHud();
     drawHudButtons();
     drawJoystick();
@@ -8020,6 +8215,24 @@
         P.x = worldEvent.x;
         P.y = worldEvent.y;
         return true;
+      },
+      eventAnnounce: function () {
+        if (!S.announce) { return null; }
+        return { text: S.announce.text, sub: S.announce.sub, col: S.announce.col,
+          t: S.announce.t };
+      },
+      eventMarker: function () {
+        if (!worldEvent || worldEvent.done) { return null; }
+        if (worldEvent.id !== 'altar' && worldEvent.id !== 'merchant') { return null; }
+        var m = eventMarkerInfo(worldEvent);
+        return { onScreen: m.onScreen, mx: Math.round(m.mx), my: Math.round(m.my),
+          dist: m.dist, col: worldEvent.def.col };
+      },
+      stormTint: function () { return S.slowField > 0; },
+      xpCurve: function () {
+        var out = [];
+        for (var i = 1; i <= 12; i++) { out.push(xpForLevel(i)); }
+        return out;
       },
       hazards: function () {
         var out = [];

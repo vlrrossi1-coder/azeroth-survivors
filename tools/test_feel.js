@@ -72,7 +72,7 @@ const boons = dbg.boons();
 ok('a repeatable ascension exists for a maxed build', !!boons.ascend && !!boons.ascend.desc,
   JSON.stringify(Object.keys(boons)));
 
-dbg.giveXp(40);
+dbg.giveXp(dbg.xpCurve().slice(0, 5).reduce((a, b) => a + b, 0) + 12);
 h.step(FRAME);
 ok('four choices per level', cards().children.length === 4, String(cards().children.length));
 guard = 0;

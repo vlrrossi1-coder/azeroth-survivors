@@ -94,5 +94,46 @@ ok('only one event is active at a time', (() => {
   return !!b && b.id === 'altar';
 })());
 
+console.log('events are announced and signposted');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+dbg.triggerEvent('altar');
+const ann = dbg.eventAnnounce();
+ok('the event announces itself', !!ann && !!ann.text, JSON.stringify(ann));
+ok('the announcement carries a hint', !!ann && !!ann.sub && ann.sub.length > 3, JSON.stringify(ann));
+ok('the announcement fades on its own', (() => {
+  for (let i = 0; i < 60 * 4; i++) { h.step(FRAME); }
+  return dbg.eventAnnounce() === null;
+})(), JSON.stringify(dbg.eventAnnounce()));
+dbg.triggerEvent('altar');
+const mk = dbg.eventMarker();
+ok('a marker points at the event', !!mk, JSON.stringify(mk));
+ok('the marker is clamped to the screen edge when far', !!mk && (mk.onScreen === false || mk.dist < 220),
+  JSON.stringify(mk));
+ok('the marker sits inside the viewport', !!mk && mk.mx > 0 && mk.my > 0 && mk.mx < 390 && mk.my < 780,
+  JSON.stringify(mk));
+dbg.moveToEvent();
+for (let i = 0; i < 3; i++) { h.step(FRAME); }
+ok('a marker is gone once collected', dbg.eventMarker() === null, JSON.stringify(dbg.eventMarker()));
+
+console.log('collecting an event shakes the screen');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+dbg.triggerEvent('altar');
+dbg.moveToEvent();
+h.step(FRAME);
+ok('the pickup kicks the camera', dbg.S.shake > 0, String(dbg.S.shake));
+
+console.log('the surge and the storm are visible');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+dbg.triggerEvent('wave');
+ok('the surge flashes red', dbg.S.flash > 0 && dbg.S.flashCol === '#ff2b4d',
+  dbg.S.flashCol + ' ' + dbg.S.flash);
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+dbg.triggerEvent('storm');
+ok('the storm tints the screen', dbg.stormTint() === true, String(dbg.stormTint()));
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nEVENTS OK');
 process.exit(fails ? 1 : 0);
