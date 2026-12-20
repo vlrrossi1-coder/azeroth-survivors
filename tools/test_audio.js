@@ -89,7 +89,9 @@ ok('resuming lifts it back', Math.abs(dbg.audio().gains.music - 0.7) < 0.01, Str
 
 const champ = dbg.spawnChampion('maiev');
 ok('a champion turns on the boss layer', dbg.audio().boss === true);
-if (champ) { dbg.hurtEnemy(champ, 1e6); }
+let hits = 0;
+while (champ && champ.hp > 0 && !champ.dead && hits++ < 120) { dbg.hurtEnemy(champ, champ.maxHp); }
+ok('the champion takes a sustained fight to kill', hits > 5, String(hits));
 ok('killing the champion turns it off', dbg.audio().boss === false);
 
 h.ids['audio'] && dbg.openAudio('hub');

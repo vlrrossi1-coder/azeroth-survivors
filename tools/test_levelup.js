@@ -29,7 +29,7 @@ ok('experience queues one level per threshold', pending > 1, String(pending));
 h.step(FRAME);
 ok('the level-up opens on the next frame', dbg.mode() === 'levelup', dbg.mode());
 ok('the panel is visible', shown());
-ok('three cards are offered', cards().children.length === 3, String(cards().children.length));
+ok('four cards are offered', cards().children.length === 4, String(cards().children.length));
 ok('no frame error while opening the panel', dbg.frameStats().errors === 0, JSON.stringify(dbg.loopErrors()));
 
 for (let i = 0; i < 90; i++) { h.step(FRAME); }
@@ -44,7 +44,7 @@ ok('the next queued level reopens the panel', dbg.mode() === 'levelup' && shown(
 
 const seen = new Set();
 let guard = 0;
-while (dbg.S.pendingLevels > 0 && guard++ < 60) {
+while ((dbg.S.pendingLevels > 0 || (dbg.S.extraPicks || 0) > 0) && guard++ < 80) {
   const list = cards().children;
   if (!list.length) { break; }
   seen.add(list.length);
@@ -52,9 +52,10 @@ while (dbg.S.pendingLevels > 0 && guard++ < 60) {
   h.step(FRAME);
 }
 ok('every queued level can be picked', dbg.S.pendingLevels === 0, String(dbg.S.pendingLevels));
+ok('every bonus pick is spent too', (dbg.S.extraPicks || 0) === 0, String(dbg.S.extraPicks));
 ok('the run resumes after the last pick', dbg.mode() === 'play', dbg.mode());
 ok('the panel is hidden again', !shown());
-ok('the offers always have three cards', seen.size === 1 && seen.has(3), [...seen].join(','));
+ok('the offers always have four cards', seen.size === 1 && seen.has(4), [...seen].join(','));
 
 h.ids['cards'].innerHTML = '';
 h.ids['cards'].appendChild = function () { return null; };
