@@ -1917,6 +1917,7 @@
   var cam = { x: 0, y: 0 };
   var deaths = [];
   var enemies = [], proj = [], eproj = [], rings = [], zones = [], pulses = [];
+  var hazards = [];
   var bolts = [], gems = [], parts = [], dmgNumbers = [];
   var telegraphs = [];
   var sparks = [];
@@ -2470,7 +2471,8 @@
     S.stage = 0;
     S.stageBanner = 2.6;
     S.paused = false;
-    enemies = []; proj = []; eproj = []; rings = []; zones = [];
+    enemies = []; proj = []; eproj = []; rings = []; zones = []; hazards = [];
+    hazardTimer = 10;
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = []; sparks = [];
     hideEl($station);
     hideEl($over);
@@ -3141,6 +3143,106 @@
     }
   }
 
+  var HAZARDS = [
+    { id: 'rock', name: 'FRANA', col: '#ffb06a', deep: '#7a4a22', warn: 1.25, r: 64,
+      el: 'physical', dmg: 2.2, player: 0.06, tip: 'La roccia cade: non stare sotto.' },
+    { id: 'meteor', name: 'PIOGGIA FEL', col: '#7ceb3a', deep: '#2f6d12', warn: 1.15, r: 72,
+      el: 'fel', dmg: 2.6, player: 0.07, tip: 'Il fuoco Fel brucia anche te.' },
+    { id: 'ice', name: 'SCHEGGIA DI GHIACCIO', col: '#bfe4ff', deep: '#2f4c66', warn: 0.95, r: 58,
+      el: 'frost', dmg: 1.9, player: 0.05, slow: 1.6, tip: 'Il ghiaccio rallenta chi resta dentro.' },
+    { id: 'rift', name: 'FESSURE D_OMBRA', col: '#b58bff', deep: '#3a2a52', warn: 1.35, r: 78,
+      el: 'shadow', dmg: 2.4, player: 0.08, root: 0.55, tip: 'La fessura ti blocca sul posto.' },
+    { id: 'spore', name: 'SPORE TOSSICHE', col: '#78e6d2', deep: '#1f4a44', warn: 1.1, r: 84,
+      el: 'nature', dmg: 1.6, player: 0.04, slow: 2.2, tip: 'Le spore avvelenano e rallentano.' }
+  ];
+
+  var hazardTimer = 10;
+
+  function hazardFor(world) {
+    return HAZARDS[clamp(world, 0, HAZARDS.length - 1)];
+  }
+
+  function spawnHazard(world) {
+    var def = hazardFor(world);
+    var a = Math.random() * TAU;
+    var d = rand(90, 260);
+    var power = 1 + S.t / 150;
+    hazards.push({
+      def: def, x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d,
+      t: def.warn, warn: def.warn, r: def.r, fired: 0, dmg: 120 * power
+    });
+    if (hazards.length > 6) { hazards.splice(0, hazards.length - 6); }
+  }
+
+  function updateHazards(dt) {
+    var world = S.runMode === 'endless' ? (S.stage % STAGES.length) : S.stage;
+    hazardTimer -= dt;
+    if (hazardTimer <= 0) {
+      hazardTimer = rand(7, 12);
+      spawnHazard(world);
+      if (S.t > 120 && Math.random() < 0.45) { spawnHazard(world); }
+    }
+    for (var i = hazards.length - 1; i >= 0; i--) {
+      var h = hazards[i];
+      if (!h.fired) {
+        h.t -= dt;
+        if (h.t <= 0) {
+          h.fired = 0.42;
+          burstParts(h.x, h.y, h.def.el, 1.4);
+          S.shake = Math.max(S.shake, 5);
+          hitRadius(h.x, h.y, h.r, h.dmg, h.def.el);
+          var pd = Math.sqrt((P.x - h.x) * (P.x - h.x) + (P.y - h.y) * (P.y - h.y));
+          if (pd < h.r * 0.85) {
+            P.hp = Math.max(1, P.hp - P.maxHp * h.def.player);
+            S.flash = 0.22;
+            S.flashCol = h.def.col;
+            if (h.def.slow) { P.slowT = Math.max(P.slowT || 0, h.def.slow); }
+            if (h.def.root) { P.rootT = Math.max(P.rootT || 0, h.def.root); }
+          }
+        }
+        continue;
+      }
+      h.fired -= dt;
+      if (h.fired <= 0) { hazards.splice(i, 1); }
+    }
+  }
+
+  function drawHazards() {
+    for (var i = 0; i < hazards.length; i++) {
+      var h = hazards[i];
+      var hx = h.x - cam.x, hy = h.y - cam.y;
+      if (hx < -140 || hy < -140 || hx > W + 140 || hy > H + 140) { continue; }
+      var d = h.def;
+      if (!h.fired) {
+        var prog = 1 - clamp(h.t / h.warn, 0, 1);
+        g2.strokeStyle = d.col;
+        g2.globalAlpha = 0.35 + prog * 0.5;
+        g2.lineWidth = 2;
+        g2.beginPath(); g2.arc(hx, hy, h.r, 0, TAU); g2.stroke();
+        g2.globalAlpha = 0.18 + prog * 0.3;
+        g2.fillStyle = d.col;
+        g2.beginPath(); g2.arc(hx, hy, h.r * prog, 0, TAU); g2.fill();
+        g2.globalAlpha = 0.9;
+        g2.fillStyle = d.col;
+        for (var k = 0; k < 3; k++) {
+          var ka = (S.t * 2.4) + (k / 3) * TAU;
+          g2.fillRect(hx + Math.cos(ka) * h.r - 1, hy + Math.sin(ka) * h.r - 1, 2, 2);
+        }
+        g2.globalAlpha = 1;
+      } else {
+        var f = clamp(h.fired / 0.42, 0, 1);
+        g2.globalAlpha = f;
+        g2.strokeStyle = d.col;
+        g2.lineWidth = 4;
+        g2.beginPath(); g2.arc(hx, hy, h.r * (1.1 + (1 - f) * 0.5), 0, TAU); g2.stroke();
+        g2.fillStyle = d.deep;
+        g2.globalAlpha = f * 0.5;
+        g2.beginPath(); g2.arc(hx, hy, h.r * 0.7, 0, TAU); g2.fill();
+        g2.globalAlpha = 1;
+      }
+    }
+  }
+
   function updateWeapons(dt) {
     for (var i = 0; i < P.weapons.length; i++) {
       var w = P.weapons[i];
@@ -3491,6 +3593,7 @@
     updateEnemies(dt);
     if (S.mode !== 'play') { return; }
     updateRings(dt);
+    updateHazards(dt);
     updateGems(dt);
     sweepDead();
 
@@ -4615,6 +4718,8 @@
         }
       }
     }
+
+    drawHazards();
 
     for (i = 0; i < gems.length; i++) {
       var g = gems[i];
@@ -7358,6 +7463,25 @@
           x: joystick.x, y: joystick.y, resume: S.stickResume || null };
       },
       weapons: function () { return WEAPONS; },
+      hazards: function () {
+        var out = [];
+        for (var i = 0; i < hazards.length; i++) {
+          out.push({ id: hazards[i].def.id, x: hazards[i].x, y: hazards[i].y,
+            r: hazards[i].r, armed: !hazards[i].fired, t: hazards[i].t });
+        }
+        return out;
+      },
+      triggerHazard: function (world) { spawnHazard(world); return hazards.length; },
+      triggerHazardAt: function (world, x, y) {
+        var def = hazardFor(world);
+        hazards.push({ def: def, x: x, y: y, t: def.warn, warn: def.warn, r: def.r,
+          fired: 0, dmg: 120 * (1 + S.t / 150) });
+        return hazards.length;
+      },
+      spawnAt: function (type, dx, dy) { return spawnEnemyAt(P.x + dx, P.y + dy, type, 1); },
+      hazardTable: function () {
+        return HAZARDS.map(function (h) { return { id: h.id, warn: h.warn, r: h.r }; });
+      },
       giveEvo: function (id) {
         for (var i = 0; i < P.weapons.length; i++) {
           if (P.weapons[i].id === id) { P.weapons[i].evo = true; P.weapons[i].lvl = 7; return true; }

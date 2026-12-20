@@ -337,6 +337,27 @@ durante un'orda, perche si vede in movimento anche quando la forma e coperta dai
 Le biforcazioni del fulmine sono deterministiche (nessun `Math.random` nel disegno): un effetto
 casuale per frame avrebbe tremato e reso i test non riproducibili.
 
+## W06 — Pericoli ambientali (chiusa)
+
+Ogni mondo ora ha **un pericolo proprio**, non solo una tavolozza diversa. `HZ` in `game.js`:
+
+| Mondo | Pericolo | Telegrafo | Raggio | Cosa fa |
+| --- | --- | --- | --- | --- |
+| DUROTAR | Frana | 1,25 s | 64 | botta fisica, 6% vita al giocatore |
+| FEL OUTLAND | Pioggia Fel | 1,15 s | 72 | danno Fel, 7% vita |
+| CORONA DI GHIACCIO | Scheggia di ghiaccio | 0,95 s | 58 | danno gelo e rallentamento 1,6 s |
+| TEMPIO NERO | Fessura d'ombra | 1,35 s | 78 | danno ombra e blocco 0,55 s |
+| ZANGARMARSH | Spore tossiche | 1,10 s | 84 | danno natura e rallentamento 2,2 s |
+
+Il telegrafo e un cerchio che si riempie, con tre scintille che ruotano sul bordo: si legge anche
+con venti nemici addosso, perche il riempimento dice *quanto manca* e non solo *dove*. Quando
+colpisce, l'anello si espande e parte il burst dell'elemento giusto.
+
+Il pericolo e tarato sul giocatore, non contro di lui: il danno ai nemici scala con il tempo
+(120 di base, +1 ogni 1,5 s), quello al giocatore e una percentuale fissa della vita massima
+(4-8%) e non puo scendere sotto 1. Prima comparsa a 10 s, poi una ogni 7-12 s, doppia dopo i
+2 minuti, massimo sei in campo.
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -374,4 +395,4 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 1. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
 2. AF09: pulsanti e schermata di morte con la stessa cornice forgiata.
-3. AF10: foglio di confronto delle evoluzioni in combattimento affollato.
+3. W07: eventi dinamici di mondo (ondate speciali, altari, mercanti erranti).
