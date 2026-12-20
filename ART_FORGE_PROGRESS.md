@@ -5,8 +5,8 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 
 ## Fase corrente
 
-**AF04 completata** (sette armi), **AF03 avviata** (Maiev), **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
-(10 di 12 nemici + 2 élite = 12 di 13). Prossime: AF04 armi, AF05 icone, AF03 boss.
+**AF04 completata** (sette armi), **AF03 avviata** (Maiev), **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 completata**
+(**roster completo**: 12 su 12). Prossime: AF04 armi, AF05 icone, AF03 boss.
 
 ## AF01 — Protagonista
 
@@ -36,9 +36,9 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 | druid | 64 | in gioco | 9/10 |
 | kirintor | 64 | in gioco | 9/10 |
 | priest | 64 | in gioco | 8/10 |
-| paladin | 64 | da fare | — |
+| paladin | 64 | in gioco | 10/10 |
 | huntress | 64 | in gioco | 8/10 |
-| knight | 64 | da fare | — |
+| knight | 64 | in gioco | 10/10 |
 | treant (élite) | 96 | in gioco | 8/10 |
 | elemental (élite) | 96 | in gioco | 8/10 |
 | campioni (mini-boss) | 128-192 | da fare | — |
