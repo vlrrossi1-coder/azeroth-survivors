@@ -358,6 +358,26 @@ Il pericolo e tarato sul giocatore, non contro di lui: il danno ai nemici scala 
 (4-8%) e non puo scendere sotto 1. Prima comparsa a 10 s, poi una ogni 7-12 s, doppia dopo i
 2 minuti, massimo sei in campo.
 
+## R1 — P0: nomi, una schermata, armeria piena (chiusa)
+
+**Targhe dei vendor.** La scritta `TAPPA` accanto al nome veniva letta come un cognome ("GARROSH
+TAPPA"): tolta dal motore e dalla pagina, il suggerimento resta solo nella barra in basso. La targa
+ora e un blocco da 19 px con bordo 2 px, testo a 2x, e un **puntatore** verso il personaggio.
+La posizione non e piu calcolata sull'altezza dichiarata dello sprite ma sul **primo pixel opaco**
+dell'immagine (`measureNpcTop`, misurato una volta al caricamento): cosi la targa sta sopra la testa
+anche quando l'art ha margini trasparenti diversi, e c'e un clamp che impedisce di finire sul busto.
+
+**Regola "una schermata".** Il pannello del vendor e alto `100dvh` e non scorre per scelta: righe da
+3 px di padding, icone 22 px, nomi 10,5 px, descrizioni su una riga clippata, pulsanti 40x9.
+Se il contenuto supera comunque l'altezza, `fitStation()` lo misura al primo frame e applica
+`.tight` e poi `.tighter` (nasconde le descrizioni, poi le note): la misura la fa il dispositivo, non
+una stima scritta a mano.
+
+**Armeria.** Da 2 righe a **8 pezzi** (`GEAR`) piu 2 potenziamenti: elmo, spalle, petto, bracciali,
+gambali, stivali, cintura, tabarro, ognuno con un bonus diverso, piu due **set bonus** a 4 e 8 pezzi
+(+20 vita; +5% danno e -5% danni). I pezzi si salvano in `meta.gear`, entrano in `metaMods()` e
+sopravvivono al caricamento di un salvataggio vecchio (senza il campo, parte vuoto).
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -393,6 +413,7 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
-2. AF09: pulsanti e schermata di morte con la stessa cornice forgiata.
-3. W07: eventi dinamici di mondo (ondate speciali, altari, mercanti erranti).
+1. P1.1 Paragon del Traditore: grado infinito persistente, perk scelto ogni 5 gradi.
+2. P1.2 Talenti a 8 livelli + 6 nodi meccanici (~70 livelli).
+3. P1.3 curva dei frammenti rifatta sopra i nuovi costi.
+4. Poi AF06 (fogli di attacco) e W07 (eventi di mondo).
