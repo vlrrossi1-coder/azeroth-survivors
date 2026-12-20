@@ -4956,6 +4956,46 @@
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
 
+  var NPC_IMG_SRC = { lichking: 'assets/npc/lichking.png', garrosh: 'assets/npc/garrosh.png' };
+  var NPC_IMG_H = { lichking: 128, garrosh: 132 };
+  var npcImg = {}, npcReady = {};
+
+  function preloadNpcArt() {
+    if (typeof Image === 'undefined') { return; }
+    for (var key in NPC_IMG_SRC) {
+      (function (k) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          npcImg[k] = im;
+          npcReady[k] = true;
+          delete npcPhotoCanvas[k];
+          if (S.mode === 'station' && HUB.open) { renderStation(HUB.open); }
+        };
+        im.src = NPC_IMG_SRC[k];
+      })(key);
+    }
+  }
+
+  var npcPhotoCanvas = {};
+  function npcSprite(key) {
+    if (npcPhotoCanvas[key]) { return npcPhotoCanvas[key]; }
+    if (!npcReady[key] || !npcImg[key]) { return null; }
+    var im = npcImg[key];
+    var cw = 96;
+    var ratio = im.height / im.width;
+    var c = document.createElement('canvas');
+    c.width = cw;
+    c.height = Math.max(1, Math.round(cw * ratio));
+    var cx = c.getContext('2d');
+    if (!cx) { return null; }
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(im, 0, 0, c.width, c.height);
+    npcPhotoCanvas[key] = c;
+    return c;
+  }
+
   var HUB_NPC_ART = {
     lichking: {
       w: 40, h: 54,
@@ -5879,7 +5919,14 @@
     }
     var npcScale = st.npc ? 2.4 : SPRITE_SCALE;
     var w = def.w * npcScale, h = def.h * npcScale;
-    g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
+    var photo = st.npc ? npcSprite(st.npc) : null;
+    if (photo) {
+      h = NPC_IMG_H[st.npc] || 128;
+      w = Math.round(h * (photo.width / photo.height));
+      g2.drawImage(photo, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
+    } else {
+      g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
+    }
 
     var near = HUB.near && HUB.near.id === st.id;
     var label = near && st.talk ? st.talk : st.name;
@@ -6099,8 +6146,16 @@
     if ($stSub) { $stSub.textContent = st.sub; }
     if ($stIco) {
       $stIco.innerHTML = '';
-      var ico = iconCanvas(st.icon);
-      if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
+      var port = st.npc ? npcSprite(st.npc) : null;
+      if (port && port.toDataURL) {
+        var pim = document.createElement('img');
+        pim.className = 'npc-port';
+        pim.src = port.toDataURL();
+        $stIco.appendChild(pim);
+      } else {
+        var ico = iconCanvas(st.icon);
+        if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
+      }
     }
     $stBody.innerHTML = '';
 
@@ -6336,14 +6391,6 @@
   }
 
   var last = 0;
-  function frame(now) {
-    try {
-      frameInner(now);
-    } catch (e) {
-      reportCrash(e);
-    }
-  }
-
   var rafPending = false;
   var lastTickAt = 0;
   var loopErrors = 0;
@@ -6427,6 +6474,7 @@
     buildProjArt();
     hubBuildArt();
     preloadIcons();
+    preloadNpcArt();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
     try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
@@ -6521,6 +6569,17 @@
       throwNextFrame: function () { throwNextFrame = true; },
       crashShown: function () { return crashShown; },
       pushGem: pushGem,
+      npcSprite: function (k) { return npcSprite(k); },
+      stubNpc: function (k, w, h) {
+        npcImg[k] = { width: w, height: h };
+        npcReady[k] = true;
+        delete npcPhotoCanvas[k];
+      },
+      npcArt: function () {
+        var out = {};
+        for (var k in NPC_IMG_SRC) { out[k] = { ready: !!npcReady[k], src: NPC_IMG_SRC[k], h: NPC_IMG_H[k] }; }
+        return out;
+      },
       enemies: function () { return enemies; },
       enemyRoster: ENEMIES,
       enemyArtKeys: function () { return Object.keys(ENEMY_ART); },
