@@ -37,10 +37,14 @@ for (const k of keys) {
   if (!fs.existsSync(abs)) { badFile = icons[k]; break; }
   const buf = fs.readFileSync(abs);
   totalBytes += buf.length;
-  const jpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
-  if (!jpeg || buf.length < 600) { badFile = icons[k]; break; }
+  const png = buf[0] === 0x89 && buf.slice(1, 4).toString() === 'PNG';
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  const alpha = buf[25] === 6;
+  if (!png || !alpha || w !== 64 || h !== 64 || buf.length < 600) { badFile = icons[k]; break; }
 }
-ok('all files exist and are valid JPEG', !badFile, badFile);
+ok('all files exist as 64 px PNG with alpha', !badFile, badFile);
+ok('every icon stays small', keys.every((k) => fs.readFileSync(path.join(ROOT, icons[k])).length < 16 * 1024));
 ok('no duplicate files', new Set(keys.map((k) => icons[k])).size === keys.length);
 console.log('  total ' + Math.round(totalBytes / 1024) + ' KB\n');
 
@@ -67,9 +71,12 @@ ok('sulfuras uses consecration',
 
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/icons/registry.json'), 'utf8'));
 ok('registry matches runtime list', reg.count === keys.length, reg.count);
-ok('registry recorded provenance urls',
-  reg.icons.every((i) => /^https:\/\/wow\.zamimg\.com\//.test(i.source)));
-ok('registry records fallbacks', reg.icons.some((i) => i.fallback), 'none recorded');
+ok('registry provenance is our own forge',
+  reg.icons.every((i) => i.source === 'forged' && i.generator === 'tools/forge/icons.py'),
+  reg.icons.map((i) => i.source).filter((v) => v !== 'forged').join(','));
+ok('registry records no third party assets', !/zamimg|blizzard/i.test(JSON.stringify(reg)));
+ok('registry matches the files on disk', reg.icons.every((i) => fs.existsSync(path.join(ROOT, i.file))));
+ok('registry keeps the 64 px contract', reg.icons.every((i) => i.width === 64 && i.height === 64));
 
 console.log(fails === 0 ? 'ALL ICON TESTS PASSED' : fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
