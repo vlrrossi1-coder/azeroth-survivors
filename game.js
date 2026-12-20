@@ -2628,6 +2628,10 @@
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = []; hazards = [];
     hazardTimer = 10;
+    worldEvent = null;
+    eventTimer = 45;
+    S.slowField = 0;
+    S.eventBanner = 0;
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = []; sparks = [];
     hideEl($station);
     hideEl($over);
@@ -3346,6 +3350,127 @@
 
   var hazardTimer = 10;
 
+  var WORLD_EVENTS = [
+    { id: 'altar', name: 'ALTARE DEL FEL', col: '#7ceb3a', life: 22, tip: 'Entra nel cerchio' },
+    { id: 'merchant', name: 'MERCANTE ERRANTE', col: '#ffd76b', life: 20, tip: 'Raggiungilo' },
+    { id: 'wave', name: 'ONDATA SPECIALE', col: '#ff5c7a', life: 3, tip: 'Arrivano' },
+    { id: 'storm', name: 'TEMPESTA DI MANA', col: '#7cc6ff', life: 12, tip: 'I nemici rallentano' }
+  ];
+  var worldEvent = null;
+  var eventTimer = 40;
+
+  function eventDef(id) {
+    for (var i = 0; i < WORLD_EVENTS.length; i++) {
+      if (WORLD_EVENTS[i].id === id) { return WORLD_EVENTS[i]; }
+    }
+    return WORLD_EVENTS[0];
+  }
+
+  function startWorldEvent(id) {
+    var def = eventDef(id);
+    var ev = { def: def, id: def.id, t: def.life, max: def.life, done: false, x: 0, y: 0 };
+    if (def.id === 'altar' || def.id === 'merchant') {
+      var a = Math.random() * TAU;
+      var d = rand(150, 300);
+      ev.x = P.x + Math.cos(a) * d;
+      ev.y = P.y + Math.sin(a) * d;
+    }
+    if (def.id === 'wave') {
+      for (var i = 0; i < 10; i++) {
+        var ang = (i / 10) * TAU;
+        var rad = 180 + (i % 3) * 30;
+        var e = spawnEnemyAt(P.x + Math.cos(ang) * rad, P.y + Math.sin(ang) * rad,
+          STAGES[S.stage].pool[i % STAGES[S.stage].pool.length], 1.7 + S.t / 220);
+        if (e) { e.xp = (e.xp || 1) * 2; }
+      }
+    }
+    if (def.id === 'storm') { S.slowField = def.life; }
+    worldEvent = ev;
+    S.eventBanner = 2.4;
+    S.eventName = def.name;
+    S.eventCol = def.col;
+    return ev;
+  }
+
+  function updateWorldEvents(dt) {
+    if (worldEvent) {
+      worldEvent.t -= dt;
+      if (worldEvent.t <= 0) {
+        worldEvent = null;
+      } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant')) {
+        var ddx = P.x - worldEvent.x, ddy = P.y - worldEvent.y;
+        if (ddx * ddx + ddy * ddy < 34 * 34) {
+          worldEvent.done = true;
+          if (worldEvent.id === 'altar') {
+            addXp(Math.max(6, Math.round(P.xpNext * 0.35)));
+            P.hp = Math.min(P.maxHp, P.hp + 12);
+            burstParts(worldEvent.x, worldEvent.y, 'fel', 2);
+            sfx.level();
+          } else {
+            var paid = Math.round(rand(45, 75) * metaMods().greed);
+            meta.shards += paid;
+            S.lastGain = paid;
+            saveMeta();
+            burstParts(worldEvent.x, worldEvent.y, 'holy', 2);
+            sfx.coin ? sfx.coin() : sfx.level();
+          }
+          worldEvent.t = 0.8;
+        }
+      }
+      return;
+    }
+    eventTimer -= dt;
+    if (eventTimer <= 0) {
+      eventTimer = rand(45, 70);
+      var pool = ['altar', 'wave', 'storm'];
+      if (Math.random() < 0.45) { pool.push('merchant'); }
+      startWorldEvent(pool[Math.floor(Math.random() * pool.length)]);
+    }
+  }
+
+  function drawWorldEvent() {
+    if (!worldEvent) { return; }
+    var ev = worldEvent;
+    if (ev.id === 'altar' || ev.id === 'merchant') {
+      var ex = ev.x - cam.x, ey = ev.y - cam.y;
+      if (ex < -120 || ey < -120 || ex > W + 120 || ey > H + 120) { return; }
+      var pulse = 0.5 + 0.5 * Math.sin(S.t * 4);
+      g2.globalAlpha = 0.22 + pulse * 0.2;
+      g2.fillStyle = ev.def.col;
+      g2.beginPath(); g2.arc(ex, ey, 34 + pulse * 6, 0, TAU); g2.fill();
+      g2.globalAlpha = ev.done ? 0.3 : 0.9;
+      g2.strokeStyle = ev.def.col;
+      g2.lineWidth = 2;
+      g2.beginPath(); g2.arc(ex, ey, 26, 0, TAU); g2.stroke();
+      g2.beginPath();
+      g2.arc(ex, ey, 18, S.t * 1.7, S.t * 1.7 + TAU * 0.6);
+      g2.stroke();
+      g2.fillStyle = ev.def.col;
+      for (var k = 0; k < 6; k++) {
+        var ka = (k / 6) * TAU + S.t * 0.9;
+        g2.fillRect(ex + Math.cos(ka) * 26 - 1, ey + Math.sin(ka) * 26 - 2, 2, 4);
+      }
+      if (ev.id === 'merchant') {
+        g2.fillStyle = '#3a2a12';
+        g2.fillRect(ex - 7, ey - 12, 14, 10);
+        g2.fillStyle = '#ffd76b';
+        g2.fillRect(ex - 7, ey - 8, 14, 2);
+        g2.fillRect(ex - 2, ey - 15, 4, 4);
+      } else {
+        g2.fillStyle = '#2f6d12';
+        g2.fillRect(ex - 9, ey - 2, 18, 6);
+        g2.fillStyle = ev.def.col;
+        g2.fillRect(ex - 3, ey - 14, 6, 14);
+      }
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function updateWorldEventHud(dt) {
+    if (S.eventBanner > 0) { S.eventBanner -= dt; }
+  }
+
+
   function hazardFor(world) {
     return HAZARDS[clamp(world, 0, HAZARDS.length - 1)];
   }
@@ -3508,6 +3633,7 @@
       } else {
         e.wob += dt * 2;
         var speed = e.spd * (1 + Math.min(0.18, S.t / 2400));
+        if (S.slowField > 0) { speed *= 0.75; }
         if (e.type === 'knight') {
           if (e.charging > 0) {
             e.charging -= dt;
@@ -3785,6 +3911,8 @@
     if (S.mode !== 'play') { return; }
     updateRings(dt);
     updateHazards(dt);
+    updateWorldEvents(dt);
+    updateWorldEventHud(dt);
     updateGems(dt);
     sweepDead();
 
@@ -4490,6 +4618,17 @@
     g2.fillStyle = 'rgba(255,255,255,0.35)';
     g2.fillRect(0, 0, xpW, 1);
 
+    if (S.eventBanner > 0 && S.eventName) {
+      var ebA = Math.min(1, S.eventBanner / 0.5);
+      g2.globalAlpha = ebA;
+      var ebw = textW(S.eventName) + 10;
+      hudFrame(Math.round(AW / 2 - ebw / 2), 28, ebw, 9, 'rgba(10,14,24,0.80)',
+        S.eventCol || 'rgba(255,215,107,0.35)');
+      pxText(S.eventName, Math.round(AW / 2 - textW(S.eventName) / 2), 29,
+        S.eventCol || '#ffd76b');
+      g2.globalAlpha = 1;
+    }
+
     var bossLeft = (S.nextBossAt || 0) - S.t;
     if (S.runMode === 'story' && bossLeft > 0 && bossLeft < 120 && !S.bossIntro) {
       var bl = 'CAMPIONE TRA ' + fmtTime(bossLeft);
@@ -4916,6 +5055,7 @@
     }
 
     drawHazards();
+    drawWorldEvent();
 
     for (i = 0; i < gems.length; i++) {
       var g = gems[i];
@@ -7860,6 +8000,26 @@
             top: NPC_IMG_TOP[st.npc] === undefined ? null : NPC_IMG_TOP[st.npc] });
         }
         return out;
+      },
+      eventTable: function () {
+        return WORLD_EVENTS.map(function (e) {
+          return { id: e.id, name: e.name, life: e.life };
+        });
+      },
+      currentEvent: function () {
+        if (!worldEvent) { return null; }
+        return { id: worldEvent.id, name: worldEvent.def.name, t: worldEvent.t,
+          done: !!worldEvent.done, x: worldEvent.x, y: worldEvent.y };
+      },
+      triggerEvent: function (id) {
+        var ev = startWorldEvent(id);
+        return { id: ev.id, t: ev.t };
+      },
+      moveToEvent: function () {
+        if (!worldEvent || !worldEvent.x) { return false; }
+        P.x = worldEvent.x;
+        P.y = worldEvent.y;
+        return true;
       },
       hazards: function () {
         var out = [];
