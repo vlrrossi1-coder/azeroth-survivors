@@ -409,6 +409,33 @@ arrivano **sei nodi meccanici** in due nuovi gradi del ramo:
 I nodi non sono percentuali travestite: Esecuzione cambia il breakpoint di un bersaglio quasi
 morto, Spine punisce chi ti sta addosso, Risonanza cambia quanti nemici attraversa un proiettile.
 
+## R1 — P1.3 economia e AF06 attacchi (chiuse)
+
+**Curva dei frammenti** (`runReward`): prima `uccisioni/8 + tempo/6 + 60 vittoria`, ora
+`uccisioni/6 + tempo/5 + profondita x 25 + 80 vittoria`, sempre moltiplicato per Cupidigia. Una buona
+run da 150 s con 1500 uccisioni paga **355** frammenti invece di ~250, e la profondita (il mondo
+raggiunto) per la prima volta conta.
+
+| Traguardo | Costo | Run forti necessarie |
+| --- | --- | --- |
+| Albero talenti completo (72 livelli) | 18 580 | ~53 |
+| Paragon grado 10 | ~2 843 | ~9 |
+| Paragon grado 20 | ~14 337 | ~40 |
+
+La schermata di fine corsa ora **spiega il pagamento**: "237 da uccisioni · 30 da tempo · 50 da
+profondita", invece del solo totale.
+
+**AF06 — i nemici colpiscono.** `tools/forge/atk_anim.py` ricava da ogni sprite un foglio di 4
+frame: il corpo arretra, poi scatta in avanti con la fascia alta (tagliata al petto) che anticipa il
+colpo, poi rientra. I piedi restano piantati, quindi si legge come una stoccata e non come un
+saltello. L'ampiezza e il 5% del nativo: a 30 px di gioco servono almeno 3 px nativi perche il
+nearest-neighbour non cancelli il movimento.
+
+`e.atk` (0,30 s) viene armato quando il nemico colpisce in mischia, quando scaglia un proiettile e
+quando un campione carica; `drawEnemy` sceglie il frame dalla fase della stoccata. Fogli:
+`assets/enemies/<id>_atk.png` (256x64, 384x96 per gli elite), 60 KB. Benchmark:
+`docs/art/bench-enemy-atk.png`.
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -444,6 +471,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. P1.3 curva dei frammenti rifatta sopra i nuovi costi (Paragon e talenti profondi).
-2. AF06: fogli di attacco per nemici e campioni.
-3. W07: eventi dinamici di mondo (altari, mercante errante, ondate speciali).
+1. W07: eventi dinamici di mondo (altari, mercante errante, ondate speciali).
+2. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
+3. P2.3: audio per mondo.

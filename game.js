@@ -1876,6 +1876,7 @@
   var $ovLevel = document.getElementById('ov-level');
   var $ovBest = document.getElementById('ov-best');
   var $ovShards = document.getElementById('ov-shards');
+  var $ovShardsNote = document.getElementById('ov-shards-note');
   var $hubShards = document.getElementById('hub-shards');
 
   var W = 320, H = 560, DPR = 1;
@@ -2637,6 +2638,11 @@
     musicStage(S.stage);
   }
 
+  function runReward(kills, seconds, win, stage) {
+    var base = kills / 6 + seconds / 5 + (stage || 0) * 25 + (win ? 80 : 0);
+    return Math.max(1, Math.round(base * metaMods().greed));
+  }
+
   function endRun(win) {
     S.mode = win ? 'win' : 'over';
     musicStop();
@@ -2649,9 +2655,20 @@
     joystick.active = false;
     joystick.id = null;
     var survived = Math.min(S.t, RUN_TIME);
-    var gain = Math.round((S.kills / 8 + S.t / 6 + (win ? 60 : 0)) * metaMods().greed);
+    var gain = runReward(S.kills, survived, win, S.stage);
     meta.shards += gain;
     S.lastGain = gain;
+    if ($ovShardsNote) {
+      var parts = [];
+      var fromKills = Math.round(S.kills / 6 * metaMods().greed);
+      var fromTime = Math.round(survived / 5 * metaMods().greed);
+      var fromDepth = Math.round((S.stage || 0) * 25 * metaMods().greed);
+      if (fromKills) { parts.push(fromKills + ' da uccisioni'); }
+      if (fromTime) { parts.push(fromTime + ' da tempo'); }
+      if (fromDepth) { parts.push(fromDepth + ' da profondita'); }
+      if (win) { parts.push('80 per la vittoria'); }
+      $ovShardsNote.textContent = parts.join(' \u00b7 ');
+    }
     saveMeta();
     if (survived > best) {
       best = survived;
@@ -3137,7 +3154,7 @@
       e.chargeT -= dt;
       e.x += e.chargeVx * dt;
       e.y += e.chargeVy * dt;
-      if (d < e.r + 22) { hurtPlayer(e.chargeDmg); e.chargeT = 0; }
+      if (d < e.r + 22) { e.atk = ENEMY_ATK.hold; hurtPlayer(e.chargeDmg, e); e.chargeT = 0; }
       return;
     }
 
@@ -3462,6 +3479,7 @@
       var e = enemies[i];
       if (e.dead) { continue; }
       if (e.flash > 0) { e.flash -= dt; }
+      if (e.atk > 0) { e.atk -= dt; }
       if (e.rx) { e.rx *= 0.82; e.ry *= 0.82; if (Math.abs(e.rx) < 0.1) { e.rx = 0; e.ry = 0; } }
       var dx = px - e.x, dy = py - e.y;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -3484,6 +3502,7 @@
         e.shootCd -= dt;
         if (e.shootCd <= 0 && d < 560) {
           e.shootCd = rand(4.4, 5.6);
+          e.atk = ENEMY_ATK.hold;
           eproj.push({ x: e.x, y: e.y, vx: (dx / d) * 128, vy: (dy / d) * 128, r: 6, dmg: e.dmg, life: 4 });
         }
       } else {
@@ -3534,6 +3553,7 @@
 
       if (d < e.r + P.r && P.invuln <= 0) {
         _dbg.contact++;
+        e.atk = ENEMY_ATK.hold;
         hurtPlayer(e.dmg * (1 + S.t / 1000), e);
         if (S.mode !== 'play') { return; }
       }
@@ -4241,6 +4261,11 @@
         var cframe = CHAMP_ANIM.frame[e.champion] || 192;
         var ccol = Math.floor(S.t * CHAMP_ANIM.fps + (e.wob || 0)) % CHAMP_ANIM.cols;
         g2.drawImage(anim, ccol * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+      } else if (!flat && !e.boss && e.atk > 0 && atkReady[e.art]) {
+        var acol = Math.min(ENEMY_ATK.cols - 1,
+          Math.floor((ENEMY_ATK.hold - e.atk) / ENEMY_ATK.hold * ENEMY_ATK.cols));
+        g2.drawImage(atkImg[e.art], acol * photo.width, 0, photo.width, photo.height,
+          pox, poy, pw, ph);
       } else if (!flat && !e.boss && walkReady[e.art]) {
         var wcol = Math.floor(S.t * ENEMY_WALK.fps + (e.wob || 0)) % ENEMY_WALK.cols;
         g2.drawImage(walkImg[e.art], wcol * photo.width, 0, photo.width, photo.height,
@@ -5743,6 +5768,28 @@
     priest: 1, huntress: 1, knight: 1, paladin: 1, treant: 1, elemental: 1
   } };
   var walkImg = {}, walkReady = {};
+
+  var ENEMY_ATK = { cols: 4, fps: 9, hold: 0.30 };
+  var atkImg = {}, atkReady = {};
+
+  function preloadAtkArt() {
+    if (typeof Image === 'undefined') { return; }
+    var keys = Object.keys(ENEMY_WALK.keys);
+    var next = function (i) {
+      if (i >= keys.length) { return; }
+      var k = keys[i];
+      var im = new Image();
+      im.onload = function () {
+        if (!im.width || !im.height) { return next(i + 1); }
+        atkImg[k] = im;
+        atkReady[k] = true;
+        next(i + 1);
+      };
+      im.onerror = function () { next(i + 1); };
+      im.src = 'assets/enemies/' + k + '_atk.png';
+    };
+    next(0);
+  }
 
   function preloadWalkArt() {
     if (typeof Image === 'undefined') { return; }
@@ -7722,6 +7769,7 @@
     preloadEnemyArt();
     preloadChampAnim();
     preloadWalkArt();
+    preloadAtkArt();
     preloadUiArt();
     preloadWeaponIcons();
     preloadHeroArt();
@@ -7780,6 +7828,17 @@
           }) };
       },
       buyParagon: function () { return paragonBuy(); },
+      runReward: function (kills, seconds, win, stage) {
+        return runReward(kills, seconds, win, stage || 0);
+      },
+      talentBill: function () {
+        var total = 0;
+        for (var id in META_TALENTS) {
+          var t = META_TALENTS[id];
+          for (var i = 0; i < t.cost.length; i++) { total += t.cost[i]; }
+        }
+        return total;
+      },
       pickParagonPerk: function (id) { return paragonPick(id); },
       gear: function () {
         var out = [];
@@ -7843,6 +7902,16 @@
         return out;
       },
       stubChampAnim: function (k, w, h) { champAnimImg[k] = { width: w, height: h }; champAnimReady[k] = true; },
+      atkArt: function () {
+        var out = {};
+        for (var k in ENEMY_WALK.keys) {
+          out[k] = { file: 'assets/enemies/' + k + '_atk.png',
+            cols: ENEMY_ATK.cols, fps: ENEMY_ATK.fps, ready: !!atkReady[k] };
+        }
+        return out;
+      },
+      stubAtk: function (k, w, h) { atkImg[k] = { width: w, height: h }; atkReady[k] = true; },
+      strike: function (e) { if (e) { e.atk = ENEMY_ATK.hold; } return e ? e.atk : 0; },
       walkArt: function () {
         var out = {};
         for (var k in ENEMY_WALK.keys) {
