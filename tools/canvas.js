@@ -81,6 +81,7 @@ function Ctx(canvas) {
   this.lineWidth = 1;
   this.globalAlpha = 1;
   this.imageSmoothingEnabled = false;
+  this.globalCompositeOperation = 'source-over';
   this.font = '10px sans-serif';
   this.textAlign = 'left';
   this.path = [];
@@ -282,6 +283,27 @@ Ctx.prototype.fillRect = function (x, y, w, h) {
   if (axisAligned) {
     const cv = this.canvas;
     const data = cv.getData();
+    if (this.globalCompositeOperation === 'source-in') {
+      const col = parseColor(this.fillStyle);
+      const x0 = Math.max(0, Math.round(Math.min(p[0][0], p[2][0])));
+      const x1 = Math.min(cv.width, Math.round(Math.max(p[0][0], p[2][0])));
+      const y0 = Math.max(0, Math.round(Math.min(p[0][1], p[2][1])));
+      const y1 = Math.min(cv.height, Math.round(Math.max(p[0][1], p[2][1])));
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * cv.width + xx) * 4;
+          if (data[i + 3] > 0) {
+            data[i] = col[0];
+            data[i + 1] = col[1];
+            data[i + 2] = col[2];
+            data[i + 3] = Math.round(data[i + 3] * this.globalAlpha);
+          } else {
+            data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 0;
+          }
+        }
+      }
+      return;
+    }
     const col = parseColor(this.fillStyle);
     const alpha = this.globalAlpha;
     const x0 = Math.max(0, Math.round(Math.min(p[0][0], p[2][0])));
@@ -329,6 +351,9 @@ Ctx.prototype.drawImage = function (img) {
   } else if (arguments.length >= 9) {
     sx = arguments[1]; sy = arguments[2]; sw = arguments[3]; sh = arguments[4];
     dx = arguments[5]; dy = arguments[6]; dw = arguments[7]; dh = arguments[8];
+  }
+  for (const v of [sx, sy, sw, sh, dx, dy, dw, dh]) {
+    if (!Number.isFinite(v)) { throw new Error('drawImage with a non-finite argument: ' + [sx, sy, sw, sh, dx, dy, dw, dh].join(',')); }
   }
   const cvs = img && img._canvas ? img._canvas : img;
   const src = cvs && cvs.getData ? cvs.getData() : null;
