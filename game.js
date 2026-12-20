@@ -3984,9 +3984,8 @@
     var bw = Math.min(AW - 46, 96);
     var bx = Math.round((AW - bw) / 2) + 4;
     var by = 20;
-    var art = enemyCanvas[e.art];
+    var art = enemyPhoto(e.art) || enemyCanvas[e.art];
     if (art) {
-      var a = ENEMY_ART[e.art];
       g2.fillStyle = 'rgba(8,6,16,0.82)';
       g2.fillRect(bx - 22, by - 3, 20, 26);
       g2.drawImage(art, bx - 21, by - 3, 18, 24);
@@ -4499,7 +4498,7 @@
       g2.fillRect(0, byy + 1, AW, bandH - 2);
       g2.globalAlpha = bA;
 
-      var bArt = enemyCanvas[bi.art];
+      var bArt = enemyPhoto(bi.art) || enemyCanvas[bi.art];
       var bTx = 8;
       if (bArt) {
         g2.fillStyle = 'rgba(0,0,0,0.55)';
@@ -4998,7 +4997,8 @@
     kirintor: 'assets/enemies/kirintor.png',
     druid: 'assets/enemies/druid.png',
     priest: 'assets/enemies/priest.png',
-    huntress: 'assets/enemies/huntress.png'
+    huntress: 'assets/enemies/huntress.png',
+    maiev: 'assets/enemies/maiev.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};

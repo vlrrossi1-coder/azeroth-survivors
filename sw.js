@@ -1,10 +1,11 @@
-const CACHE = 'azeroth-survivors-v29';
+const CACHE = 'azeroth-survivors-v30';
 const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', './hero.png',
   './assets/sprites/hero_illidan.png', './assets/sprites/hero_illidan_96.png',
   './assets/sprites/hero_illidan_62.png', './assets/npc/lichking.png', './assets/npc/garrosh.png',
   './assets/enemies/footman.png', './assets/enemies/grunt.png',
   './assets/enemies/sentinel.png', './assets/enemies/rifleman.png', './assets/enemies/kirintor.png',
   './assets/enemies/druid.png', './assets/enemies/priest.png', './assets/enemies/huntress.png',
+  './assets/enemies/maiev.png',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
