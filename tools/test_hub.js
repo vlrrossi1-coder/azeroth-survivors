@@ -36,6 +36,44 @@ for (const st of dbg.stations) {
     dbg.hub.near ? dbg.hub.near.id : 'none');
 }
 
+console.log('tapping the props');
+for (const st of dbg.stations) {
+  walkTo(h, st.ax, 768);
+  walkTo(h, st.x, st.y + 46);
+  const cx = (st.x - dbg.hub.cx) * 2;
+  const cy = (st.y - 24 - dbg.hub.cy) * 2;
+  h.pd(cx, cy, 1);
+  h.pu(cx, cy, 1);
+  h.step(1000 / 60);
+  ok('tap opens ' + st.id, dbg.S.mode === 'station' && dbg.hub.open === st.id,
+    dbg.S.mode + '/' + (dbg.hub.open || '-'));
+  dbg.closeStation();
+  h.step(1000 / 60);
+}
+
+console.log('tap after closing');
+walkTo(h, dbg.stations[0].ax, 768);
+walkTo(h, dbg.stations[0].x, dbg.stations[0].y + 46);
+for (let pass = 0; pass < 2; pass++) {
+  const st = dbg.stations[0];
+  const cx = (st.x - dbg.hub.cx) * 2;
+  const cy = (st.y - 24 - dbg.hub.cy) * 2;
+  h.pd(cx, cy, 1);
+  h.pu(cx, cy, 1);
+  h.step(1000 / 60);
+  ok('the nearest station opens again after a close, pass ' + (pass + 1),
+    dbg.S.mode === 'station' && dbg.hub.open === st.id, dbg.S.mode + '/' + (dbg.hub.open || '-'));
+  dbg.closeStation();
+  for (let i = 0; i < 30; i++) { h.step(1000 / 60); }
+}
+
+console.log('tap on empty ground');
+const modeBefore = dbg.S.mode;
+h.pd(60, 740, 1);
+h.pu(60, 740, 1);
+h.step(1000 / 60);
+ok('tapping the floor does not open a sheet', dbg.S.mode === modeBefore && !dbg.hub.open, dbg.S.mode);
+
 console.log('station sheets');
 for (const id of ['forge', 'armory', 'fountain', 'codex', 'gate']) {
   dbg.openStation(id);
