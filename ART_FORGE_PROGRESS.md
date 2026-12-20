@@ -378,6 +378,37 @@ gambali, stivali, cintura, tabarro, ognuno con un bonus diverso, piu due **set b
 (+20 vita; +5% danno e -5% danni). I pezzi si salvano in `meta.gear`, entrano in `metaMods()` e
 sopravvivono al caricamento di un salvataggio vecchio (senza il campo, parte vuoto).
 
+## R1 — P1: Paragon infinito e talenti profondi (chiusa)
+
+**Paragon del Traditore** (Fontana, sopra i talenti). Grado senza tetto: costo `140 x 1,15^grado`,
+ogni grado da **+1% danno e +0,5% area**, e **una scelta di perk ogni 5 gradi**. Sei perk
+perpetui, cinque livelli ciascuno: Furia Perpetua (+4% danno), Vigore Perpetuo (+15 vita), Passo
+Infinito (+3% movimento), Mano Celere (+3% attacco), Sete d'Oro (+6% frammenti), Occhio del
+Traditore (+2% critico). Lo stato vive in `meta.paragon` (`grade`, `perks`, `pending`), quindi le
+scelte non spese restano in sospeso anche chiudendo il gioco.
+
+| Grado | Costo | Danno cumulato |
+| --- | --- | --- |
+| 1 | 161 | +1% |
+| 10 | 566 | +10% |
+| 20 | 2290 | +20% |
+| 30 | 9266 | +30% |
+
+**Talenti a 72 livelli.** Le sei statistiche passano da 5 a **8 livelli** (costi fino a 530) e
+arrivano **sei nodi meccanici** in due nuovi gradi del ramo:
+
+| Nodo | Grado | Max | Cosa fa davvero |
+| --- | --- | --- | --- |
+| Esecuzione | IV (12 talenti) | 3 | +25% danno sotto il 25% di vita del bersaglio |
+| Spine | IV | 3 | chi ti colpisce da vicino subisce 8 danni per livello |
+| Sanguisuga | IV | 3 | +1 vita per uccisione, per livello |
+| Predatore | V (22 talenti) | 3 | +10% danno a campioni ed elite |
+| Risonanza | V | 2 | +1 perforazione e +8% area per livello |
+| Giocatore | V | 3 | +2% critico e +15% danno critico per livello |
+
+I nodi non sono percentuali travestite: Esecuzione cambia il breakpoint di un bersaglio quasi
+morto, Spine punisce chi ti sta addosso, Risonanza cambia quanti nemici attraversa un proiettile.
+
 ## Performance misurata
 
 `node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
@@ -413,7 +444,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. P1.1 Paragon del Traditore: grado infinito persistente, perk scelto ogni 5 gradi.
-2. P1.2 Talenti a 8 livelli + 6 nodi meccanici (~70 livelli).
-3. P1.3 curva dei frammenti rifatta sopra i nuovi costi.
-4. Poi AF06 (fogli di attacco) e W07 (eventi di mondo).
+1. P1.3 curva dei frammenti rifatta sopra i nuovi costi (Paragon e talenti profondi).
+2. AF06: fogli di attacco per nemici e campioni.
+3. W07: eventi dinamici di mondo (altari, mercante errante, ondate speciali).

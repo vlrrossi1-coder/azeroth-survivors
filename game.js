@@ -1930,19 +1930,45 @@
 
   var META_KEY = 'azeroth.meta.v1';
   var META_TALENTS = {
-    vigor: { name: 'Vigore', icon: 'vitality', tier: 0, max: 5, desc: '+12 vita massima', cost: [30, 60, 100, 150, 220] },
-    force: { name: 'Furia', icon: 'might', tier: 0, max: 5, desc: '+6% danno', cost: [40, 70, 110, 160, 230] },
-    alacrity: { name: 'Alacrita', icon: 'haste', tier: 1, max: 5, desc: '+4% velocita attacco', cost: [40, 70, 110, 160, 230] },
-    swift: { name: 'Prestanza', icon: 'velocity', tier: 1, max: 5, desc: '+3% movimento', cost: [25, 50, 80, 120, 170] },
-    hunger: { name: 'Fame', icon: 'magnet', tier: 2, max: 5, desc: '+15% raccolta XP', cost: [25, 50, 80, 120, 170] },
-    greed: { name: 'Cupidigia', icon: 'shard', tier: 2, max: 5, desc: '+10% frammenti', cost: [35, 65, 100, 150, 210] },
-    keen: { name: 'Occhio Critico', icon: 'might', tier: 1, max: 3, mech: true,
-      desc: '+3% probabilità di critico', cost: [80, 140, 220] },
+    vigor: { name: 'Vigore', icon: 'vitality', tier: 0, max: 8, desc: '+12 vita massima',
+      cost: [30, 60, 100, 150, 220, 300, 400, 520] },
+    force: { name: 'Furia', icon: 'might', tier: 0, max: 8, desc: '+6% danno',
+      cost: [40, 70, 110, 160, 230, 310, 410, 530] },
+    alacrity: { name: 'Alacrita', icon: 'haste', tier: 1, max: 8, desc: '+4% velocita attacco',
+      cost: [40, 70, 110, 160, 230, 310, 410, 530] },
+    swift: { name: 'Prestanza', icon: 'velocity', tier: 1, max: 8, desc: '+3% movimento',
+      cost: [25, 50, 80, 120, 170, 240, 330, 440] },
+    hunger: { name: 'Fame', icon: 'magnet', tier: 2, max: 8, desc: '+15% raccolta XP',
+      cost: [25, 50, 80, 120, 170, 240, 330, 440] },
+    greed: { name: 'Cupidigia', icon: 'shard', tier: 2, max: 8, desc: '+10% frammenti',
+      cost: [35, 65, 100, 150, 210, 280, 370, 480] },
+    keen: { name: 'Occhio Critico', icon: 'might', tier: 1, max: 5, mech: true,
+      desc: '+3% probabilita di critico', cost: [80, 140, 220, 320, 450] },
     revenge: { name: 'Vendetta', icon: 'shadow', tier: 2, max: 1, mech: true,
-      desc: 'Dopo aver subito un colpo, il successivo è un critico garantito', cost: [250] },
+      desc: 'Dopo aver subito un colpo, il successivo e un critico garantito', cost: [250] },
     secondwind: { name: 'Ultima Risorsa', icon: 'vitality', tier: 2, max: 1, mech: true,
-      desc: 'Una volta per corsa sopravvivi a un colpo letale con 1 vita', cost: [400] }
+      desc: 'Una volta per corsa sopravvivi a un colpo letale con 1 vita', cost: [400] },
+    execute: { name: 'Esecuzione', icon: 'whirlwind', tier: 3, max: 3, mech: true,
+      desc: '+25% danno ai nemici sotto il 25% di vita', cost: [220, 340, 480] },
+    thorns: { name: 'Spine', icon: 'armor', tier: 3, max: 3, mech: true,
+      desc: 'Chi ti colpisce da vicino subisce 8 danni per livello', cost: [200, 320, 460] },
+    leech: { name: 'Sanguisuga', icon: 'regen', tier: 3, max: 3, mech: true,
+      desc: 'Recuperi 1 vita per ogni uccisione, per livello', cost: [240, 380, 540] },
+    hunter: { name: 'Predatore', icon: 'movement', tier: 4, max: 3, mech: true,
+      desc: '+10% danno a campioni ed elite per livello', cost: [260, 400, 560] },
+    resonance: { name: 'Risonanza', icon: 'area', tier: 4, max: 2, mech: true,
+      desc: '+1 perforazione e +8% area per livello', cost: [300, 460] },
+    gambler: { name: 'Giocatore', icon: 'strength', tier: 4, max: 3, mech: true,
+      desc: '+2% critico e +15% danno critico per livello', cost: [320, 480, 660] }
   };
+  var TALENT_TIERS = [
+    { label: 'I', ids: ['vigor', 'force'], need: 0 },
+    { label: 'II', ids: ['alacrity', 'swift', 'keen'], need: 2 },
+    { label: 'III', ids: ['hunger', 'greed', 'revenge', 'secondwind'], need: 2 },
+    { label: 'IV', ids: ['execute', 'thorns', 'leech'], need: 12 },
+    { label: 'V', ids: ['hunter', 'resonance', 'gambler'], need: 22 }
+  ];
+
   var GEAR = {
     helm: { name: 'Elmo del Lupo', icon: 'vitality', cost: 90,
       mods: { hp: 10 }, desc: '+10 vita massima' },
@@ -1950,7 +1976,7 @@
       mods: { dmg: 0.02 }, desc: '+2% danno' },
     chest: { name: 'Petto del Signore della Guerra', icon: 'armor', cost: 160,
       mods: { hp: 18 }, desc: '+18 vita massima' },
-    bracers: { name: 'Bracciali di ferro', icon: 'haste', cost: 140,
+    bracers: { name: 'Bracciali di Ferro', icon: 'haste', cost: 140,
       mods: { haste: 0.04 }, desc: '+4% velocita attacco' },
     legs: { name: 'Gambali del Massacro', icon: 'velocity', cost: 130,
       mods: { speed: 0.03 }, desc: '+3% movimento' },
@@ -1990,11 +2016,71 @@
     return out;
   }
 
-  var TALENT_TIERS = [
-    { label: 'I', ids: ['vigor', 'force'], need: 0 },
-    { label: 'II', ids: ['alacrity', 'swift', 'keen'], need: 2 },
-    { label: 'III', ids: ['hunger', 'greed', 'revenge', 'secondwind'], need: 2 }
-  ];
+  var PARAGON_PERKS = {
+    fury: { name: 'Furia Perpetua', icon: 'might', max: 5, mods: { dmg: 0.04 }, desc: '+4% danno' },
+    vigor: { name: 'Vigore Perpetuo', icon: 'vitality', max: 5, mods: { hp: 15 }, desc: '+15 vita massima' },
+    swift: { name: 'Passo Infinito', icon: 'velocity', max: 5, mods: { speed: 0.03 }, desc: '+3% movimento' },
+    haste: { name: 'Mano Celere', icon: 'haste', max: 5, mods: { haste: 0.03 }, desc: '+3% velocita attacco' },
+    greed: { name: 'Sete d_Oro', icon: 'shard', max: 5, mods: { greed: 0.06 }, desc: '+6% frammenti' },
+    keen: { name: 'Occhio del Traditore', icon: 'shadow', max: 5, mods: { crit: 0.02 }, desc: '+2% critico' }
+  };
+  var PARAGON_ORDER = ['fury', 'vigor', 'swift', 'haste', 'greed', 'keen'];
+  var PARAGON_BASE = 140;
+  var PARAGON_STEP = 1.15;
+  var PARAGON_PERK_EVERY = 5;
+
+  function paragonState() {
+    if (!meta.paragon || typeof meta.paragon !== 'object') {
+      meta.paragon = { grade: 0, perks: {}, pending: 0 };
+    }
+    if (!meta.paragon.perks || typeof meta.paragon.perks !== 'object') { meta.paragon.perks = {}; }
+    return meta.paragon;
+  }
+
+  function paragonCost() {
+    var g = paragonState().grade;
+    return Math.round(PARAGON_BASE * Math.pow(PARAGON_STEP, g));
+  }
+
+  function paragonMods(out) {
+    var st = paragonState();
+    out.dmg = (out.dmg || 0) + 0.01 * st.grade;
+    out.area = (out.area || 0) + 0.005 * st.grade;
+    for (var id in st.perks) {
+      var perk = PARAGON_PERKS[id];
+      if (!perk) { continue; }
+      var lv = st.perks[id] || 0;
+      for (var k in perk.mods) { out[k] = (out[k] || 0) + perk.mods[k] * lv; }
+    }
+    return out;
+  }
+
+  function paragonPerkRoom(id) {
+    var perk = PARAGON_PERKS[id];
+    if (!perk) { return 0; }
+    return Math.max(0, perk.max - (paragonState().perks[id] || 0));
+  }
+
+  function paragonBuy() {
+    var st = paragonState();
+    var cost = paragonCost();
+    if (meta.shards < cost) { return false; }
+    meta.shards -= cost;
+    st.grade += 1;
+    if (st.grade % PARAGON_PERK_EVERY === 0) { st.pending = (st.pending || 0) + 1; }
+    saveMeta();
+    return true;
+  }
+
+  function paragonPick(id) {
+    var st = paragonState();
+    if (!st.pending || st.pending <= 0) { return false; }
+    if (paragonPerkRoom(id) <= 0) { return false; }
+    st.perks[id] = (st.perks[id] || 0) + 1;
+    st.pending -= 1;
+    saveMeta();
+    return true;
+  }
 
   var RACK = {
     glaive: { name: 'Warglaive di Azzinoth', rarity: 'legendary', ability: 'glaive', icon: 'wglaive',
@@ -2037,6 +2123,7 @@
   var ARM_MAX = 10;
   var SAVE_VERSION = 3;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
+    paragon: { grade: 0, perks: {}, pending: 0 },
     unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
   var saveBroken = false;
 
@@ -2048,6 +2135,7 @@
 
   function sanitizeMeta(raw) {
     var out = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
+      paragon: { grade: 0, perks: {}, pending: 0 },
       unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
     if (!raw || typeof raw !== 'object') { return out; }
     out.shards = clampInt(raw.shards, 0, 99999999);
@@ -2057,6 +2145,16 @@
       for (var tid in META_TALENTS) {
         var lvl = clampInt(raw.talents[tid] || 0, 0, META_TALENTS[tid].max);
         if (lvl > 0) { out.talents[tid] = lvl; }
+      }
+    }
+    if (raw.paragon && typeof raw.paragon === 'object') {
+      out.paragon.grade = clampInt(raw.paragon.grade, 0, 9999);
+      out.paragon.pending = clampInt(raw.paragon.pending, 0, 9999);
+      if (raw.paragon.perks && typeof raw.paragon.perks === 'object') {
+        for (var pid in PARAGON_PERKS) {
+          var plv = clampInt(raw.paragon.perks[pid] || 0, 0, PARAGON_PERKS[pid].max);
+          if (plv > 0) { out.paragon.perks[pid] = plv; }
+        }
       }
     }
     if (raw.gear && typeof raw.gear === 'object') {
@@ -2188,16 +2286,19 @@
   function metaMods() {
     var t = meta.talents || {};
     var gear = gearMods({});
+    var para = paragonMods({});
     return {
-      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0) + boonSum('dmg') + (gear.dmg || 0),
-      hp: 10 * meta.armor + 12 * (t.vigor || 0) + boonSum('hp') + (gear.hp || 0),
+      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0) + boonSum('dmg') +
+        (gear.dmg || 0) + (para.dmg || 0),
+      hp: 10 * meta.armor + 12 * (t.vigor || 0) + boonSum('hp') + (gear.hp || 0) + (para.hp || 0),
       armor: Math.min(0.45, 0.02 * meta.armor + boonSum('armor') + (gear.armor || 0)),
-      haste: 1 + 0.04 * (t.alacrity || 0) + (gear.haste || 0),
-      speed: 1 + 0.03 * (t.swift || 0) + boonSum('speed') + (gear.speed || 0),
+      haste: 1 + 0.04 * (t.alacrity || 0) + (gear.haste || 0) + (para.haste || 0),
+      speed: 1 + 0.03 * (t.swift || 0) + boonSum('speed') + (gear.speed || 0) + (para.speed || 0),
       magnet: 1 + 0.15 * (t.hunger || 0) + (gear.magnet || 0),
-      greed: 1 + 0.10 * (t.greed || 0) + (gear.greed || 0),
-      crit: boonSum('crit') + (gear.crit || 0),
-      area: 1 + boonSum('area') + (gear.area || 0),
+      greed: 1 + 0.10 * (t.greed || 0) + (gear.greed || 0) + (para.greed || 0),
+      crit: boonSum('crit') + (gear.crit || 0) + (para.crit || 0),
+      area: (1 + boonSum('area') + (gear.area || 0) + (para.area || 0)) *
+        (1 + 0.08 * ((t.resonance || 0))),
       regen: boonSum('regen') + (gear.regen || 0)
     };
   }
@@ -2446,9 +2547,11 @@
     P.armor = Math.min(0.6, 0.07 * (p.armor || 0) + mm.armor);
     P.xpMul = 1 + 0.12 * (p.wisdom || 0);
     P.regen = 0.35 + 0.7 * (p.regen || 0) + mm.regen;
-    P.crit = Math.min(0.60, 0.06 + 0.02 * (p.might || 0) + 0.015 * ((meta.talents && meta.talents.force) || 0) +
-      0.03 * ((meta.talents && meta.talents.keen) || 0) + mm.crit);
-    P.critMul = 2.0 + (P.sigCritMul || 0);
+    var tal = meta.talents || {};
+    P.crit = Math.min(0.60, 0.06 + 0.02 * (p.might || 0) + 0.015 * (tal.force || 0) +
+      0.03 * (tal.keen || 0) + 0.02 * (tal.gambler || 0) + mm.crit);
+    P.critMul = 2.0 + (P.sigCritMul || 0) + 0.15 * (tal.gambler || 0);
+    P.tPierce = tal.resonance || 0;
     P.sigArea = 1;
     P.sigChain = 0;
     P.sigPierce = 0;
@@ -2699,6 +2802,13 @@
       S.hitstop = Math.max(S.hitstop, 0.03);
       if (!S.shakeOff) { S.shake = Math.max(S.shake, 3.5); }
     }
+    var tl = meta.talents || {};
+    if ((tl.hunter || 0) > 0 && (e.boss || e.elite)) {
+      dmg *= 1 + 0.10 * tl.hunter;
+    }
+    if ((tl.execute || 0) > 0 && e.maxHp > 0 && e.hp / e.maxHp < 0.25) {
+      dmg *= 1 + 0.25 * tl.execute;
+    }
     if (e.type === 'champion') {
       var cap = Math.max(1, e.maxHp * 0.03);
       if (dmg > cap) { dmg = cap; }
@@ -2751,6 +2861,11 @@
     if (e.dead) { return; }
     e.dead = true;
     S.kills++;
+    var leech = (meta.talents && meta.talents.leech) || 0;
+    if (leech > 0 && P.hp > 0) {
+      P.hp = Math.min(P.maxHp, P.hp + leech);
+      if (P.hp > P.maxHp) { P.hp = P.maxHp; }
+    }
     S.deadFlag = true;
     addDeathFx(e);
     addParticle(e.x, e.y, e.col, e.boss ? 300 : 150, e.boss ? 40 : 8);
@@ -2810,8 +2925,12 @@
     }
   }
 
-  function hurtPlayer(dmg) {
+  function hurtPlayer(dmg, src) {
     if (P.invuln > 0 || S.mode !== 'play') { return; }
+    var thorns = (meta.talents && meta.talents.thorns) || 0;
+    if (thorns > 0 && src && !src.dead) {
+      damageEnemy(src, 8 * thorns, P.x, P.y, 'physical');
+    }
     var d = Math.max(1, Math.round(dmg * (1 - P.armor)));
     if (P.hp - d <= 0 && (meta.talents.secondwind || 0) > 0 && !S.usedStand) {
       S.usedStand = true;
@@ -3172,7 +3291,8 @@
       for (i = 0; i < n; i++) {
         a = ang + (i - (n - 1) / 2) * 0.24;
         proj.push({ kind: 'shadow', x: P.x, y: P.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
-          r: 9 * am, dmg: dmg, pierce: 2 + Math.floor(lvl / 2) + (P.sigPierce || 0), life: 1.3, hit: [],
+          r: 9 * am, dmg: dmg, pierce: 2 + Math.floor(lvl / 2) + (P.sigPierce || 0) + (P.tPierce || 0),
+          life: 1.3, hit: [],
           col: '#b58bff', evo: evo });
       }
       wpnSfx('shadow');
@@ -3414,7 +3534,7 @@
 
       if (d < e.r + P.r && P.invuln <= 0) {
         _dbg.contact++;
-        hurtPlayer(e.dmg * (1 + S.t / 1000));
+        hurtPlayer(e.dmg * (1 + S.t / 1000), e);
         if (S.mode !== 'play') { return; }
       }
     }
@@ -7189,6 +7309,38 @@
       }
       $stBody.appendChild(stNote(setTxt));
     } else if (id === 'fountain') {
+      var pst = paragonState();
+      $stBody.appendChild(stSection('PARAGON DEL TRADITORE · GRADO INFINITO'));
+      var parGrid = document.createElement('div');
+      parGrid.className = 'grid2';
+      parGrid.appendChild(shopRow('evo_glaive', 'Paragon grado ' + pst.grade,
+        '+' + pst.grade + '% danno, +' + Math.round(pst.grade * 0.5) + '% area',
+        0, 0, paragonCost(), function () { paragonBuy(); }, meta.shards < paragonCost()));
+      if (pst.pending > 0) {
+        parGrid.appendChild(shopRow('shard', 'Perk da scegliere',
+          'Hai ' + pst.pending + ' scelta/e in sospeso', pst.pending, pst.pending, 0,
+          function () { }, true));
+      } else {
+        var toNext = PARAGON_PERK_EVERY - (pst.grade % PARAGON_PERK_EVERY);
+        parGrid.appendChild(shopRow('shard', 'Prossimo perk',
+          'Tra ' + toNext + ' grado/i', 0, 0, 0, function () { }, true));
+      }
+      $stBody.appendChild(parGrid);
+      if (pst.pending > 0) {
+        $stBody.appendChild(stSection('SCEGLI IL PERK · NE RESTANO ' + pst.pending));
+        var perkGrid = document.createElement('div');
+        perkGrid.className = 'grid3';
+        for (var pk = 0; pk < PARAGON_ORDER.length; pk++) {
+          (function (pid) {
+            var perk = PARAGON_PERKS[pid];
+            var lv = (paragonState().perks || {})[pid] || 0;
+            var room = paragonPerkRoom(pid);
+            perkGrid.appendChild(shopRow(perk.icon, perk.name, perk.desc, lv, perk.max,
+              room > 0 ? 0 : -1, function () { paragonPick(pid); }, room <= 0));
+          })(PARAGON_ORDER[pk]);
+        }
+        $stBody.appendChild(perkGrid);
+      }
       $stBody.appendChild(stSection('TALENTI · RESTANO DOPO LA MORTE'));
       var talGrid = document.createElement('div');
       talGrid.className = 'grid3';
@@ -7214,6 +7366,7 @@
       $stBody.appendChild(stStat('Danno permanente', '+' + Math.round((metaMods().dmg - 1) * 100) + '%'));
       $stBody.appendChild(stStat('Armatura permanente', '-' + Math.round(metaMods().armor * 100) + '% danni'));
       $stBody.appendChild(stStat('Ferro indossato', gearCount() + ' / 8'));
+      $stBody.appendChild(stStat('Paragon', 'grado ' + paragonState().grade));
       $stBody.appendChild(stStat('Talenti comprati', talentCount() + ' / ' + talentMax()));
       $stBody.appendChild(stStat('Record', fmtTime(best)));
       $stBody.appendChild(stNote('Frammenti: <b>' + meta.shards + '</b>. Li guadagni uccidendo e sopravvivendo, li spendi qui.'));
@@ -7597,6 +7750,37 @@
       },
       weapons: function () { return WEAPONS; },
       stationFit: function () { return fitStation(); },
+      talents: function () {
+        var out = [];
+        for (var id in META_TALENTS) {
+          var t = META_TALENTS[id];
+          out.push({ id: id, name: t.name, max: t.max, tier: t.tier,
+            cost: t.cost.slice(), level: (meta.talents || {})[id] || 0, mech: !!t.mech });
+        }
+        return out;
+      },
+      tiers: function () { return TALENT_TIERS; },
+      buyTalent: function (id) {
+        var t = META_TALENTS[id];
+        if (!t) { return false; }
+        meta.talents = meta.talents || {};
+        var lv = meta.talents[id] || 0;
+        if (lv >= t.max) { return false; }
+        meta.talents[id] = lv + 1;
+        return true;
+      },
+      paragon: function () {
+        var st = paragonState();
+        return { grade: st.grade, pending: st.pending || 0, cost: paragonCost(),
+          perks: st.perks || {},
+          every: PARAGON_PERK_EVERY, base: PARAGON_BASE, step: PARAGON_STEP,
+          list: PARAGON_ORDER.map(function (id) {
+            return { id: id, name: PARAGON_PERKS[id].name, max: PARAGON_PERKS[id].max,
+              room: paragonPerkRoom(id) };
+          }) };
+      },
+      buyParagon: function () { return paragonBuy(); },
+      pickParagonPerk: function (id) { return paragonPick(id); },
       gear: function () {
         var out = [];
         for (var i = 0; i < GEAR_ORDER.length; i++) {
