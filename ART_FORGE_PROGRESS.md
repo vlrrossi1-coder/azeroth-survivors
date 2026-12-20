@@ -157,6 +157,13 @@ Particelle e glow procedurali, nessun asset dedicato.
 Tessere e griglie fatte, ma senza cornici e texture proprie: le icone nuove di AF05 guideranno
 il resto.
 
+## Performance misurata
+
+`node tools/stress.js` scrive `docs/PERF.md`; `tools/test_perf.js` lo verifica a ogni push. Il campo si
+ferma a 280 nemici e il costo passa da 9.7 ms (vuoto) a 13.4 ms (280 nemici): crescita lineare, nessun
+collo di bottiglia quadratico, zero eccezioni del loop. I numeri sono CPU su canvas mock: il frame time
+su iPhone va misurato a mano.
+
 ## AF10 — QA artistica
 
 | Strumento | Cosa fa |

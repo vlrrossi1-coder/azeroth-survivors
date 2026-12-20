@@ -6736,6 +6736,7 @@
       counts: function () {
         return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
       },
+      loopErrors: function () { return loopErrorLog; },
       frameStats: function () {
         return { ticks: frameCount, errors: loopErrors, streak: loopErrorStreak, audioFaults: audioFaults, gemCap: GEM_CAP };
       },
@@ -6793,6 +6794,17 @@
       phaseNames: function () { return BOSS_PHASE; },
       bossLore: function () { return BOSS_LORE; },
       bossOrder: BOSS_ORDER,
+      spawnWave: function (n, kind) {
+        var made = 0;
+        for (var i = 0; i < n; i++) {
+          var ang = (i / Math.max(1, n)) * Math.PI * 2;
+          var rad = 140 + (i % 7) * 26;
+          spawnEnemyAt(P.x + Math.cos(ang) * rad, P.y + Math.sin(ang) * rad,
+            kind || 'footman', 1 + (i % 5) * 0.2);
+          made++;
+        }
+        return made;
+      },
       spawnChampion: function (id) {
         var e = spawnChampion(id, P.x + 120, P.y);
         return e;
