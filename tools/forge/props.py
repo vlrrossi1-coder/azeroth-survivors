@@ -387,7 +387,7 @@ def codex(a, gw, gh):
     PARCH = hue_ramp('#e8dcbc', steps=9, light=(0.40, 1.10))
     LEATHER = hue_ramp('#5a3f6e', steps=9, light=(0.30, 1.18))
     shadow(a, cx, base + 2, 30, 9)
-    a.glow(cx, base - 50, 22, '#ffb347', strength=0.10, falloff=2.4)
+    a.glow(cx, base - 50, 22, '#7cf03a', strength=0.10, falloff=2.4)
     a.poly([(cx - 30, base), (cx + 30, base), (cx + 26, base - 11), (cx - 26, base - 11)],
            STONE_D, base=0.42, light=(-0.7, -0.95))
     a.poly([(cx - 24, base - 11), (cx + 24, base - 11), (cx + 21, base - 21), (cx - 21, base - 21)],
@@ -397,7 +397,7 @@ def codex(a, gw, gh):
            STONE_L, base=0.58, light=(-0.7, -0.95))
     a.ellipse((cx, base - 27), 5.4, 4.2, GOLD, base=0.58, light=(-0.7, -0.9))
     a.ellipse((cx, base - 27), 2.4, 1.8, [rgb('#1a1030')], base=0.86)
-    a.ellipse((cx, base - 27), 1.0, 0.8, FLAME, base=0.96)
+    a.ellipse((cx, base - 27), 1.0, 0.8, FEL, base=0.96)
     a.poly([(cx - 16, base - 32), (cx + 16, base - 32), (cx + 13, base - 46), (cx - 13, base - 46)],
            LEATHER, base=0.46, light=(-0.8, -0.9), bulge=0.10, center=(cx, base - 39))
     a.poly([(cx - 19, base - 42), (cx + 19, base - 42), (cx + 16, base - 50), (cx - 16, base - 50)],
@@ -418,11 +418,209 @@ def codex(a, gw, gh):
         line_ramp(a, [(cx + 4, base - 55 - i * 3), (cx + 12 - i * 0.4, base - 54 - i * 3)], 0.9,
                   PARCH, 0.16)
     a.ellipse((cx, base - 59), 2.6, 2.2, GOLD, base=0.58, light=(-0.7, -0.9))
-    a.ellipse((cx, base - 59), 1.1, 1.0, FLAME, base=0.94)
-    a.glow(cx, base - 59, 12, '#ffb347', strength=0.26, falloff=2.1)
+    a.ellipse((cx, base - 59), 1.1, 1.0, FEL, base=0.94)
+    a.glow(cx, base - 59, 12, '#7cf03a', strength=0.26, falloff=2.1)
     a.polyline([(cx - 3, base - 66), (cx + 3, base - 66)], 1.2, GOLD, base=0.70, taper=False)
     line_ramp(a, [(cx - 16, base - 51.6), (cx - 15, base - 63)], 0.8, GOLD, 0.72)
     line_ramp(a, [(cx + 16, base - 51.6), (cx + 15, base - 61)], 0.8, GOLD, 0.72)
+
+
+def banner(a, gw, gh):
+    cx = gw / 2.0
+    top = 6
+    shadow(a, cx, gh - 3, 14, 4.0)
+    a.ellipse((cx, gh - 4), 3.0, 2.4, GOLD, base=0.56, light=(-0.7, -0.9))
+    a.poly([(cx - 1.2, gh - 4), (cx + 1.2, gh - 4), (cx + 1.2, top + 8), (cx - 1.2, top + 8)],
+           [rgb('#2a1240')], base=0.80)
+    a.polyline([(cx - 17, top + 2), (cx + 17, top + 2)], 2.6, WOOD, base=0.52, taper=False,
+               light=(-0.7, -0.9))
+    for s2 in (-1, 1):
+        a.ellipse((cx + 17 * s2, top + 2), 2.4, 2.4, GOLD, base=0.58, light=(-0.7, -0.9))
+    CLOTHR = hue_ramp('#7a2a4e', steps=10, light=(0.28, 1.16))
+    hem = [(cx - 15, top + 6), (cx + 15, top + 6), (cx + 15, gh - 22), (cx + 9, gh - 14),
+           (cx + 4, gh - 20), (cx - 2, gh - 12), (cx - 8, gh - 19), (cx - 15, gh - 13)]
+    a.poly(hem, CLOTHR, base=0.48, light=(-0.85, -0.9), bulge=0.18, center=(cx, top + 24))
+    a.poly([(cx - 15, top + 6), (cx + 15, top + 6), (cx + 13, top + 10), (cx - 13, top + 10)],
+           GOLD, base=0.56, light=(-0.8, -0.9))
+    for i2 in range(3):
+        line_ramp(a, [(cx - 13 + i2 * 4, top + 12), (cx - 13 + i2 * 4, gh - 22)], 1.0, CLOTHR, 0.14)
+    a.ellipse((cx, top + 22), 7.4, 7.4, GOLD, base=0.52, light=(-0.7, -0.9))
+    a.ellipse((cx, top + 22), 5.6, 5.6, [rgb('#1c0c2a')], base=0.86)
+    a.ellipse((cx, top + 22), 3.4, 3.4, FEL, base=0.72, light=(-0.7, -0.9))
+    a.ellipse((cx, top + 22), 1.6, 1.6, FEL_HOT[0], base=0.94)
+    a.glow(cx, top + 22, 12, '#7cf03a', strength=0.24, falloff=2.1)
+    for i2 in range(2):
+        line_ramp(a, [(cx - 12, top + 34 + i2 * 6), (cx + 12, top + 34 + i2 * 6)], 1.0, GOLD, 0.60)
+    line_ramp(a, [(cx - 15, top + 7), (cx + 15, top + 7)], 1.0, GOLD, 0.72)
+
+
+def crate(a, gw, gh):
+    cx = gw / 2.0
+    base = gh - 3
+    shadow(a, cx, base + 2, 14, 5.0)
+    a.poly([(cx - 13, base), (cx + 13, base), (cx + 13, base - 20), (cx - 13, base - 20)],
+           WOOD, base=0.48, light=(-0.85, -0.9), bulge=0.10, center=(cx, base - 10))
+    a.poly([(cx - 13, base - 20), (cx + 13, base - 20), (cx + 10, base - 25), (cx - 10, base - 25)],
+           WOOD, base=0.66, light=(-0.85, -0.95))
+    for i in range(3):
+        line_ramp(a, [(cx - 12, base - 4 - i * 6), (cx + 12, base - 4 - i * 6)], 0.9, WOOD, 0.22)
+    for s2 in (-1, 1):
+        a.poly([(cx + 13 * s2 - 3, base), (cx + 13 * s2, base), (cx + 13 * s2, base - 24),
+                (cx + 13 * s2 - 3, base - 23)], IRON_D, base=0.52, light=(-0.85 * s2, -0.9))
+        a.ellipse((cx + 13 * s2 - 1.4 * s2, base - 12), 1.0, 1.0, GOLD_D, base=0.6)
+    line_ramp(a, [(cx - 12, base - 1), (cx + 12, base - 1)], 1.2, WOOD, 0.16)
+    a.poly([(cx - 3, base - 20), (cx + 3, base - 20), (cx + 3, base - 24), (cx - 3, base - 24)],
+           IRON_D, base=0.52)
+
+
+def barrel(a, gw, gh):
+    cx = gw / 2.0
+    base = gh - 3
+    shadow(a, cx, base + 2, 13, 5.0)
+    body = [(cx - 11, base - 2), (cx + 11, base - 2), (cx + 13, base - 14), (cx + 11, base - 28),
+            (cx - 11, base - 28), (cx - 13, base - 14)]
+    a.poly(body, WOOD, base=0.46, light=(-0.9, -0.9), bulge=0.22, center=(cx, base - 14))
+    for i in range(5):
+        line_ramp(a, [(cx - 12 + i * 5.5, base - 3), (cx - 11 + i * 5.5, base - 27)], 1.0, WOOD, 0.20)
+    for y0 in (base - 6, base - 24):
+        a.poly([(cx - 12, y0), (cx + 12, y0), (cx + 12, y0 - 2.6), (cx - 12, y0 - 2.6)],
+               IRON, base=0.50, light=(-0.8, -0.95))
+    a.ellipse((cx, base - 28), 11, 3.6, WOOD[7], base=0.56, light=(-0.8, -0.9))
+    a.ellipse((cx, base - 28.6), 8.6, 2.4, WOOD[3], base=0.44)
+    line_ramp(a, [(cx - 10, base - 29), (cx + 10, base - 29)], 0.8, WOOD, 0.9)
+
+
+def crystal(a, gw, gh):
+    cx = gw / 2.0
+    base = gh - 3
+    shadow(a, cx, base + 1, 13, 4.6)
+    a.glow(cx, base - 14, 26, '#7cf03a', strength=0.22, falloff=2.3)
+    a.poly([(cx - 13, base), (cx + 13, base), (cx + 10, base - 7), (cx - 10, base - 8)],
+           STONE_D, base=0.44, light=(-0.8, -0.95))
+    a.poly([(cx - 5, base - 6), (cx + 4, base - 6), (cx + 6, base - 26), (cx + 1, base - 34),
+            (cx - 4, base - 24)], FEL, base=0.76, light=(-0.8, -0.9), bulge=0.16,
+           center=(cx, base - 18))
+    line_ramp(a, [(cx - 2, base - 9), (cx + 1, base - 30)], 1.0, FEL, 0.98)
+    a.poly([(cx - 12, base - 7), (cx - 6, base - 7), (cx - 5, base - 20), (cx - 9, base - 27),
+            (cx - 12, base - 19)], FEL, base=0.62, light=(-0.85, -0.9), bulge=0.14,
+           center=(cx - 9, base - 15))
+    a.poly([(cx + 6, base - 7), (cx + 12, base - 7), (cx + 12, base - 16), (cx + 9, base - 22),
+            (cx + 6, base - 15)], FEL, base=0.52, light=(0.85, -0.9), bulge=0.14,
+           center=(cx + 9, base - 13))
+    for i in range(3):
+        a.ellipse((cx - 6 + i * 6, base - 38 - (i % 2) * 5), 1.1, 1.3, FEL_HOT[0], base=0.9)
+    a.glow(cx, base - 26, 16, '#ceff82', strength=0.20, falloff=2.0)
+
+
+def trophy(a, gw, gh):
+    cx = gw / 2.0
+    base = gh - 3
+    shadow(a, cx, base + 1, 12, 4.4)
+    a.glow(cx, base - 30, 24, '#ffd76b', strength=0.16, falloff=2.4)
+    a.poly([(cx - 13, base), (cx + 13, base), (cx + 11, base - 6), (cx - 11, base - 6)],
+           STONE_D, base=0.44, light=(-0.8, -0.95))
+    a.poly([(cx - 10, base - 6), (cx + 10, base - 6), (cx + 8, base - 11), (cx - 8, base - 11)],
+           STONE, base=0.52, light=(-0.8, -0.95))
+    a.poly([(cx - 6, base - 11), (cx + 6, base - 11), (cx + 5, base - 16), (cx - 5, base - 16)],
+           GOLD_D, base=0.52, light=(-0.8, -0.9))
+    cup = [(cx - 9, base - 17), (cx + 9, base - 17), (cx + 8, base - 30), (cx + 4, base - 36),
+           (cx - 4, base - 36), (cx - 8, base - 30)]
+    a.poly(cup, GOLD, base=0.52, light=(-0.85, -0.9), bulge=0.18, center=(cx, base - 26))
+    a.poly([(cx - 6, base - 19), (cx - 1, base - 19), (cx - 1, base - 33), (cx - 6, base - 31)],
+           GOLD, base=0.96)
+    for s2 in (-1, 1):
+        a.polyline([(cx + 9 * s2, base - 31), (cx + 13 * s2, base - 29), (cx + 12 * s2, base - 23),
+                    (cx + 8 * s2, base - 21)], 1.8, GOLD, base=0.66, taper=True,
+                   light=(-0.85 * s2, -0.9))
+    a.ellipse((cx, base - 37), 4.6, 2.4, GOLD, base=0.62, light=(-0.8, -0.9))
+    a.ellipse((cx, base - 40), 3.0, 2.6, FLAME, base=0.82)
+    a.ellipse((cx, base - 41), 1.4, 1.2, FLAME_HOT[1], base=0.96)
+    a.glow(cx, base - 41, 10, '#ffd76b', strength=0.34, falloff=1.9)
+    for i in range(3):
+        a.ellipse((cx - 14 + i * 14, base - 26 - (i % 2) * 6), 1.0, 1.0, FLAME_HOT[0], base=0.7)
+    line_ramp(a, [(cx - 7, base - 30), (cx + 7, base - 30)], 1.0, GOLD, 0.9)
+
+
+def vine(a, gw, gh):
+    cx = gw / 2.0
+    base = gh - 2
+    LEAF = hue_ramp('#7cc948', steps=10, light=(0.30, 1.22))
+    a.poly([(cx - 6, base - 45), (cx + 6, base - 45), (cx + 5, base - 49), (cx - 5, base - 49)],
+           GOLD_D, base=0.5, light=(-0.7, -0.9))
+    a.ellipse((cx, base - 50), 5.4, 2.6, IRON, base=0.56, light=(-0.7, -0.9))
+    a.ellipse((cx, base - 51), 3.0, 1.4, IRON_D, base=0.6)
+    strand = {'-1': [(cx - 3, base - 46), (cx - 8, base - 36), (cx - 5, base - 26),
+                     (cx - 10, base - 16), (cx - 7, base - 5)],
+              '1': [(cx + 3, base - 46), (cx + 8, base - 38), (cx + 6, base - 28),
+                    (cx + 11, base - 18), (cx + 8, base - 4)]}
+    for key in ('-1', '1'):
+        pts = strand[key]
+        a.polyline(pts, 2.4, [rgb('#20401c')], base=0.95, taper=True)
+        a.polyline(pts, 1.5, LEAF, base=0.52, taper=True, light=(-0.8, -0.9))
+        side = -1 if key == '-1' else 1
+        for idx in range(4):
+            t = 0.2 + idx * 0.22
+            seg = int(t * (len(pts) - 1))
+            f = t * (len(pts) - 1) - seg
+            lx = pts[seg][0] * (1 - f) + pts[seg + 1][0] * f
+            ly = pts[seg][1] * (1 - f) + pts[seg + 1][1] * f
+            s2 = side if idx % 2 == 0 else -side
+            a.poly([(lx, ly), (lx + 7.0 * s2, ly - 3.4), (lx + 7.6 * s2, ly + 1.6),
+                    (lx + 1.0 * s2, ly + 2.4)], LEAF, base=0.74, light=(-0.85, -0.9),
+                   bulge=0.24, center=(lx + 3.6 * s2, ly))
+            line_ramp(a, [(lx + 1.0 * s2, ly), (lx + 6.4 * s2, ly - 1.2)], 0.7, LEAF, 0.98)
+    for i2 in range(3):
+        bx = cx - 2 + (i2 - 1) * 5
+        by = base - 20 - i2 * 8
+        a.ellipse((bx, by), 2.2, 2.2, FEL, base=0.86, light=(-0.7, -0.9))
+        a.ellipse((bx - 0.6, by - 0.6), 0.9, 0.9, FEL_HOT[0], base=0.96)
+        a.glow(bx, by, 6, '#7cf03a', strength=0.26, falloff=1.8)
+
+
+def rug(a, gw, gh):
+    cx = gw / 2.0
+    top = 4
+    CY = hue_ramp('#3a1a56', steps=10, light=(0.28, 1.16))
+    a.poly([(cx - 46, top), (cx + 46, top), (cx + 46, top + 144), (cx - 46, top + 144)],
+           [rgb('#241038')], base=0.9)
+    a.poly([(cx - 42, top + 4), (cx + 42, top + 4), (cx + 42, top + 140), (cx - 42, top + 140)],
+           CY, base=0.44, light=(-0.85, -0.9), bulge=0.10, center=(cx, top + 72))
+    for i in range(2):
+        inset = 4 + i * 3
+        a.poly([(cx - 42 + inset, top + 4 + inset), (cx + 42 - inset, top + 4 + inset),
+                (cx + 42 - inset, top + 140 - inset), (cx - 42 + inset, top + 140 - inset)],
+               [rgb('#241038')], base=0.0)
+        for w2 in ((cx - 42 + inset, cx + 42 - inset),):
+            pass
+    for i in range(2):
+        inset = 5 + i * 4
+        line_ramp(a, [(cx - 42 + inset, top + 5 + inset), (cx + 42 - inset, top + 5 + inset)], 1.2,
+                  GOLD, 0.42)
+        line_ramp(a, [(cx - 42 + inset, top + 139 - inset), (cx + 42 - inset, top + 139 - inset)],
+                  1.2, GOLD, 0.42)
+        line_ramp(a, [(cx - 42 + inset, top + 5 + inset), (cx - 42 + inset, top + 139 - inset)],
+                  1.2, GOLD, 0.28)
+        line_ramp(a, [(cx + 42 - inset, top + 5 + inset), (cx + 42 - inset, top + 139 - inset)],
+                  1.2, GOLD, 0.55)
+    a.poly([(cx - 16, top + 52), (cx, top + 34), (cx + 16, top + 52), (cx, top + 70)], GOLD,
+           base=0.34, light=(-0.85, -0.9))
+    a.poly([(cx - 12, top + 52), (cx, top + 38), (cx + 12, top + 52), (cx, top + 66)], [rgb('#241038')],
+           base=0.9)
+    a.ellipse((cx, top + 52), 5.0, 6.0, FEL, base=0.66)
+    a.ellipse((cx, top + 52), 2.0, 2.6, FEL_HOT[0], base=0.9)
+    a.glow(cx, top + 52, 16, '#7cf03a', strength=0.2, falloff=2.2)
+    for i in range(4):
+        for s2 in (-1, 1):
+            a.poly([(cx + 30 * s2, top + 20 + i * 32), (cx + 36 * s2, top + 26 + i * 32),
+                    (cx + 30 * s2, top + 32 + i * 32), (cx + 24 * s2, top + 26 + i * 32)], GOLD,
+                   base=0.30, light=(-0.85, -0.9))
+    for i in range(11):
+        fx = cx - 40 + i * 8
+        for s2 in (-1, 1):
+            fy = top + 140 if s2 > 0 else top - 2
+            a.line([(fx, fy), (fx + (1 if i % 2 else -1), fy + 6 * s2)], 0.9, [rgb('#c9a94a')])
+    a.line([(cx - 46, top), (cx + 46, top)], 0.8, GOLD_D[0])
+    a.line([(cx - 46, top + 143), (cx + 46, top + 143)], 0.8, GOLD_D[0])
 
 
 GRID = {
@@ -434,6 +632,13 @@ GRID = {
     'brazier': (44, 62),
     'torch': (34, 72),
     'codex': (84, 80),
+    'banner': (36, 60),
+    'crate': (30, 30),
+    'barrel': (28, 34),
+    'crystal': (34, 44),
+    'trophy': (30, 52),
+    'vine': (30, 58),
+    'rug': (96, 152),
 }
 
 BUILDERS = {
@@ -445,11 +650,20 @@ BUILDERS = {
     'brazier': brazier,
     'torch': torch,
     'codex': codex,
+    'banner': banner,
+    'crate': crate,
+    'barrel': barrel,
+    'crystal': crystal,
+    'trophy': trophy,
+    'vine': vine,
+    'rug': rug,
 }
 
 RIM = {
     'fountain': '#cfe8ff', 'gate': '#ceff82', 'throne': '#cfe8ff', 'armory': '#ffd9a8',
-    'statue': '#d8e0f0', 'brazier': '#ceff82', 'torch': '#ceff82', 'codex': '#e8d8ff',
+    'statue': '#d8e0f0', 'brazier': '#ffd6a0', 'torch': '#ffd6a0', 'codex': '#e8d8ff',
+    'banner': '#ff9ec0', 'crate': '#ffd0a0', 'barrel': '#ffd0a0', 'crystal': '#ceff82',
+    'trophy': '#fff0b8', 'vine': '#b8ff86', 'rug': '#e8c8ff',
 }
 
 

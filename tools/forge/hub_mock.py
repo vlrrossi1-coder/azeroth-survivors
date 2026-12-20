@@ -14,15 +14,17 @@ from PIL import Image, ImageDraw
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 GAME = os.path.join(ROOT, 'game.js')
 
-PROP_NATIVE = {}
-for key in ('fountain', 'gate', 'throne', 'armory', 'statue', 'brazier', 'torch', 'codex'):
-    im = Image.open(os.path.join(ROOT, 'assets', 'hub', key + '.png')).convert('RGBA')
-    PROP_NATIVE[key] = im
-
 DRAWN = {
     'fountain': (112, 72), 'gate': (128, 116), 'throne': (112, 124), 'armory': (124, 112),
     'statue': (92, 124), 'brazier': (36, 50), 'torch': (26, 54), 'codex': (84, 80),
+    'banner': (36, 60), 'crate': (30, 30), 'barrel': (28, 34), 'crystal': (34, 44),
+    'trophy': (30, 52), 'vine': (30, 58), 'rug': (96, 152),
 }
+OY = {'rug': 72}
+
+PROP_NATIVE = {}
+for key in DRAWN:
+    PROP_NATIVE[key] = Image.open(os.path.join(ROOT, 'assets', 'hub', key + '.png')).convert('RGBA')
 
 
 def parse():
@@ -56,7 +58,11 @@ def main(out, zoom=2):
         if npc:
             items.append((y + 1, 'npc', npc, x, y))
     for kind, x, y in decor:
-        if kind in DRAWN:
+        if kind == 'rug':
+            w, h = DRAWN['rug']
+            im = PROP_NATIVE['rug'].resize((w, h), Image.LANCZOS)
+            img.alpha_composite(im, (int(x - w / 2), int(y - h + 5 + OY['rug'])))
+        elif kind in DRAWN:
             items.append((y, 'prop', kind, x, y))
     items.sort()
 
@@ -64,7 +70,7 @@ def main(out, zoom=2):
         if what == 'prop':
             w, h = DRAWN[key]
             im = PROP_NATIVE[key].resize((w, h), Image.LANCZOS)
-            img.alpha_composite(im, (int(x - w / 2), int(y - h + 5)))
+            img.alpha_composite(im, (int(x - w / 2), int(y - h + 5 + OY.get(key, 0))))
         else:
             im = Image.open(os.path.join(ROOT, 'assets', 'npc', key + '.png')).convert('RGBA')
             hh = 124

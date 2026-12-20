@@ -196,7 +196,9 @@ ok('a dropped picture keeps its proportions', !!stubbed && stubbed.height === 19
 const propArt = dbg.hubPropArt();
 const PROP_NATIVE = {
   fountain: [224, 144], gate: [256, 232], throne: [224, 248], armory: [248, 224],
-  statue: [184, 248], brazier: [88, 124], torch: [68, 144], codex: [168, 160]
+  statue: [184, 248], brazier: [88, 124], torch: [68, 144], codex: [168, 160],
+  banner: [72, 120], crate: [60, 60], barrel: [56, 68], crystal: [68, 88],
+  trophy: [60, 104], vine: [60, 116], rug: [192, 304]
 };
 ok('every crossroads prop has a forged sprite', Object.keys(PROP_NATIVE).every((k) => !!propArt[k]),
   Object.keys(propArt).join(','));

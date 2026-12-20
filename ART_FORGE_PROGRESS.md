@@ -6,9 +6,10 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01-AF05 completate**: protagonista, 12 nemici, 11 campioni, 7 armi e **30 icone disegnate da noi**.
-**AF07 avviata**: gli otto arredi del Crocevia (fontana lunare, portale del Fel, Trono Gelido, armeria,
-statua, braciere, torcia, leggio) sono sprite forgiati e gia' in gioco.
-Prossime: AF07 parti rimanenti (vegetazione, pavimentazione, stendardi), AF06 animazione, AF08 effetti.
+**AF07 quasi chiusa**: quindici arredi del Crocevia sono sprite forgiati e gia' in gioco (fontana lunare,
+portale del Fel, Trono Gelido, armeria, statua, braciere, torcia, leggio, stendardo, cassa, botte,
+cristallo, trofeo, rampicante, tappeto). Restano solo la pavimentazione e le pareti, ancora procedurali.
+Prossime: AF06 animazione, AF08 effetti.
 
 ## AF01 — Protagonista (rifatto)
 
@@ -165,15 +166,24 @@ Gli arredi del Crocevia sono sprite veri, non piu' primitive nel canvas:
 | Brazier | 88x124 | 36x50 | tre lingue di fuoco caldo, braci ardenti |
 | Torch | 68x144 | 26x54 | fiaccola su palo, cesto in ferro, fiamma calda |
 | Codex | 168x160 | 84x80 | leggio in pietra, libro aperto con pagine e runa Fel |
+| Banner | 72x120 | 36x60 | stendardo di velluto cremisi, asta in legno, sigillo Fel dorato |
+| Crate | 60x60 | 30x30 | cassa in legno, listelli, angolari in ferro, chiodi |
+| Barrel | 56x68 | 28x34 | botte a doghe con due cerchi in ferro e coperchio |
+| Crystal | 68x88 | 34x44 | grappolo di cristalli Fel su roccia, con bagliore |
+| Trophy | 60x104 | 30x52 | coppa d'oro su piedistallo, fiamma interna, braci sospese |
+| Vine | 60x116 | 30x58 | rampicante appeso con foglie e bacche Fel luminose |
+| Rug | 192x304 | 96x152 | tappeto di velluto viola, bordura e rombi dorati, runa Fel, frange |
 
 Pipeline: `tools/forge/props.py` (autore in unita' d'arte, rendering al doppio, quantizzazione a 56
 colori). Foglio di confronto: `docs/art/bench-props.png` e `bench-props-zoom.png`. Composizione a
 scala reale dell'hub: `python3 tools/forge/hub_mock.py` (verifica di ancoraggio e proporzioni senza
 browser). In gioco il prop si disegna con `hubPropDraw`; se il PNG manca si torna alle primitive, e
 `tools/test_hub.js` copre file, dimensioni, alpha, proporzioni e assenza di errori di disegno.
+Il tappeto e' disegnato prima di tutto il resto (`oy` per l'ancoraggio centrale) cosi' non copre
+mai fontana, leggio o giocatore.
 
-Resta da fare: vegetazione, pavimentazione e stendardi come asset, piu' gli arredi minori
-(casse, botti, cristalli, trofei) ancora a primitive.
+Resta da fare solo la pavimentazione (piastrelle procedurali con giunti, crepe e muschio) e le pareti
+dell'hub.
 
 ## AF08 — Effetti
 
@@ -219,6 +229,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF07: vegetazione, pavimentazione e stendardi; poi casse, botti, cristalli, trofei.
+1. AF07: chiudere con pavimentazione e pareti dell'hub.
 2. AF06: fogli di animazione per Illidan e per i campioni.
 3. AF08: libreria di effetti per elemento (Fel, gelo, fuoco, sacro, ombra, natura).

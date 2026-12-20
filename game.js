@@ -5149,7 +5149,14 @@
     statue: { src: 'assets/hub/statue.png', w: 92, h: 124 },
     brazier: { src: 'assets/hub/brazier.png', w: 36, h: 50 },
     torch: { src: 'assets/hub/torch.png', w: 26, h: 54 },
-    codex: { src: 'assets/hub/codex.png', w: 84, h: 80 }
+    codex: { src: 'assets/hub/codex.png', w: 84, h: 80 },
+    banner: { src: 'assets/hub/banner.png', w: 36, h: 60 },
+    crate: { src: 'assets/hub/crate.png', w: 30, h: 30 },
+    barrel: { src: 'assets/hub/barrel.png', w: 28, h: 34 },
+    crystal: { src: 'assets/hub/crystal.png', w: 34, h: 44 },
+    trophy: { src: 'assets/hub/trophy.png', w: 30, h: 52 },
+    vine: { src: 'assets/hub/vine.png', w: 30, h: 58 },
+    rug: { src: 'assets/hub/rug.png', w: 96, h: 152, oy: 72 }
   };
   var hubPropImg = {}, hubPropReady = {};
 
@@ -5172,7 +5179,7 @@
     var def = HUB_PROP_SRC[key];
     if (!def || !hubPropReady[key]) { return false; }
     var w = def.w, h = def.h;
-    var left = Math.round(x - w / 2), top = Math.round(y - h + 5);
+    var left = Math.round(x - w / 2), top = Math.round(y - h + 5 + (def.oy || 0));
     if (left > W || left + w < 0 || top > H || top + h < 0) { return true; }
     var smooth = g2.imageSmoothingEnabled;
     g2.imageSmoothingEnabled = false;
@@ -6208,7 +6215,8 @@
 
     var list = [];
     for (var i = 0; i < HUB_DECOR.length; i++) {
-      list.push({ y: HUB_DECOR[i].y, kind: 'decor', d: HUB_DECOR[i] });
+      if (HUB_DECOR[i].kind === 'rug') { hubDrawProp(HUB_DECOR[i]); }
+      else { list.push({ y: HUB_DECOR[i].y, kind: 'decor', d: HUB_DECOR[i] }); }
     }
     for (var s = 0; s < HUB_STATIONS.length; s++) {
       var st = HUB_STATIONS[s];
