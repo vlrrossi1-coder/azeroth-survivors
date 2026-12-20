@@ -128,6 +128,13 @@ for (const id of ids) {
   ok(id + ' spawns as a champion', !!e && e.type === 'champion' && e.boss === true);
   ok(id + ' has three or more attacks', def.attacks.length >= 3, String(def.attacks.length));
 
+  const intro = dbg.S.bossIntro;
+  ok(id + ' enters with a cinematic card', !!intro && intro.kind === 'enter' && intro.t > 0 && !!intro.art,
+    JSON.stringify(intro && { kind: intro.kind, t: intro.t }));
+  ok(id + ' gets a grace window before it attacks', !!intro && intro.grace > 0, intro && String(intro.grace));
+  ok(id + ' has its own phase epithets', (dbg.phaseNames()[id] || []).length === 3,
+    JSON.stringify(dbg.phaseNames()[id]));
+
   dbg.P.hp = dbg.P.maxHp;
   dbg.P.invuln = 999;
   step(150);
@@ -137,6 +144,11 @@ for (const id of ids) {
   e.hp = e.maxHp * 0.45;
   step(30);
   phasesSeen.add(e.phase);
+  const phaseCard = dbg.S.bossIntro;
+  ok(id + ' announces the phase change on screen',
+    !!phaseCard && phaseCard.kind === 'phase' && phaseCard.t > 0 &&
+      !/^FASE /.test(phaseCard.title) && phaseCard.title.length > 3,
+    JSON.stringify(phaseCard && phaseCard.title));
   if (def.phases === 3) {
     e.hp = e.maxHp * 0.2;
     step(30);
@@ -147,6 +159,8 @@ for (const id of ids) {
   }
 
   const before = (dbg.bestiary()[id] || { wins: 0 }).wins || 0;
+  const shardsBefore = dbg.meta.shards;
+  const boonBefore = !!(dbg.meta.boons || {})[id];
   dbg.hurtEnemy(e, e.hp + 40);
   dbg.P.invuln = 0;
   step(3);
@@ -154,6 +168,14 @@ for (const id of ids) {
   ok(id + ' is removed once defeated', e2.length === 0 || e.dead === true);
   const after = (dbg.bestiary()[id] || { wins: 0 }).wins || 0;
   ok(id + ' records the victory in the codex', after === before + 1, before + ' -> ' + after);
+  const card = dbg.S.bossKill;
+  ok(id + ' shows a kill card with its reward', !!card && card.shards > 0 && card.t > 0,
+    JSON.stringify(card && { shards: card.shards, fresh: card.fresh }));
+  ok(id + ' pays the shards immediately', dbg.meta.shards >= shardsBefore + (card ? card.shards : 0),
+    shardsBefore + ' -> ' + dbg.meta.shards);
+  ok(id + ' grants its permanent boon only once', boonBefore === true ? card.fresh === false : card.fresh === true,
+    'before=' + boonBefore + ' fresh=' + (card && card.fresh));
+  ok(id + ' remembers the boon in the save', (dbg.meta.boons || {})[id] === 1);
 
   for (const x of dbg.enemies()) { x.dead = true; }
   step(2);

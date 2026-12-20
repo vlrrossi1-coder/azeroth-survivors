@@ -33,6 +33,11 @@ i banchi hanno collisioni e si aprono solo quando gli sei davanti.
 | **Fontana Fel** (centro) | nessuno, parla l'acqua | albero dei talenti a tre gradi + la scheda di chi sei diventato |
 | **Portale del Fel** (in basso) | nessuno | selezione modalità: Storia o Endless |
 
+- **Come si interagisce**: la barra in basso è un vero bottone — quando sei vicino a un banco ci trovi il suo nome
+  e "TOCCA PER APRIRE" (o "TOCCA PER ENTRARE" al portale) e basta toccarla. In alternativa puoi toccare **direttamente
+  l'edificio o l'NPC** che vuoi aprire, anche da lontano: ogni banco ha la sua insegna sopra.
+- Un **tocco** apre, un **trascinamento** muove: se il dito si sposta più di 14 px o resta giù più di 450 ms diventa
+  movimento e non fa partire nessuna interazione, così non si aprono più fogli per sbaglio passando davanti a un banco.
 - Il **giro completo** è: Crocevia → portale → modalità → mondo → combattimento → level-up → boss o morte →
   riepilogo → Crocevia → spesa → nuova corsa.
 - Torni dal portale dopo ogni morte, con i frammenti già accreditati; la spesa è immediata e persistente.

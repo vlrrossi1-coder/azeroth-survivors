@@ -1512,7 +1512,8 @@
     'Y': '101101010010010', 'Z': '111001010100111',
     ':': '000010000010000', '.': '000000000000010', '-': '000000111000000',
     '/': '001001010100100', '!': '010010010000010', ' ': '000000000000000',
-    '+': '000010111010000', '%': '101001010100101'
+    '+': '000010111010000', '%': '101001010100101',
+    ',': '000000000010100', '\'': '010010000000000', '?': '111001010000010'
   };
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -1578,17 +1579,31 @@
   };
 
   var BOSS_LORE = {
-    maiev: { lore: 'Ti ha inseguito per diecimila anni. Non ha mai smesso.', reward: '100 frammenti, +1 lama sbloccabile' },
-    tyrande: { lore: 'La sua luce ti ha maledetto quando eri ancora un traditore.', reward: '120 frammenti, +2% critico permanente' },
-    malfurion: { lore: 'Il sogno del mondo e la tua gabbia.', reward: '120 frammenti, +8 vita massima' },
-    jaina: { lore: 'Ha affondato la sua citta per fermare il Fel.', reward: '140 frammenti, +1% armatura' },
-    thrall: { lore: 'Lo sciamano che ha spezzato il mondo per salvarlo.', reward: '140 frammenti, +3% area' },
-    varian: { lore: 'Il leone non chiede permesso, carica.', reward: '160 frammenti, +2% velocita' },
-    uther: { lore: 'La prima luce e la piu cieca.', reward: '160 frammenti, +6 vita massima' },
-    anduin: { lore: 'Il ragazzo re che cura le ferite dei tuoi nemici.', reward: '180 frammenti, rigenerazione +0.4' },
-    khadgar: { lore: 'Il guardiano che apre porte dove non dovrebbe esistere spazio.', reward: '180 frammenti, +1 proiettile' },
-    velen: { lore: 'Vede ogni tua morte prima che accada. Le ha contate tutte.', reward: '220 frammenti, +2% danno' },
-    aman: { lore: 'Il Padre del Pantheon. Il tempo e la sua mano destra.', reward: '500 frammenti, trofeo del Pantheon' }
+    maiev: { shards: 100, boon: 'dmg', val: 0.05, lore: 'Ti ha inseguito per diecimila anni. Non ha mai smesso.', reward: '100 frammenti, +5% danno permanente' },
+    tyrande: { shards: 120, boon: 'crit', val: 0.02, lore: 'La sua luce ti ha maledetto quando eri ancora un traditore.', reward: '120 frammenti, +2% critico permanente' },
+    malfurion: { shards: 120, boon: 'hp', val: 8, lore: 'Il sogno del mondo e la tua gabbia.', reward: '120 frammenti, +8 vita massima' },
+    jaina: { shards: 140, boon: 'armor', val: 0.01, lore: 'Ha affondato la sua citta per fermare il Fel.', reward: '140 frammenti, +1% armatura' },
+    thrall: { shards: 140, boon: 'area', val: 0.03, lore: 'Lo sciamano che ha spezzato il mondo per salvarlo.', reward: '140 frammenti, +3% area' },
+    varian: { shards: 160, boon: 'speed', val: 0.02, lore: 'Il leone non chiede permesso, carica.', reward: '160 frammenti, +2% velocita' },
+    uther: { shards: 160, boon: 'hp', val: 6, lore: 'La prima luce e la piu cieca.', reward: '160 frammenti, +6 vita massima' },
+    anduin: { shards: 180, boon: 'regen', val: 0.4, lore: 'Il ragazzo re che cura le ferite dei tuoi nemici.', reward: '180 frammenti, rigenerazione +0.4' },
+    khadgar: { shards: 180, boon: 'area', val: 0.04, lore: 'Il guardiano che apre porte dove non dovrebbe esistere spazio.', reward: '180 frammenti, +4% area' },
+    velen: { shards: 220, boon: 'dmg', val: 0.02, lore: 'Vede ogni tua morte prima che accada. Le ha contate tutte.', reward: '220 frammenti, +2% danno permanente' },
+    aman: { shards: 500, boon: 'hp', val: 12, lore: 'Il Padre del Pantheon. Il tempo e la sua mano destra.', reward: '500 frammenti, +12 vita massima' }
+  };
+
+  var BOSS_PHASE = {
+    maiev: ['', 'OMBRE DELLA CUSTODE', "L'ULTIMA CACCIA"],
+    tyrande: ['', 'GUERRIERA DELLA NOTTE', 'LA LUNA NERA'],
+    malfurion: ['', 'IL RISVEGLIO', 'FURIA DELLA NATURA'],
+    jaina: ['', 'MARE IN TEMPESTA', "L'INVERNO DI DALARAN"],
+    thrall: ['', 'LA TEMPESTA', 'IL MONDO SPEZZATO'],
+    varian: ['', 'RABBIA DEL LEONE', "L'ULTIMA CARICA"],
+    uther: ['', 'GIUDIZIO DELLA LUCE', 'IL PRIMO PALADINO'],
+    anduin: ['', 'SCUDO DEL REGNO', 'LA LUCE DEL RE'],
+    khadgar: ['', 'SOVRACCARICO ARCANO', 'IL GUARDIANO'],
+    velen: ['', 'AUREOLA SACRA', 'MANIFESTAZIONE'],
+    aman: ['', 'LA MANO DEL TEMPO', 'IL PANTHEON']
   };
 
   var BOSS_ROSTER = {
@@ -1911,9 +1926,9 @@
     legendary: { label: 'LEGGENDARIO', col: '#ffa53c' }
   };
   var ARM_MAX = 10;
-  var SAVE_VERSION = 2;
+  var SAVE_VERSION = 3;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
-    pick: 'glaive', bestiary: {} };
+    pick: 'glaive', bestiary: {}, boons: {} };
   var saveBroken = false;
 
   function clampInt(v, lo, hi) {
@@ -1924,7 +1939,7 @@
 
   function sanitizeMeta(raw) {
     var out = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
-      pick: 'glaive', bestiary: {} };
+      pick: 'glaive', bestiary: {}, boons: {} };
     if (!raw || typeof raw !== 'object') { return out; }
     out.shards = clampInt(raw.shards, 0, 99999999);
     out.weapon = clampInt(raw.weapon, 0, ARM_MAX);
@@ -1949,6 +1964,11 @@
         }
       }
     }
+    if (raw.boons && typeof raw.boons === 'object') {
+      for (var oid in BOSS_ROSTER) {
+        if (raw.boons[oid]) { out.boons[oid] = 1; }
+      }
+    }
     return out;
   }
 
@@ -1958,6 +1978,9 @@
     if (version < 2) {
       if (!raw.unlocked) { raw.unlocked = { glaive: 1, chaos: 1 }; }
       if (!raw.pick) { raw.pick = 'glaive'; }
+    }
+    if (version < 3) {
+      if (!raw.boons || typeof raw.boons !== 'object') { raw.boons = {}; }
     }
     return sanitizeMeta(raw);
   }
@@ -1982,7 +2005,7 @@
   function serializeMeta() {
     var out = { v: SAVE_VERSION, shards: meta.shards, weapon: meta.weapon, armor: meta.armor,
       talents: meta.talents, unlocked: meta.unlocked, pick: meta.pick,
-      bestiary: meta.bestiary || {} };
+      bestiary: meta.bestiary || {}, boons: meta.boons || {} };
     return out;
   }
 
@@ -2039,16 +2062,30 @@
 
   loadMeta();
 
+  function boonSum(key) {
+    var b = meta.boons || {};
+    var total = 0;
+    for (var id in b) {
+      if (!b[id]) { continue; }
+      var lore = BOSS_LORE[id];
+      if (lore && lore.boon === key) { total += lore.val; }
+    }
+    return total;
+  }
+
   function metaMods() {
     var t = meta.talents || {};
     return {
-      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0),
-      hp: 10 * meta.armor + 12 * (t.vigor || 0),
-      armor: Math.min(0.45, 0.02 * meta.armor),
+      dmg: 1 + 0.05 * meta.weapon + 0.06 * (t.force || 0) + boonSum('dmg'),
+      hp: 10 * meta.armor + 12 * (t.vigor || 0) + boonSum('hp'),
+      armor: Math.min(0.45, 0.02 * meta.armor + boonSum('armor')),
       haste: 1 + 0.04 * (t.alacrity || 0),
-      speed: 1 + 0.03 * (t.swift || 0),
+      speed: 1 + 0.03 * (t.swift || 0) + boonSum('speed'),
       magnet: 1 + 0.15 * (t.hunger || 0),
-      greed: 1 + 0.10 * (t.greed || 0)
+      greed: 1 + 0.10 * (t.greed || 0),
+      crit: boonSum('crit'),
+      area: 1 + boonSum('area'),
+      regen: boonSum('regen')
     };
   }
 
@@ -2149,6 +2186,16 @@
     buy: function () {
       beep(520, 0.07, 'square', 0.1, 760);
       setTimeout(function () { beep(1040, 0.1, 'sine', 0.1, 1320); }, 70);
+    },
+    phase: function () {
+      beep(140, 0.45, 'sawtooth', 0.16, 420);
+      setTimeout(function () { beep(520, 0.3, 'square', 0.12, 780); }, 120);
+    },
+    trophy: function () {
+      beep(392, 0.12, 'triangle', 0.13);
+      setTimeout(function () { beep(587, 0.12, 'triangle', 0.13); }, 90);
+      setTimeout(function () { beep(784, 0.12, 'triangle', 0.13); }, 180);
+      setTimeout(function () { beep(1046, 0.34, 'triangle', 0.14); }, 270);
     },
     win: function () {
       beep(523, 0.14, 'triangle', 0.14);
@@ -2268,14 +2315,14 @@
     var mm = metaMods();
     P.might = (1 + 0.12 * (p.might || 0)) * mm.dmg;
     P.haste = (1 + 0.08 * (p.haste || 0)) * mm.haste;
-    P.area = 1 + 0.10 * (p.area || 0);
+    P.area = (1 + 0.10 * (p.area || 0)) * mm.area;
     P.speed = P.baseSpeed * (1 + 0.07 * (p.velocity || 0)) * mm.speed;
     P.magnet = (1 + 0.25 * (p.magnet || 0)) * mm.magnet;
     P.armor = Math.min(0.6, 0.07 * (p.armor || 0) + mm.armor);
     P.xpMul = 1 + 0.12 * (p.wisdom || 0);
-    P.regen = 0.35 + 0.7 * (p.regen || 0);
+    P.regen = 0.35 + 0.7 * (p.regen || 0) + mm.regen;
     P.crit = Math.min(0.60, 0.06 + 0.02 * (p.might || 0) + 0.015 * ((meta.talents && meta.talents.force) || 0) +
-      0.03 * ((meta.talents && meta.talents.keen) || 0));
+      0.03 * ((meta.talents && meta.talents.keen) || 0) + mm.crit);
     P.critMul = 2.0 + (P.sigCritMul || 0);
     P.sigArea = 1;
     P.sigChain = 0;
@@ -2338,6 +2385,7 @@
     S.nextBossAt = 200;
     S.champion = null;
     S.bossIntro = null;
+    S.bossKill = null;
     S.bossQueue = [];
     var bpool = BOSS_ORDER.slice();
     for (var bi2 = bpool.length - 1; bi2 > 0; bi2--) {
@@ -2500,7 +2548,17 @@
       var rec = meta.bestiary[e.champion] || { seen: 1, wins: 0 };
       rec.wins = (rec.wins || 0) + 1;
       meta.bestiary[e.champion] = rec;
+      var lore = BOSS_LORE[e.champion] || {};
+      var reward = lore.shards || 100;
+      meta.shards += reward;
+      if (!meta.boons) { meta.boons = {}; }
+      var fresh = !meta.boons[e.champion];
+      if (fresh) { meta.boons[e.champion] = 1; }
       saveMeta();
+      S.bossIntro = null;
+      S.bossKill = { id: e.champion, name: e.name, title: e.title, art: e.art, col: e.col,
+        t: 3.1, max: 3.1, shards: reward, fresh: fresh, boon: lore.reward || '', wins: rec.wins };
+      sfx.trophy();
     }
     if (e.boss) {
       S.hitstop = 0.11;
@@ -2588,7 +2646,8 @@
     }
     enemies.push(e);
     S.bossIdx++;
-    S.bossIntro = { name: def.name, title: def.title, t: 3.2, art: def.art };
+    S.bossIntro = { name: def.name, title: def.title, t: 3.2, max: 3.2, art: def.art,
+      kind: 'enter', phase: 1, col: def.col, grace: 1.3 };
     S.shake = 12;
     sfx.boss();
     if (!meta.bestiary[id]) { meta.bestiary[id] = { seen: 1, wins: 0 }; } else { meta.bestiary[id].seen = (meta.bestiary[id].seen || 0) + 1; }
@@ -2697,15 +2756,32 @@
     else { newPhase = ratio < 0.5 ? 2 : 1; }
     if (newPhase !== e.phase) {
       e.phase = newPhase;
-      S.bossIntro = { name: def.name, title: (newPhase >= 3 ? 'FASE FINALE' : 'FASE ' + newPhase), t: 2.4, art: def.art };
+      var pNames = BOSS_PHASE[e.champion] || [];
+      var pTitle = pNames[newPhase] || ('FASE ' + newPhase);
+      S.bossIntro = { name: def.name, title: pTitle, t: 2.4, max: 2.4, art: def.art,
+        kind: 'phase', phase: newPhase, col: def.col, grace: 0.7 };
       S.shake = 14;
       S.flash = 0.3;
       S.flashCol = def.col;
+      S.hitstop = 0.08;
+      telegraphs.length = 0;
+      e.tele = 0.9;
+      rings.push({ x: e.x, y: e.y, r: 8, grow: 250, maxR: 160, dmg: 0, hit: [], col: def.col });
+      rings.push({ x: e.x, y: e.y, r: 4, grow: 170, maxR: 120, dmg: 0, hit: [], col: '#ffe066', thin: true });
+      addParticle(e.x, e.y, def.col, 260, 26);
+      addParticle(e.x, e.y, '#ffe066', 180, 12);
       for (var k = 0; k < 12; k++) {
         var a2 = rand(0, TAU);
         eproj.push({ x: e.x, y: e.y, vx: Math.cos(a2) * 170, vy: Math.sin(a2) * 170,
           r: 8, dmg: e.dmg, life: 2.2, col: def.col });
       }
+      sfx.phase();
+    }
+
+    if (S.bossIntro && S.bossIntro.grace > 0 && S.bossIntro.kind === 'enter') {
+      S.bossIntro.grace -= dt;
+      e.tele = Math.max(e.tele, 0.5);
+      return;
     }
 
     if (e.chargeT > 0) {
@@ -3167,6 +3243,7 @@
     if (P.rootT > 0) { P.rootT -= dt; }
     if (P.slowT > 0) { P.slowT -= dt; }
     if (S.bossIntro && S.bossIntro.t > 0) { S.bossIntro.t -= dt; }
+    if (S.bossKill && S.bossKill.t > 0) { S.bossKill.t -= dt; }
     var i;
     for (i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
@@ -3461,6 +3538,12 @@
       }
       cx += 4 * scale;
     }
+  }
+
+  function cutText(str, maxW, scale) {
+    var out = str;
+    while (out.length > 1 && textW(out, scale) > maxW) { out = out.slice(0, -1); }
+    return out;
   }
 
   function textW(str, scale) {
@@ -4347,19 +4430,76 @@
 
     if (S.bossIntro && S.bossIntro.t > 0) {
       var bi = S.bossIntro;
-      var bAlpha = Math.min(1, bi.t / 0.6);
-      var by3 = 38;
-      g2.globalAlpha = bAlpha * 0.82;
-      g2.fillStyle = 'rgba(8,6,16,0.92)';
-      g2.fillRect(0, by3 - 5, AW, 28);
+      var bAge = bi.max - bi.t;
+      var bA = Math.min(1, bAge / 0.3, bi.t / 0.45);
+      var byy = 46, bandH = 38;
+      g2.globalAlpha = bA;
+      g2.fillStyle = 'rgba(6,4,12,0.9)';
+      g2.fillRect(0, byy, AW, bandH);
+      var bGw = Math.round(AW * Math.min(1, bAge / 0.45));
       g2.fillStyle = 'rgba(255,215,107,0.85)';
-      g2.fillRect(0, by3 - 5, AW, 1);
-      g2.fillRect(0, by3 + 22, AW, 1);
+      g2.fillRect(Math.round((AW - bGw) / 2), byy, bGw, 1);
+      g2.fillRect(Math.round((AW - bGw) / 2), byy + bandH - 1, bGw, 1);
+      g2.globalAlpha = bA * 0.16;
+      g2.fillStyle = bi.col || '#ffd76b';
+      g2.fillRect(0, byy + 1, AW, bandH - 2);
+      g2.globalAlpha = bA;
+
+      var bArt = enemyCanvas[bi.art];
+      var bTx = 8;
+      if (bArt) {
+        g2.fillStyle = 'rgba(0,0,0,0.55)';
+        g2.fillRect(5, byy + 5, 22, 28);
+        g2.drawImage(bArt, 6, byy + 6, 20, 26);
+        g2.strokeStyle = 'rgba(255,215,107,0.65)';
+        g2.lineWidth = 1;
+        g2.strokeRect(5.5, byy + 5.5, 21, 27);
+        bTx = 32;
+      }
+      var bRoll = Math.min(1, bAge / 0.5);
+      var bSlide = Math.round((1 - bRoll) * 26);
+      var eyebrow = bi.kind === 'phase' ? ('FASE ' + bi.phase) : 'CAMPIONE DI AZEROTH';
+      pxText(cutText(eyebrow, AW - bTx - 6, 1), bTx + bSlide, byy + 5, '#8fa2c4', 1);
+      var bName = (bi.name || '').toUpperCase();
+      var bScale = 2;
+      while (bScale > 1 && textW(bName, bScale) > AW - bTx - 6) { bScale--; }
+      pxText(cutText(bName, AW - bTx - 6, bScale), bTx + bSlide, byy + 13, '#ffe066', bScale);
+      var bTitle = (bi.title || '').toUpperCase();
+      pxText(cutText(bTitle, AW - bTx - 6, 1), bTx + bSlide, byy + 14 + bScale * 6, '#cfe0ff', 1);
       g2.globalAlpha = 1;
-      var bName = bi.name.toUpperCase();
-      var bTitle = bi.title.toUpperCase();
-      pxText(bName, Math.round(AW / 2 - textW(bName, 1) / 2), by3 + 1, '#ffe066');
-      pxText(bTitle, Math.round(AW / 2 - textW(bTitle, 1) / 2), by3 + 11, '#9aa8c8');
+    }
+
+    if (S.bossKill && S.bossKill.t > 0) {
+      var bk = S.bossKill;
+      var kAge = bk.max - bk.t;
+      var kA = Math.min(1, kAge / 0.3, bk.t / 0.5);
+      var kCw = Math.min(AW - 18, 170);
+      var kCx = Math.round((AW - kCw) / 2);
+      var kCy = Math.round(AH * 0.24);
+      var kCh = 66;
+      g2.globalAlpha = kA;
+      g2.fillStyle = 'rgba(7,5,14,0.92)';
+      g2.fillRect(kCx, kCy, kCw, kCh);
+      g2.globalAlpha = kA * 0.16;
+      g2.fillStyle = bk.col || '#ffd76b';
+      g2.fillRect(kCx + 1, kCy + 1, kCw - 2, kCh - 2);
+      g2.globalAlpha = kA;
+      g2.fillStyle = 'rgba(255,215,107,0.85)';
+      g2.fillRect(kCx, kCy, kCw, 1);
+      g2.fillRect(kCx, kCy + kCh - 1, kCw, 1);
+      g2.fillRect(kCx, kCy, 1, kCh);
+      g2.fillRect(kCx + kCw - 1, kCy, 1, kCh);
+      var kMid = function (str, y, col, sc) {
+        pxText(str, Math.round(kCx + kCw / 2 - textW(str, sc) / 2), y, col, sc);
+      };
+      kMid('CAMPIONE SCONFITTO', kCy + 6, '#ff8a5c', 1);
+      kMid(cutText((bk.name || '').toUpperCase(), kCw - 10, 1), kCy + 16, '#ffe066', 1);
+      kMid('+' + bk.shards + ' FRAMMENTI', kCy + 27, '#7ceb3a', 1);
+      kMid(bk.fresh ? 'DONO PERMANENTE' : 'DONO GIA OTTENUTO', kCy + 38, bk.fresh ? '#ffd76b' : '#6f7fa4', 1);
+      var kBoon = String(bk.boon || '').split(',').slice(1).join(',').trim() || String(bk.boon || '');
+      kMid(cutText(kBoon.toUpperCase(), kCw - 10, 1), kCy + 48, '#cfe0ff', 1);
+      kMid('VITTORIE ' + bk.wins, kCy + 57, '#6f7fa4', 1);
+      g2.globalAlpha = 1;
     }
 
     if (S.paused && S.mode === 'play') {
@@ -4485,19 +4625,40 @@
     }
   }
 
+  var hubPress = { on: false, x: 0, y: 0, t: 0, id: null, moved: 0 };
+  var HUB_BTN = { x: 0, y: 0, w: 0, h: 0 };
+  var HUB_AUDIO = { x: 0, y: 0, w: 0, h: 0 };
+
+  function hubTapAt(cssX, cssY) {
+    if (HUB.tapLock > 0) { return false; }
+    var ax = cssX / ART, ay = cssY / ART;
+    if (HUB_BTN.w > 0 && ax >= HUB_BTN.x && ax <= HUB_BTN.x + HUB_BTN.w &&
+        ay >= HUB_BTN.y && ay <= HUB_BTN.y + HUB_BTN.h) {
+      var st = HUB.near || hubNearest();
+      if (st) { openStation(st.id); return true; }
+      return false;
+    }
+    var hit = hubTapStation(cssX, cssY);
+    if (hit) { openStation(hit.id); return true; }
+    return false;
+  }
+
   cv.addEventListener('pointerdown', function (ev) {
     initAudio();
     if (S.mode === 'hub') {
       ev.preventDefault();
-      if (ev.clientX / ART > AW - 21 && ev.clientY / ART > 14 && ev.clientY / ART < 34) {
+      var hax = ev.clientX / ART, hay = ev.clientY / ART;
+      if (hax >= HUB_AUDIO.x && hax <= HUB_AUDIO.x + HUB_AUDIO.w &&
+          hay >= HUB_AUDIO.y && hay <= HUB_AUDIO.y + HUB_AUDIO.h && HUB_AUDIO.w > 0) {
         openAudio('hub');
         return;
       }
-      var hitSt = hubTapStation(ev.clientX, ev.clientY);
-      if (hitSt && HUB.near && HUB.near.id === hitSt.id && !(HUB.tapLock > 0)) {
-        openStation(hitSt.id);
-        return;
-      }
+      hubPress.on = true;
+      hubPress.x = ev.clientX;
+      hubPress.y = ev.clientY;
+      hubPress.t = Date.now();
+      hubPress.id = ev.pointerId;
+      hubPress.moved = 0;
       joystick.active = true;
       joystick.id = ev.pointerId;
       joystick.ox = ev.clientX;
@@ -4521,6 +4682,10 @@
   }, { passive: false });
 
   cv.addEventListener('pointermove', function (ev) {
+    if (hubPress.on && hubPress.id === ev.pointerId) {
+      var hdx = ev.clientX - hubPress.x, hdy = ev.clientY - hubPress.y;
+      hubPress.moved = Math.max(hubPress.moved, Math.sqrt(hdx * hdx + hdy * hdy));
+    }
     if (joystick.id !== ev.pointerId) { return; }
     ev.preventDefault();
     joystick.x = ev.clientX;
@@ -4528,6 +4693,13 @@
   }, { passive: false });
 
   function endStick(ev) {
+    if (hubPress.on && hubPress.id === ev.pointerId) {
+      var quick = (Date.now() - hubPress.t) < 450;
+      var still = hubPress.moved < 14;
+      hubPress.on = false;
+      hubPress.id = null;
+      if (quick && still && S.mode === 'hub') { hubTapAt(ev.clientX, ev.clientY); }
+    }
     if (joystick.id === ev.pointerId) {
       joystick.active = false;
       joystick.id = null;
@@ -4907,7 +5079,7 @@
       var st = HUB_STATIONS[i];
       var dx = st.ax - HUB.x, dy = st.ay - HUB.y;
       var d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 96 && d < bestD) { best = st; bestD = d; }
+      if (d < 124 && d < bestD) { best = st; bestD = d; }
     }
     return best;
   }
@@ -5692,11 +5864,25 @@
     }
     g2.globalAlpha = 1;
 
-    var near = HUB.near;
-    if (near && S.mode === 'hub') {
-      var lift = near.id === 'gate' ? 118 : (near.npc ? 74 : 84);
-      hubPrompt(near.x - HUB.cx, near.y - HUB.cy - lift, 'TAP', '#7ceb3a');
+    for (var ls = 0; ls < HUB_STATIONS.length; ls++) {
+      var lst = HUB_STATIONS[ls];
+      var lift2 = lst.id === 'gate' ? 128 : (lst.npc ? 84 : 94);
+      var tag = lst.id === 'fountain' ? 'MOONWELL'
+        : (lst.id === 'codex' ? 'CAMPIONI' : (lst.id === 'gate' ? 'PORTALE' : lst.name.split(' ')[0]));
+      var lw = textW(tag, 2) + 8;
+      var lx = Math.round(lst.x - HUB.cx);
+      lx = Math.max(Math.round(lw / 2) + 3, Math.min(W - Math.round(lw / 2) - 3, lx));
+      var ly = Math.round(lst.y - HUB.cy - lift2);
+      var isNear = HUB.near && HUB.near.id === lst.id;
+      g2.fillStyle = isNear ? 'rgba(18,34,16,0.94)' : 'rgba(6,9,18,0.86)';
+      g2.fillRect(lx - Math.round(lw / 2), ly, lw, 14);
+      g2.fillStyle = isNear ? 'rgba(124,235,58,0.85)' : 'rgba(120,140,180,0.4)';
+      g2.fillRect(lx - Math.round(lw / 2), ly + 14, lw, 1);
+      g2.fillRect(lx - Math.round(lw / 2), ly - 3, 1, 3);
+      pxText(tag, lx - Math.round(textW(tag, 2) / 2), ly + 4, isNear ? '#ceff82' : '#cfe0ff', 2);
     }
+
+    var near = HUB.near;
 
     g2.setTransform(1, 0, 0, 1, 0, 0);
     var title = 'IL CROCEVIA';
@@ -5716,7 +5902,11 @@
     g2.fillRect(AW - sw + 4, 3, 2, 6);
     pxText(shTxt, AW - sw + 10, 4, '#ffd76b', 1);
 
-    var abx = AW - 17, aby = 17;
+    var abx = AW - sw - 17, aby = 0;
+    HUB_AUDIO.x = abx;
+    HUB_AUDIO.y = aby;
+    HUB_AUDIO.w = 15;
+    HUB_AUDIO.h = 13;
     g2.fillStyle = 'rgba(7,10,18,0.72)';
     g2.fillRect(abx, aby, 15, 13);
     g2.fillStyle = S.muted ? '#b03a4a' : 'rgba(124,235,58,0.8)';
@@ -5732,26 +5922,36 @@
       pxText('FPS ' + Math.round(S.fps), AW - sw - 26, 4, S.fps < 45 ? '#ff5c7a' : '#3f5a44', 1);
     }
 
+    var bw = Math.min(AW - 12, 176), bh = 28;
+    var bx = Math.round((AW - bw) / 2), by = AH - bh - 8;
+    HUB_BTN.x = bx;
+    HUB_BTN.y = by;
+    HUB_BTN.w = bw;
+    HUB_BTN.h = bh;
+    var holding = hubPress.on && hubPress.moved < 14;
+    g2.fillStyle = near ? (holding ? 'rgba(38,72,28,0.96)' : 'rgba(12,24,16,0.94)') : 'rgba(9,12,22,0.86)';
+    g2.fillRect(bx, by, bw, bh);
+    g2.strokeStyle = near ? (holding ? '#ceff82' : '#7ceb3a') : '#28324c';
+    g2.lineWidth = 1;
+    g2.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
     if (near) {
-      var nm = near.name;
-      var nw = textW(nm, 1) + 12;
-      var nx2 = Math.round(AW / 2 - nw / 2);
-      g2.fillStyle = 'rgba(7,10,18,0.82)';
-      g2.fillRect(nx2, AH - 27, nw, 13);
-      g2.fillStyle = 'rgba(124,235,58,0.55)';
-      g2.fillRect(nx2, AH - 27, nw, 1);
-      pxText(nm, Math.round(AW / 2 - textW(nm, 1) / 2), AH - 23, '#ceff82', 1);
-      var sub2 = near.id === 'gate' ? 'TAP SUL PORTALE' : 'TAP SUL BANCO';
-      pxText(sub2, Math.round(AW / 2 - textW(sub2, 1) / 2), AH - 13, '#6f7fa4', 1);
+      g2.fillStyle = 'rgba(124,235,58,' + (holding ? '0.5' : '0.22') + ')';
+      g2.fillRect(bx + 1, by + 1, bw - 2, 1);
+      pxText(cutText(near.name.toUpperCase(), bw - 10, 1), Math.round(AW / 2 - textW(cutText(near.name.toUpperCase(), bw - 10, 1), 1) / 2), by + 6, '#ceff82', 1);
+      var act = near.id === 'gate' ? 'TOCCA PER ENTRARE' : 'TOCCA PER APRIRE';
+      pxText(act, Math.round(AW / 2 - textW(act, 1) / 2), by + 17, '#8fa2c4', 1);
     } else {
-      var hint = 'MUOVITI FINO A UN BANCO';
-      pxText(hint, Math.round(AW / 2 - textW(hint, 1) / 2), AH - 16, '#59658a', 1);
+      var idle = 'AVVICINATI A UN BANCO';
+      pxText(idle, Math.round(AW / 2 - textW(idle, 1) / 2), by + 6, '#6f7fa4', 1);
+      var idle2 = 'O TOCCA UN EDIFICIO';
+      pxText(idle2, Math.round(AW / 2 - textW(idle2, 1) / 2), by + 17, '#4e5980', 1);
     }
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(art, 0, 0, AW * ART, AH * ART);
   }
+
 
   function hubTapStation(cssX, cssY) {
     var ax = cssX / ART, ay = cssY / ART;
@@ -6063,6 +6263,8 @@
       openStation: openStation,
       closeStation: closeStation,
       hubInteract: hubInteract,
+      hubButton: function () { return { x: HUB_BTN.x, y: HUB_BTN.y, w: HUB_BTN.w, h: HUB_BTN.h }; },
+      hubTapAt: hubTapAt,
       startRun: startRun,
       audio: function () {
         return {
@@ -6142,6 +6344,8 @@
         return n;
       },
       bossRoster: BOSS_ROSTER,
+      phaseNames: function () { return BOSS_PHASE; },
+      bossLore: function () { return BOSS_LORE; },
       bossOrder: BOSS_ORDER,
       spawnChampion: function (id) {
         var e = spawnChampion(id, P.x + 120, P.y);
