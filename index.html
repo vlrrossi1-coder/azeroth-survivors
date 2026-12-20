@@ -130,7 +130,18 @@
   #station .hub-head{max-width:400px}
   #st-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;
     background:rgba(124,235,58,.10);border:2px solid rgba(124,235,58,.35)}
-  #st-ico .shop-ico.big{width:32px;height:32px}
+  #st-ico .shop-ico.big{width:34px;height:34px}
+  .card-ico,.shop-ico{image-rendering:auto;background:#0b0e16;
+    border:2px solid #6b7788;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
+  .shop-ico{width:30px;height:30px}
+  .card-ico[data-frame="passive"],.shop-ico[data-frame="passive"]{border-color:#a9762c}
+  .card-ico[data-frame="weapon"],.shop-ico[data-frame="weapon"]{border-color:#8a94a6}
+  .card-ico[data-frame="ability"],.shop-ico[data-frame="ability"]{border-color:#6b7788}
+  .card-ico[data-frame="evolution"],.shop-ico[data-frame="evolution"]{
+    border-color:#ffd76b;animation:goldglow 1.9s ease-in-out infinite}
+  .card-ico.gold{box-shadow:0 0 16px rgba(255,215,107,.55)}
+  @keyframes goldglow{0%,100%{box-shadow:0 0 6px rgba(255,215,107,.35)}
+    50%{box-shadow:0 0 18px rgba(255,215,107,.8)}}
   #station .panel{max-width:400px;display:flex;flex-direction:column;gap:2px}
   .sec{font-size:9px;letter-spacing:.2em;color:#7ceb3a;text-transform:uppercase;
     margin-top:2px;padding:6px 0 4px;border-bottom:1px solid rgba(124,235,58,.22)}
@@ -181,6 +192,7 @@
   <div class="cta">TOCCA PER TORNARE AL CROCEVIA</div>
 </div>
 
+<script src="assets/icons/icons.js"></script>
 <script src="game.js"></script>
 <script>
 (function () {

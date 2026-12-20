@@ -46,8 +46,42 @@ I frammenti si guadagnano a fine corsa: `uccisioni / 8 + secondi / 6 + 60 se vin
 
 ### Icone
 
-Ogni abilità, talento, voce di negozio e la valuta ha un'icona 12×12 in pixel art (`ICON_ART`), usata nell'HUD,
-nelle carte del level-up e nei vendor del Crocevia. Le icone vengono pre-renderizzate in canvas una volta sola.
+Tutte le icone di abilità, armi, passive ed evoluzioni sono file locali in `assets/icons/`,
+organizzati per categoria e registrati in un unico posto:
+
+```
+assets/icons/abilities/    7 icone (12x12 -> jpg 56x56)
+assets/icons/weapons/      7 icone (una per arma della rastrelliera)
+assets/icons/passives/     9 icone
+assets/icons/evolutions/   7 icone
+assets/icons/icons.js      registro runtime (window.AZ_ICONS + AZ_ICON_CATEGORY)
+assets/icons/registry.json metadati: file, sorgente, byte, dimensioni, sha256
+assets/icons/PROVENANCE.md tabella di provenienza asset per asset
+```
+
+- **Cornici per categoria**: ferro per le abilità, acciaio per le armi, bronzo per le passive,
+  **oro con bagliore animato** per le evoluzioni.
+- Le icone sono caricate una volta a runtime, disegnate su canvas a 56×56 e poi riusate: nessuna
+  richiesta alla CDN mentre giochi, nessun 404 possibile (i percorsi sono verificati dal test).
+- Se un'icona manca o l'immagine non è ancora caricata, il motore ricade sull'icona in pixel art
+  disegnata a mano: nessun buco visivo.
+
+```bash
+python3 tools/fetch_icons.py     # scarica e valida il set (idempotente)
+python3 tools/gen_icons_js.py    # rigenera assets/icons/icons.js dal registro
+node tools/test_icons.js         # 30 icone, file validi, copertura di ogni abilità/arma/evo
+```
+
+**Provenienza**: le icone sono artwork di World of Warcraft (© Blizzard Entertainment), scaricate una
+volta dal CDN Wowhead/Zamimg e servite localmente. Sono accettabili per questo progetto fan; prima di
+qualsiasi pubblicazione commerciale vanno sostituite con arte originale. Il dettaglio per file è in
+`assets/icons/PROVENANCE.md`.
+
+### Martello della Luce
+
+Settima arma della rastrelliera: 172 vita, 158 velocità, 180 frammenti, abilità iniziale
+**Consacrazione** — così ogni abilità del gioco è raggiungibile anche dal Crocevia (prima Consacrazione
+era orfana).
 
 ### Evoluzioni
 

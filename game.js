@@ -825,20 +825,22 @@
   ];
 
   var RACK = {
-    glaive: { name: 'Warglaive del Traditore', ability: 'glaive', icon: 'wblade', hp: 160, speed: 166, cost: 0,
+    glaive: { name: 'Warglaive del Traditore', ability: 'glaive', icon: 'wglaive', hp: 160, speed: 166, cost: 0,
       desc: 'Lame che inseguono e tornano: equilibrato, perdona gli errori.' },
-    chaos: { name: 'Spada del Caos', ability: 'whirlwind', icon: 'wblade', hp: 200, speed: 152, cost: 0,
+    chaos: { name: 'Spada del Caos', ability: 'whirlwind', icon: 'wchaos', hp: 200, speed: 152, cost: 0,
       desc: 'Turbine attorno a te. Tanta vita, poco raggio: devi stargli addosso.' },
     flame: { name: 'Bastone della Fiamma', ability: 'fireball', icon: 'wflame', hp: 145, speed: 174, cost: 120,
       desc: 'Orbe che esplode. Il piu veloce, ma fragile: vivi a distanza.' },
     moon: { name: 'Luna Argentea', ability: 'holynova', icon: 'wmoon', hp: 156, speed: 164, cost: 160,
       desc: 'Ondate che si espandono: pulisci i gruppi senza mirare.' },
-    void: { name: 'Tomo del Vuoto', ability: 'chain', icon: 'wtome', hp: 150, speed: 160, cost: 200,
+    void: { name: 'Tomo del Vuoto', ability: 'chain', icon: 'wvoid', hp: 150, speed: 160, cost: 200,
       desc: 'Fulmini che saltano di nemico in nemico: forte contro le orde.' },
-    soul: { name: 'Falce dell Anima', ability: 'shadow', icon: 'wscythe', hp: 150, speed: 170, cost: 200,
-      desc: 'Dardi perforanti a lunga gittata: colpisci intere file.' }
+    soul: { name: 'Falce dell Anima', ability: 'shadow', icon: 'wsoul', hp: 150, speed: 170, cost: 200,
+      desc: 'Dardi perforanti a lunga gittata: colpisci intere file.' },
+    light: { name: 'Martello della Luce', ability: 'conse', icon: 'wlight', hp: 172, speed: 158, cost: 180,
+      desc: 'Terra consacrata sotto i piedi: chi resta vicino brucia. Lento, punisce le orde.' }
   };
-  var RACK_ORDER = ['glaive', 'chaos', 'flame', 'moon', 'void', 'soul'];
+  var RACK_ORDER = ['glaive', 'chaos', 'flame', 'moon', 'void', 'soul', 'light'];
   var ARM_MAX = 10;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
   try {
@@ -1652,26 +1654,102 @@
   var heroCanvas = null;
 
   var iconCache = {};
+  var ICON_ASSETS = (typeof window !== 'undefined' && window.AZ_ICONS) ? window.AZ_ICONS : null;
+  var ICON_CATS = (typeof window !== 'undefined' && window.AZ_ICON_CATEGORY) ? window.AZ_ICON_CATEGORY : null;
+  var ICON_FRAME_COL = {
+    ability: '#6b7788', weapon: '#8a94a6', passive: '#a9762c', evolution: '#ffd76b'
+  };
+  var ICON_FALLBACK = {
+    wglaive: 'glaive', wchaos: 'whirlwind', wflame: 'fireball', wmoon: 'holynova',
+    wvoid: 'chain', wsoul: 'shadow', wlight: 'conse'
+  };
+  var iconImg = {};
+  var iconReady = {};
 
-  function iconCanvas(id) {
-    if (iconCache[id]) { return iconCache[id]; }
-    var a = ICON_ART[id];
-    if (!a) { return null; }
-    var c = document.createElement('canvas');
-    c.width = 12;
-    c.height = 12;
-    var cx = c.getContext('2d');
-    if (!cx) { return null; }
-    cx.imageSmoothingEnabled = false;
+  function preloadIcons() {
+    if (!ICON_ASSETS || typeof Image === 'undefined') { return; }
+    for (var key in ICON_ASSETS) {
+      (function (k) {
+        var img = new Image();
+        img.onload = function () {
+          iconReady[k] = true;
+          delete iconCache[k];
+          if (typeof renderStation === 'function' && S.mode === 'station' && HUB.open) {
+            renderStation(HUB.open);
+          }
+        };
+        img.onerror = function () { iconReady[k] = false; };
+        img.src = ICON_ASSETS[k];
+        iconImg[k] = img;
+      })(key);
+    }
+  }
+
+  function iconCat(id) {
+    if (id.indexOf('evo_') === 0) { return 'evolution'; }
+    if (ICON_CATS && ICON_CATS[id]) { return ICON_CATS[id]; }
+    return 'ability';
+  }
+
+  function iconFallbackKey(id) {
+    if (ICON_ART[id]) { return id; }
+    if (id.indexOf('evo_') === 0) {
+      var base = id.slice(4);
+      return ICON_ART[base] ? base : null;
+    }
+    if (ICON_FALLBACK[id] && ICON_ART[ICON_FALLBACK[id]]) { return ICON_FALLBACK[id]; }
+    return null;
+  }
+
+  function drawPixelIcon(cx, id) {
+    var key = iconFallbackKey(id);
+    var a = key ? ICON_ART[key] : null;
+    if (!a) {
+      cx.fillStyle = '#1b2233';
+      cx.fillRect(14, 14, 28, 28);
+      cx.fillStyle = '#3d4a63';
+      cx.fillRect(18, 18, 20, 20);
+      return;
+    }
+    var scale = 3;
+    var ox = Math.round((56 - 12 * scale) / 2);
     for (var y = 0; y < 12; y++) {
       var row = a.rows[y] || '';
       for (var x = 0; x < 12; x++) {
         var col = a.pal[row.charAt(x)];
         if (!col) { continue; }
         cx.fillStyle = col;
-        cx.fillRect(x, y, 1, 1);
+        cx.fillRect(ox + x * scale, ox + y * scale, scale, scale);
       }
     }
+  }
+
+  function iconCanvas(id) {
+    if (iconCache[id]) { return iconCache[id]; }
+    var c = document.createElement('canvas');
+    c.width = 56;
+    c.height = 56;
+    var cx = c.getContext('2d');
+    if (!cx) { return null; }
+    cx.imageSmoothingEnabled = true;
+    var cat = iconCat(id);
+    if (!(iconReady[id] && iconImg[id])) { drawPixelIcon(cx, id); }
+    else { cx.drawImage(iconImg[id], 0, 0, 56, 56); }
+
+    var frame = ICON_FRAME_COL[cat] || ICON_FRAME_COL.ability;
+    cx.strokeStyle = frame;
+    cx.lineWidth = 3;
+    cx.strokeRect(1.5, 1.5, 53, 53);
+    cx.strokeStyle = 'rgba(0,0,0,0.55)';
+    cx.lineWidth = 1;
+    cx.strokeRect(5.5, 5.5, 45, 45);
+    if (cat === 'evolution') {
+      var glow = 0.35 + 0.25 * Math.sin(Date.now() / 320);
+      cx.strokeStyle = 'rgba(255,215,107,' + glow.toFixed(2) + ')';
+      cx.lineWidth = 2;
+      cx.strokeRect(3.5, 3.5, 49, 49);
+    }
+    if (c.setAttribute) { c.setAttribute('data-frame', cat); }
     iconCache[id] = c;
     return c;
   }
@@ -1918,7 +1996,7 @@
     var iy = AH - 28;
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
-      var wic = iconCanvas(wp.id);
+      var wic = iconCanvas(wp.evo ? 'evo_' + wp.id : wp.id);
       if (wic) { g2.drawImage(wic, ix, iy, 12, 12); }
       g2.fillStyle = 'rgba(0,0,0,0.6)';
       g2.fillRect(ix, iy + 13, 12, 2);
@@ -2236,9 +2314,11 @@
         var el = document.createElement('button');
         el.className = 'card';
         el.setAttribute('data-id', (isW ? 'w:' : 'p:') + opt.id);
-        var cardIco = iconCanvas(opt.id);
+        var cardIco = iconCanvas(opt.kind === 'evo' ? 'evo_' + opt.id : opt.id);
         if (cardIco) {
-          cardIco.className = 'card-ico';
+          cardIco.className = opt.kind === 'evo' ? 'card-ico gold' : 'card-ico';
+          cardIco.width = 56;
+          cardIco.height = 56;
           el.appendChild(cardIco);
         }
         var body = document.createElement('span');
@@ -3687,6 +3767,7 @@
     buildEnemyArt();
     buildProjArt();
     hubBuildArt();
+    preloadIcons();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
     try { S.tutorial = localStorage.getItem('azeroth.tutorial') === '1' ? 0 : 7; } catch (e) { S.tutorial = 7; }
