@@ -156,28 +156,40 @@ def frostmourne(a, cx):
     a.glow(cx, 61, 6, '#7fe4ff', strength=0.26, falloff=1.8)
 
 
-def build(native=128, ss=4):
-    a = Art(native, native, ss=ss)
-    cx = 64.0
-    a.ellipse((cx, 122), 30, 5.5, hue_ramp('#0c0a14', steps=3, light=(0.6, 0.9)), base=0.4)
-
-    cape(a, cx)
-    legs(a, cx)
-    plate_skirt(a, cx)
-    torso(a, cx)
-    shoulders(a, cx)
-    arms(a, cx)
-    helm(a, cx)
-    frostmourne(a, cx)
-
+def torso_etch(a, cx):
     for s in (-1, 1):
         a.ellipse((cx + 5.0 * s, 75), 4.6, 3.8, DARKSTEEL, base=0.46, light=(-0.7 * s, -0.7))
         for f in range(3):
             a.limb((cx + (3.2 + f * 1.6) * s, 72.4), (cx + (3.6 + f * 1.6) * s, 77.8), 1.2, 1.0,
                    PLATE_L, light=(-0.7 * s, -0.6), base=0.48)
-    a.rim('#a9bcd8', dx=-1, dy=0, mix=0.40)
-    a.rim('#1c2436', dx=1, dy=0, mix=0.42)
-    a.outline(OUTLINE, thickness=1)
+
+
+def build(native=128, ss=4, pose=None):
+    from layers import paste
+    pose = pose or {}
+    k = native / 128.0
+    a = Art(native, native, ss=ss)
+    cx = 64.0
+    a.ellipse((cx, 122), 30, 5.5, hue_ramp('#0c0a14', steps=3, light=(0.6, 0.9)), base=0.4)
+
+    def part(fns, dy):
+        art = Art(native, native, ss=ss)
+        for fn in fns:
+            fn(art, cx)
+        paste(a, art, 0, int(round(dy * k * ss)))
+
+    part([cape], 0)
+    part([legs], 0)
+    part([plate_skirt], 0)
+    bob = pose.get('bob', 0.0)
+    part([torso, shoulders, arms], bob * 0.6)
+    part([helm], bob)
+    part([frostmourne], 0)
+    part([torso_etch], 0)
+
+    a.rim('#c8d8f0', dx=-1 * max(1, int(round(k))), dy=0, mix=0.36)
+    a.rim('#1c2436', dx=1 * max(1, int(round(k))), dy=0, mix=0.44)
+    a.outline(OUTLINE, thickness=max(1, int(round(k))))
     small = a.downsample(native, native)
     small = small.despeckle(1)
     small.outline(OUTLINE, thickness=1)

@@ -29,11 +29,11 @@ def parse_npc(src, key):
     return img
 
 
-def main():
+def main(out='/tmp/bench_npc.png'):
     src = open('../../game.js').read()
-    pairs = [('lichking', sys.argv[1] if len(sys.argv) > 1 else '/tmp/arthas128.png'),
-             ('garrosh', sys.argv[2] if len(sys.argv) > 2 else '/tmp/garrosh128.png')]
-    out = sys.argv[3] if len(sys.argv) > 3 else '/tmp/bench_npc.png'
+    pairs = [('lichking', '../../assets/npc/lichking.png'),
+             ('garrosh', '../../assets/npc/garrosh.png')]
+    out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/bench_npc.png'
     plate = '#241f31'
     tiles = []
     for key, path in pairs:
@@ -58,4 +58,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else '/tmp/bench_npc.png')
