@@ -206,5 +206,32 @@ for (let i = 0; i < 40; i++) { evoRun.step(1000 / 60); }
 ok('the evolved consecration keeps a rune zone alive', ed.counts().evo.zone > 0,
   JSON.stringify(ed.counts().evo));
 
+console.log('the enemies strike, not just walk');
+const atk = dbg.atkArt();
+const atkIds = Object.keys(atk);
+ok('all twelve walkers have a strike strip', atkIds.length === 12, String(atkIds.length));
+let noAtk = null, badAtk = null;
+for (const id of atkIds) {
+  const slot = atk[id];
+  const file = path.join(ROOT, slot.file);
+  if (!fs.existsSync(file)) { noAtk = id; continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  if (w !== hh * 4 || buf[25] !== 6) { badAtk = id + ':' + w + 'x' + hh; }
+}
+ok('every strike strip is in the repo', !noAtk, String(noAtk));
+ok('every strike strip holds four frames with alpha', !badAtk, String(badAtk));
+
+dbg.startRun();
+for (let i = 0; i < 4; i++) { h.step(1000 / 60); }
+const striker = dbg.spawnAt('footman', 90, 0);
+dbg.stubAtk('footman', 256, 64);
+const armed = dbg.strike(striker);
+ok('an attacking enemy carries a strike timer', armed > 0, String(armed));
+for (let i = 0; i < 12; i++) { h.step(1000 / 60); }
+ok('the strike renders from the strip without throwing', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
+
 console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
