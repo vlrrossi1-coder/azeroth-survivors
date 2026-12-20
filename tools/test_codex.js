@@ -112,7 +112,16 @@ ok('the codex station is placed in the hub', !!codex && codex.x > 0 && codex.y >
 
 dbg.openStation('codex');
 const body = ids['st-body'];
-ok('the codex lists every champion', body.children.length >= 12, String(body.children.length));
+function countTiles(el, n) {
+  n = n === undefined ? 0 : n;
+  if (!el || !el.children) { return n; }
+  for (const c of el.children) {
+    if (String(c.className || '').indexOf('boss-row') >= 0) { n++; }
+    n = countTiles(c, n);
+  }
+  return n;
+}
+ok('the codex lists every champion', countTiles(body) >= 11, String(countTiles(body)));
 
 let all = texts(body).join(' ');
 ok('unknown champions stay hidden', /MAI AFFRONTATO/.test(all));

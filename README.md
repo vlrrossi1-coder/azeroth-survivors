@@ -134,6 +134,21 @@ che entra quando un Campione scende in campo e sparisce quando lo uccidi.
 node tools/test_audio.js    # grafo, tema per scena, strato boss, mixer, persistenza, frequenze finite
 ```
 
+### Interfacce
+
+Tutti i banchi del Crocevia usano la stessa griglia di **tessere**: icona, nome, effetto, pip del livello e prezzo,
+tutto visibile in una schermata sola.
+
+- **Fucina**: sette armi in griglia 2 colonne con rarita' e colore, piu' la Tempra del Re Lich.
+- **Armeria**: la Corazza di Garrosh e la vita di partenza.
+- **Moonwell**: nove talenti in griglia 3x3, i gradi chiusi sono spenti finche' non compri quelli del grado prima.
+- **Campioni di Azeroth**: undici ritratti in griglia, sagoma nera finche' non li incontri, scritta d'oro quando li batti.
+- **Portale**: due carte modalita' con icona e pulsante PARTI.
+
+Ogni abilita', passiva, evoluzione, arma e talento ha la sua icona: 30 jpg locali in `assets/icons/`
+piu' un set di icone in pixel art disegnate a mano per tutto quello che manca (frammenti, lama della fucina,
+proiettili), quindi non esiste un buco visivo.
+
 ### Feel e comandi
 
 - **Pausa** e **mute** con i due pulsanti in basso a destra; pausa automatica quando esci dall'app.

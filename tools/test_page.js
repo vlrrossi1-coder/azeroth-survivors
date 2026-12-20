@@ -63,9 +63,9 @@ const crashMsg = h.document.getElementById('crash-msg');
 crash.classList.add('hidden');
 const heard = h.emit('error', { error: new Error('third party'), message: 'third party', filename: 'https://x/index.html' });
 ok('the page listens for script errors', heard >= 1, String(heard));
-ok('a foreign script error does not stop the game', crash.classList.contains('hidden'));
-h.emit('error', { error: new Error('engine broke'), message: 'engine broke', filename: 'https://x/game.js' });
-ok('an engine error still reports the crash', !crash.classList.contains('hidden'), crashMsg && String(crashMsg.textContent).slice(0, 40));
+ok('any page error reaches the crash panel, whatever its origin', !crash.classList.contains('hidden'));
+ok('the crash panel names the failure', /third party/.test(String(crashMsg && crashMsg.textContent)), String(crashMsg && crashMsg.textContent).slice(0, 40));
+ok('the crash panel carries the device context', /UA:|schermo:/.test(String(crashMsg && crashMsg.textContent)));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nPAGE OK');
 process.exit(fails ? 1 : 0);
