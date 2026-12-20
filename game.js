@@ -4080,7 +4080,50 @@
     }
   }
 
+  var UI_ART = {
+    plate: 'assets/ui/plate.png',
+    plateGold: 'assets/ui/plate_gold.png',
+    rail: 'assets/ui/rail.png',
+    railHud: 'assets/ui/rail_hud.png'
+  };
+  var uiImg = {}, uiReady = {};
+
+  function preloadUiArt() {
+    if (typeof Image === 'undefined') { return; }
+    for (var k in UI_ART) {
+      (function (key) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          uiImg[key] = im;
+          uiReady[key] = true;
+        };
+        im.src = UI_ART[key];
+      })(k);
+    }
+  }
+
+  function uiRail(x, y, w, h) {
+    var im = uiReady.railHud ? uiImg.railHud : null;
+    var capSrc = 6, cap = 3;
+    if (!im || w < cap * 2 + 2) { return false; }
+    var sh = im.height;
+    var sw = im.width;
+    g2.drawImage(im, 0, 0, capSrc, sh, x, y, cap, h);
+    g2.drawImage(im, sw - capSrc, 0, capSrc, sh, x + w - cap, y, cap, h);
+    g2.drawImage(im, capSrc, 0, sw - capSrc * 2, sh, x + cap, y, w - cap * 2, h);
+    return true;
+  }
+
   function hudFrame(x, y, w, h, fill, edge) {
+    if (uiReady.railHud) {
+      g2.fillStyle = 'rgba(4,6,12,0.62)';
+      g2.fillRect(x - 1, y - 1, w + 2, h + 2);
+      g2.fillStyle = fill || 'rgba(8,12,20,0.78)';
+      g2.fillRect(x, y, w, h);
+      uiRail(x, y, w, h);
+      return;
+    }
     g2.fillStyle = edge || 'rgba(120,150,200,0.30)';
     g2.fillRect(x - 1, y - 1, w + 2, h + 2);
     g2.fillStyle = fill || 'rgba(8,12,20,0.78)';
@@ -4094,13 +4137,14 @@
     var barW = 62;
 
     hudFrame(3, 4, barW, 7, 'rgba(6,10,18,0.85)', 'rgba(90,120,170,0.35)');
+    var hpInner = Math.round((barW - 6) * hpR);
     g2.fillStyle = hpR < 0.3 ? '#ff4560' : (hpR < 0.6 ? '#ffb340' : '#3ee06a');
-    g2.fillRect(4, 5, Math.round((barW - 2) * hpR), 5);
+    g2.fillRect(4, 5, hpInner, 5);
     g2.fillStyle = 'rgba(255,255,255,0.22)';
-    g2.fillRect(4, 5, Math.round((barW - 2) * hpR), 1);
+    g2.fillRect(4, 5, hpInner, 1);
     for (var hpTick = 1; hpTick < 4; hpTick++) {
       g2.fillStyle = 'rgba(0,0,0,0.30)';
-      g2.fillRect(4 + Math.round((barW - 2) * (hpTick / 4)), 5, 1, 5);
+      g2.fillRect(4 + Math.round((barW - 6) * (hpTick / 4)), 5, 1, 5);
     }
     var hpTxt = String(Math.max(0, Math.round(P.hp)));
     var hpTx = 5 + barW - 3 - textW(hpTxt);
@@ -7193,6 +7237,7 @@
     preloadEnemyArt();
     preloadChampAnim();
     preloadWalkArt();
+    preloadUiArt();
     preloadWeaponIcons();
     preloadHeroArt();
     preloadHeroAnim();
@@ -7243,6 +7288,12 @@
         return out;
       },
       stubWalk: function (k, w, h) { walkImg[k] = { width: w, height: h }; walkReady[k] = true; },
+      uiArt: function () {
+        var out = {};
+        for (var k in UI_ART) { out[k] = { file: UI_ART[k], ready: !!uiReady[k] }; }
+        return out;
+      },
+      stubUiArt: function (k, w, h) { uiImg[k] = { width: w, height: h, height2: h }; uiReady[k] = true; },
       championArt: function () {
         var out = [];
         for (var i = 0; i < enemies.length; i++) {

@@ -56,6 +56,27 @@ for (const asset of ['./index.html', './game.js', './manifest.webmanifest']) {
 
 ok('no leftover reference to the removed install hint', !/install-hint/.test(html));
 
+console.log('the interface is forged, not drawn with browser boxes');
+const swAssets = assets ? assets[1] : '';
+const uiFiles = ['plate', 'plate_gold', 'plate_thin', 'plate_thin_gold', 'rail', 'rail_hud', 'ornament'];
+for (const name of uiFiles) {
+  const rel = 'assets/ui/' + name + '.png';
+  ok('the ' + name + ' frame exists', fs.existsSync(path.join(ROOT, rel)), rel);
+  ok('the ' + name + ' frame is precached', swAssets.includes('./' + rel), rel);
+}
+ok('the panels are framed with the nine slice', /border-image:url\(assets\/ui\/plate\.png\)/.test(html));
+ok('the level-up cards carry their own frame', /border-image:url\(assets\/ui\/plate_thin\.png\) 20 \/ 10px/.test(html));
+ok('the legendary cards use the gold frame', /plate_thin_gold\.png/.test(html));
+ok('the section headers sit on the forged divider', /url\(assets\/ui\/ornament\.png\)/.test(html));
+for (const name of uiFiles) {
+  const buf = fs.readFileSync(path.join(ROOT, 'assets/ui/' + name + '.png'));
+  ok('the ' + name + ' frame keeps alpha', buf[25] === 6, String(buf[25]));
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  ok('the ' + name + ' frame is square pixels, no odd sizes', w % 2 === 0 && hh % 2 === 0, w + 'x' + hh);
+}
+ok('the engine preloads the interface art', /preloadUiArt\(\)/.test(fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8')));
+
+
 const { bootGame } = require('./harness');
 const h = bootGame({});
 const crash = h.document.getElementById('crash');

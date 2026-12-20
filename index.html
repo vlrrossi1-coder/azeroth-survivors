@@ -45,8 +45,10 @@
   .shards span{font-size:16px;font-weight:800;color:#ffd76b;text-shadow:0 0 12px rgba(255,215,107,.6)}
   .shards em{font-style:normal;font-size:9.5px;color:#6f7fa4;letter-spacing:.18em}
 
-  .panel{width:100%;max-width:400px;background:rgba(16,22,40,.82);
-    border:2px solid rgba(130,170,255,.16);padding:8px 10px;text-align:left}
+  .panel{width:100%;max-width:400px;background:rgba(13,18,33,.90);
+    border:18px solid transparent;padding:2px 2px 4px;text-align:left;
+    border-image:url(assets/ui/plate.png) 36 / 18px stretch;
+    image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
   .panel h2{font-size:10px;letter-spacing:.2em;color:#7ceb3a;text-transform:uppercase;margin-bottom:5px}
   .panel h2 em{font-style:normal;color:#5c6d90;letter-spacing:.1em}
 
@@ -104,16 +106,21 @@
 
   .cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;
     max-height:74vh;max-height:74dvh;overflow-y:auto;overscroll-behavior:contain}
-  .card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px;
-    min-height:64px;box-sizing:border-box;
-    border:2px solid rgba(130,170,255,.28);background:rgba(18,26,48,.94);
+  .card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;
+    min-height:70px;box-sizing:border-box;
+    border:10px solid transparent;border-image:url(assets/ui/plate_thin.png) 20 / 10px stretch;
+    background:rgba(18,26,48,.94);image-rendering:pixelated;
     color:inherit;font:inherit;cursor:pointer}
-  .card:active{border-color:rgba(124,235,58,.75);background:rgba(24,36,62,.98)}
-  .card.kind-weapon{border-left:6px solid #7ceb3a;background:linear-gradient(90deg,rgba(30,58,26,.55),rgba(18,26,48,.94) 42%)}
-  .card.kind-talent{border-left:6px solid #c9a94a;background:linear-gradient(90deg,rgba(58,46,20,.55),rgba(18,26,48,.94) 42%)}
-  .card.kind-evo{border-left:6px solid #ffd76b;background:linear-gradient(90deg,rgba(72,54,14,.72),rgba(18,26,48,.94) 46%);
-    box-shadow:0 0 0 1px rgba(255,215,107,.35) inset}
-  .card.kind-boon{border-left:6px solid #b58bff;background:linear-gradient(90deg,rgba(44,28,72,.62),rgba(18,26,48,.94) 42%)}
+  .card:active{background:rgba(30,46,78,.98);filter:brightness(1.12)}
+  .card.gold{border-image:url(assets/ui/plate_thin_gold.png) 20 / 10px stretch}
+  .card.kind-weapon{box-shadow:inset 0 0 0 3px rgba(124,235,58,.55);
+    background:linear-gradient(90deg,rgba(30,58,26,.72),rgba(18,26,48,.94) 46%)}
+  .card.kind-talent{box-shadow:inset 0 0 0 3px rgba(201,169,74,.55);
+    background:linear-gradient(90deg,rgba(58,46,20,.72),rgba(18,26,48,.94) 46%)}
+  .card.kind-evo{background:linear-gradient(90deg,rgba(72,54,14,.82),rgba(18,26,48,.94) 50%);
+    box-shadow:inset 0 0 0 3px rgba(255,215,107,.75),0 0 18px rgba(255,215,107,.28)}
+  .card.kind-boon{box-shadow:inset 0 0 0 3px rgba(181,139,255,.55);
+    background:linear-gradient(90deg,rgba(44,28,72,.72),rgba(18,26,48,.94) 46%)}
   .card-dot{width:26px;height:26px;flex:0 0 auto;border:2px solid rgba(0,0,0,.45)}
   .card-body{display:flex;flex-direction:column;gap:2px;min-width:0}
   .card-body b{font-size:14px;letter-spacing:.02em}
@@ -127,6 +134,8 @@
     text-shadow:0 0 22px rgba(255,92,122,.45)}
   .ov-title.win{color:#7ceb3a;text-shadow:0 0 22px rgba(124,235,58,.5)}
   .stats{display:grid;grid-template-columns:auto auto;gap:7px 22px;font-size:13px;
+    border:18px solid transparent;border-image:url(assets/ui/plate.png) 36 / 18px stretch;
+    background:rgba(13,18,33,.88);padding:12px 18px;image-rendering:pixelated;
     background:rgba(16,24,44,.9);border:2px solid rgba(130,170,255,.2);padding:14px 20px}
   .stats dt{color:#8c99b8;text-align:left;letter-spacing:.08em;font-size:11px;text-transform:uppercase}
   .stats dd{color:#fff;text-align:right;font-weight:700}
@@ -163,7 +172,10 @@
     50%{box-shadow:0 0 18px rgba(255,215,107,.8)}}
   #station .panel{max-width:400px;display:flex;flex-direction:column;gap:2px}
   .sec{font-size:9px;letter-spacing:.2em;color:#7ceb3a;text-transform:uppercase;
-    margin-top:2px;padding:6px 0 4px;border-bottom:1px solid rgba(124,235,58,.22)}
+    margin-top:4px;padding:6px 0 13px;
+    border-bottom:1px solid rgba(201,169,74,.30);
+    background:url(assets/ui/ornament.png) 50% 100%/16px 11px no-repeat;
+    image-rendering:pixelated}
   .sec:first-child{margin-top:0}
   .note{font-size:10.5px;line-height:1.55;color:#8c99b8;padding:7px 0 2px}
   .note b{color:#ffd76b}
@@ -291,6 +303,6 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js?v=48"></script>
+<script src="game.js?v=49"></script>
 </body>
 </html>
