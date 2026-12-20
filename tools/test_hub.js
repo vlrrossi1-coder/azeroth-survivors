@@ -30,6 +30,7 @@ ok('starts in the crossroads', dbg.S.mode === 'hub', dbg.S.mode);
 ok('five stations exist', dbg.stations.length === 5, dbg.stations.length);
 
 for (const st of dbg.stations) {
+  walkTo(h, st.ax, 768);
   walkTo(h, st.x, st.y + 46);
   ok('walk reaches ' + st.id, dbg.hub.near && dbg.hub.near.id === st.id,
     dbg.hub.near ? dbg.hub.near.id : 'none');
