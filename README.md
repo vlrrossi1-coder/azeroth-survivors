@@ -159,8 +159,11 @@ nativa, poi applica contorno, rim light e riduzione di palette a 54 colori.
   poligoni con bulge, strisce per lame e vestiti, glow, contorni, despeckle, quantizzazione.
 - `tools/forge/illidan.py` — protagonista 128x128: anatomia, capelli, armatura, tatuaggi fel,
   benda e due Warglaive. Rigenera con `python3 tools/forge/illidan.py assets/sprites/hero_illidan.png`.
-- `tools/forge/bench.py` — foglio di confronto: sprite vecchio, nuovo al nativo, zoom 400%,
-  dimensione reale in partita. Esempio versionato in `docs/art/bench-illidan.png`.
+- `tools/forge/arthas.py` — Lich King 128x128: mantello a pieghe, piastre con spuntoni, Helm of Domination
+  con occhi ciano e Frostmourne puntata in basso (lama, guardia a teschio, impugnatura).
+- `tools/forge/garrosh.py` — Garrosh 128x128: orco con zanne, armatura nera con inserti rossi, Gorehowl di traverso.
+- `tools/forge/bench.py` e `tools/forge/bench_npc.py` — fogli di confronto: sprite vecchio, nuovo al nativo,
+  zoom, dimensione reale in gioco. Versionati in `docs/art/bench-illidan.png` e `docs/art/bench-vendors.png`.
 
 La dimensione nativa e quella a schermo restano indipendenti: collisioni invariate, disegno
 nearest-neighbor, e se un PNG manca il gioco ricade sulla sprite disegnata a mano.

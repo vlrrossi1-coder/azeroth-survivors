@@ -170,6 +170,19 @@ ok('shards grew from the run', dbg.meta.shards > 0, dbg.meta.shards);
 const saved = h.win.localStorage.getItem('azeroth.meta.v1');
 ok('meta persisted', !!saved && JSON.parse(saved).shards === dbg.meta.shards);
 
+const fs = require('fs');
+const path = require('path');
+for (const id of ['lichking', 'garrosh']) {
+  const file = path.join(__dirname, '..', 'assets/npc', id + '.png');
+  ok('the forged ' + id + ' sprite is in the repo', fs.existsSync(file));
+  if (fs.existsSync(file)) {
+    const buf = fs.readFileSync(file);
+    ok('the forged ' + id + ' sprite is a png', buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a');
+    ok('the forged ' + id + ' sprite is 128 px', buf.readUInt32BE(16) === 128 && buf.readUInt32BE(20) === 128);
+    ok('the forged ' + id + ' sprite has alpha', buf[25] === 6);
+  }
+}
+
 const npcArt = dbg.npcArt();
 ok('both vendors have a picture slot', !!npcArt.lichking && !!npcArt.garrosh);
 ok('the picture slot points inside assets/npc', /^assets\/npc\/lichking\.png$/.test(npcArt.lichking.src) && /^assets\/npc\/garrosh\.png$/.test(npcArt.garrosh.src));
