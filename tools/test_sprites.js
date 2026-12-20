@@ -66,5 +66,34 @@ try {
 ok('a run with the sprite does not throw', !threw, threw && threw.message);
 ok('the run still produced enemies', dbg.counts().enemies >= 0);
 
+for (const id of ['footman', 'grunt']) {
+  const file = path.join(ROOT, 'assets/enemies', id + '.png');
+  ok('the forged ' + id + ' enemy exists', fs.existsSync(file));
+  const e = png(file);
+  ok('the forged ' + id + ' enemy is 64 px', e.w === 64 && e.h === 64, e.w + 'x' + e.h);
+  ok('the forged ' + id + ' enemy has alpha', e.colorType === 6);
+  ok('the forged ' + id + ' enemy is light', e.buf.length < 40 * 1024, String(e.buf.length));
+}
+
+const enemyArt = dbg.enemyPhotoArt();
+ok('the game knows the enemy sprites', !!enemyArt.footman && !!enemyArt.grunt);
+ok('enemy sprites fall back to the drawn art', dbg.enemyPhoto('footman') === null);
+dbg.startRun('illidan', 'story');
+dbg.stubEnemyPhoto('footman', 64, 64);
+ok('a dropped enemy picture is picked up', dbg.enemyPhoto('footman') && dbg.enemyPhoto('footman').width === 64);
+threw = null;
+try {
+  for (let i = 0; i < 180; i++) {
+    h.pm(195 + Math.cos(i * 0.15) * 40, 430 + Math.sin(i * 0.15) * 40, 1);
+    h.step(1000 / 60);
+    const lv2 = h.ids['levelup'];
+    if (lv2 && !lv2.classList.contains('hidden') && h.ids['cards'].children.length) {
+      h.ids['cards'].children[0].click();
+    }
+  }
+} catch (e) { threw = e; }
+ok('a run with a picture enemy does not throw', !threw, threw && threw.message);
+ok('frames stayed clean', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
+
 if (fails) { console.log('\n' + fails + ' SPRITE TEST(S) FAILED'); process.exit(1); }
 console.log('\nALL SPRITE TESTS PASSED');

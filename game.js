@@ -3765,10 +3765,20 @@
     var ox = Math.round((sx - w / 2) / ART) * ART;
     var oy = Math.round((sy - h / 2 + e.r * 0.5) / ART) * ART;
     var stride = Math.floor((e.wob || 0) * 1.5) % 2 === 1;
-    var img;
-    if (e.flash > 0) { img = (stride && enemyWhiteB[e.art]) || enemyWhite[e.art]; }
-    else { img = (stride && enemyCanvasB[e.art]) || enemyCanvas[e.art]; }
-    if (img) { g2.drawImage(img, ox, oy, w, h); }
+    var photo = enemyPhoto(e.art);
+    if (photo) {
+      var ph = e.r * 3.1;
+      var pw = ph * (photo.width / photo.height);
+      var pox = Math.round((sx - pw / 2) / ART) * ART;
+      var poy = Math.round((sy - ph / 2 + e.r * 0.5) / ART) * ART;
+      var flat = e.flash > 0 ? enemyPhotoFlat[e.art] : null;
+      g2.drawImage(flat || photo, pox, poy, pw, ph);
+    } else {
+      var img;
+      if (e.flash > 0) { img = (stride && enemyWhiteB[e.art]) || enemyWhite[e.art]; }
+      else { img = (stride && enemyCanvasB[e.art]) || enemyCanvas[e.art]; }
+      if (img) { g2.drawImage(img, ox, oy, w, h); }
+    }
 
     if (e.elite) {
       g2.strokeStyle = 'rgba(255,215,107,0.75)';
@@ -4340,10 +4350,18 @@
       var gh = eart ? eart.h * ART * eart.scale : dth.r * 2;
       g2.globalAlpha = Math.max(0, dt2) * 0.85;
       var sc = 1 + (1 - dt2) * 0.45;
-      var img = enemyWhite[dth.art] || enemyCanvas[dth.art];
-      if (img) {
-        g2.drawImage(img, Math.round(dth.x - cam.x - gw * sc / 2), Math.round(dth.y - cam.y - gh * sc / 2),
-          Math.round(gw * sc), Math.round(gh * sc));
+      var photoD = enemyPhoto(dth.art);
+      if (photoD) {
+        var dh = dth.r * 3.1 * sc;
+        var dw = dh * (photoD.width / photoD.height);
+        g2.drawImage(enemyPhotoFlat[dth.art] || photoD, Math.round(dth.x - cam.x - dw / 2),
+          Math.round(dth.y - cam.y - dh / 2), Math.round(dw), Math.round(dh));
+      } else {
+        var img = enemyWhite[dth.art] || enemyCanvas[dth.art];
+        if (img) {
+          g2.drawImage(img, Math.round(dth.x - cam.x - gw * sc / 2), Math.round(dth.y - cam.y - gh * sc / 2),
+            Math.round(gw * sc), Math.round(gh * sc));
+        }
       }
       g2.strokeStyle = 'rgba(255,255,255,' + (0.30 * dt2).toFixed(2) + ')';
       g2.lineWidth = 1;
@@ -4971,6 +4989,46 @@
     { x: 196, y: 862, w: 46, h: 22 }, { x: 404, y: 862, w: 46, h: 22 },
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
+
+  var ENEMY_IMG_SRC = {
+    footman: 'assets/enemies/footman.png',
+    grunt: 'assets/enemies/grunt.png'
+  };
+  var enemyPhotoImg = {};
+  var enemyPhotoReady = {};
+  var enemyPhotoFlat = {};
+
+  function enemyPhoto(key) {
+    return enemyPhotoReady[key] ? enemyPhotoImg[key] : null;
+  }
+
+  function preloadEnemyArt() {
+    if (typeof Image === 'undefined') { return; }
+    for (var key in ENEMY_IMG_SRC) {
+      (function (k) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          enemyPhotoImg[k] = im;
+          enemyPhotoReady[k] = true;
+          try {
+            var c = document.createElement('canvas');
+            c.width = im.width;
+            c.height = im.height;
+            var cx = c.getContext('2d');
+            if (cx) {
+              cx.drawImage(im, 0, 0);
+              cx.globalCompositeOperation = 'source-in';
+              cx.fillStyle = '#ffffff';
+              cx.fillRect(0, 0, c.width, c.height);
+              enemyPhotoFlat[k] = c;
+            }
+          } catch (e) { enemyPhotoFlat[k] = null; }
+        };
+        im.src = ENEMY_IMG_SRC[k];
+      })(key);
+    }
+  }
 
   var HERO_IMG_SRC = 'assets/sprites/hero_illidan.png';
   var heroPhoto = null;
@@ -6524,6 +6582,7 @@
     hubBuildArt();
     preloadIcons();
     preloadNpcArt();
+    preloadEnemyArt();
     preloadHeroArt();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
@@ -6621,6 +6680,17 @@
       pushGem: pushGem,
       npcSprite: function (k) { return npcSprite(k); },
       heroSprite: function () { return heroSprite(); },
+      enemyPhotoArt: function () {
+        var out = {};
+        for (var k in ENEMY_IMG_SRC) { out[k] = { src: ENEMY_IMG_SRC[k], ready: !!enemyPhotoReady[k] }; }
+        return out;
+      },
+      enemyPhoto: function (k) { return enemyPhoto(k); },
+      stubEnemyPhoto: function (k, w, h) {
+        enemyPhotoImg[k] = { width: w, height: h };
+        enemyPhotoReady[k] = true;
+        enemyPhotoFlat[k] = null;
+      },
       heroArt: function () { return { src: HERO_IMG_SRC, ready: !!heroPhotoReady }; },
       stubHeroPhoto: function (w, h) { heroPhoto = { width: w, height: h }; heroPhotoReady = true; },
       stubNpc: function (k, w, h) {
