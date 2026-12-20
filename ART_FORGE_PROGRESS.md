@@ -5,7 +5,7 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 
 ## Fase corrente
 
-**AF03 avviata** (Maiev in gioco). **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
+**AF04 completata** (sette armi), **AF03 avviata** (Maiev), **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
 (8 di 12 nemici standard fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
 
 ## AF01 — Protagonista
@@ -73,10 +73,24 @@ cappotto a pannelli, catene sulla spalla e Umbra Crescent ad anello. Il PNG sost
 ritratto nella barra del boss e nella card di ingresso in scena — non solo lo sprite in campo.
 Benchmark: `docs/art/bench-maiev.png` (vecchio, nuovo a nativo, 80 px in campo).
 
-## AF04 — Armi
+## AF04 — Armi (completata)
 
-Nessun asset prodotto. Sette armi da forgiare a 128x128: Warglaive di Azzinoth, Ashbringer Corrotta,
-Bastone Illusorio, Lama Lunare, Tomo del Vuoto, Falce del Disfatore, Sulfuras.
+| Arma | File | Stato | Nota |
+| --- | --- | --- | --- |
+| Warglaive di Azzinoth | wglaive | in gioco | lame fel a X, nucleo dorato |
+| Ashbringer Corrotta | wchaos | in gioco | lama viola con rune, guardia a teschio |
+| Bastone Illusorio | wflame | in gioco | cristallo arcano con schegge |
+| Lama Lunare | wmoon | in gioco | corta, guardia a mezzaluna |
+| Tomo del Vuoto | wvoid | in gioco | dorso, blocco pagine, sigillo, fibbia |
+| Falce del Disfatore | wsoul | in gioco | lama larga, volto luminoso sull'asta |
+| Sulfuras | wlight | in gioco | testa in acciaio e oro, tre gemme sacre |
+
+Ogni arma ha il PNG a 128 e un **mip icona a 56** (`tools/forge/mips.py`), usato dalla fucina,
+dalle card di level-up e dai tooltip al posto delle icone jpg. Costruzione in `tools/forge/weapons.py`.
+Foglio: `docs/art/bench-weapons.png` (nativo + icona reale).
+
+Due armi sono state rifatte dopo la prima lettura critica: il tomo sembrava una cassa (aggiunti dorso,
+pagine e fibbia) e la falce aveva la lama troppo piccola (allargata e schiarita sul filo).
 
 ## AF05 — Icone
 

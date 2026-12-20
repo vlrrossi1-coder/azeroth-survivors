@@ -1,4 +1,4 @@
-const CACHE = 'azeroth-survivors-v30';
+const CACHE = 'azeroth-survivors-v31';
 const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', './hero.png',
   './assets/sprites/hero_illidan.png', './assets/sprites/hero_illidan_96.png',
   './assets/sprites/hero_illidan_62.png', './assets/npc/lichking.png', './assets/npc/garrosh.png',
@@ -6,6 +6,13 @@ const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', '.
   './assets/enemies/sentinel.png', './assets/enemies/rifleman.png', './assets/enemies/kirintor.png',
   './assets/enemies/druid.png', './assets/enemies/priest.png', './assets/enemies/huntress.png',
   './assets/enemies/maiev.png',
+  './assets/weapons/wglaive.png', './assets/weapons/wglaive_56.png',
+  './assets/weapons/wchaos.png', './assets/weapons/wchaos_56.png',
+  './assets/weapons/wflame.png', './assets/weapons/wflame_56.png',
+  './assets/weapons/wmoon.png', './assets/weapons/wmoon_56.png',
+  './assets/weapons/wvoid.png', './assets/weapons/wvoid_56.png',
+  './assets/weapons/wsoul.png', './assets/weapons/wsoul_56.png',
+  './assets/weapons/wlight.png', './assets/weapons/wlight_56.png',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

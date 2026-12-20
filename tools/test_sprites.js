@@ -115,5 +115,28 @@ try {
 ok('a run with a picture enemy does not throw', !threw, threw && threw.message);
 ok('frames stayed clean', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
+for (const id of ['wglaive', 'wchaos', 'wflame', 'wmoon', 'wvoid', 'wsoul', 'wlight']) {
+  const big = path.join(ROOT, 'assets/weapons', id + '.png');
+  const ico = path.join(ROOT, 'assets/weapons', id + '_56.png');
+  ok('the forged ' + id + ' weapon exists', fs.existsSync(big) && fs.existsSync(ico));
+  if (fs.existsSync(big) && fs.existsSync(ico)) {
+    const b = png(big);
+    const i = png(ico);
+    ok('the forged ' + id + ' weapon is 128 px', b.w === 128 && b.h === 128, b.w + 'x' + b.h);
+    ok('the forged ' + id + ' icon is 56 px', i.w === 56 && i.h === 56, i.w + 'x' + i.h);
+    ok('the forged ' + id + ' weapon keeps alpha', b.colorType === 6 && i.colorType === 6);
+  }
+}
+const wIcons = dbg.weaponIcons();
+ok('the game knows all seven weapon icons', Object.keys(wIcons).length === 7, Object.keys(wIcons).join(','));
+ok('weapon icons fall back to the drawn art', dbg.weaponIcon('wglaive') === null);
+dbg.stubWeaponIcon('wglaive', 56, 56);
+ok('a dropped weapon icon is picked up', !!dbg.weaponIcon('wglaive'));
+dbg.openStation('forge');
+h.step(1000 / 60);
+dbg.closeStation();
+h.step(1000 / 60);
+ok('the forge draws with forged weapon icons', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
+
 if (fails) { console.log('\n' + fails + ' SPRITE TEST(S) FAILED'); process.exit(1); }
 console.log('\nALL SPRITE TESTS PASSED');
