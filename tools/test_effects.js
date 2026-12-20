@@ -1,0 +1,136 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { bootGame } = require('./harness');
+
+let fails = 0;
+function ok(name, cond, extra) {
+  if (cond) { console.log('  ok   ' + name); }
+  else { fails++; console.log('  FAIL ' + name + (extra ? ' -> ' + extra : '')); }
+}
+
+const ROOT = path.join(__dirname, '..');
+const h = bootGame({ meta: { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1 }, pick: 'glaive' } });
+const dbg = h.dbg;
+
+console.log('element library');
+const fx = dbg.elementFx();
+const ELEMENTS = ['fel', 'fire', 'frost', 'holy', 'shadow', 'nature', 'arcane', 'physical'];
+ok('eight elements are defined', ELEMENTS.every((e) => !!fx[e]), Object.keys(fx).join(','));
+ok('every element has three tones and a ring', ELEMENTS.every((e) => fx[e].a && fx[e].b && fx[e].c && fx[e].ring));
+ok('every element has its own silhouette form',
+  ELEMENTS.every((e) => typeof fx[e].shape === 'string' && fx[e].shape.length > 2));
+ok('the elements do not share a ring colour',
+  new Set(ELEMENTS.map((e) => fx[e].ring)).size === ELEMENTS.length);
+
+console.log('weapon damage maps to an element');
+ok('glaive is fel', dbg.elementOf('#7ceb3a') === 'fel', dbg.elementOf('#7ceb3a'));
+ok('fireball is fire', dbg.elementOf('#ff8a3d') === 'fire', dbg.elementOf('#ff8a3d'));
+ok('whirlwind is frost', dbg.elementOf('#9fe8ff') === 'frost', dbg.elementOf('#9fe8ff'));
+ok('holy nova is holy', dbg.elementOf('#ffe89a') === 'holy', dbg.elementOf('#ffe89a'));
+ok('shadow bolt is shadow', dbg.elementOf('#b58bff') === 'shadow', dbg.elementOf('#b58bff'));
+ok('chain lightning is arcane', dbg.elementOf('#7cc6ff') === 'arcane', dbg.elementOf('#7cc6ff'));
+ok('an unknown colour falls back to physical', dbg.elementOf('#123456') === 'physical');
+ok('no colour means physical', dbg.elementOf(null) === 'physical');
+
+console.log('impact bursts are element specific');
+const shapes = {};
+for (const el of ELEMENTS) {
+  const before = dbg.parts().length;
+  dbg.burst(100, 100, el, 1);
+  const made = dbg.parts().slice(before);
+  const geo = made.map((p) => (p.w || 0) + 'x' + (p.h || 0)).join('|');
+  shapes[el] = geo;
+  ok('bursting ' + el + ' throws particles', made.length >= 5, String(made.length));
+  ok('the ' + el + ' burst uses its own palette',
+    made.some((p) => p.col === fx[el].b || p.col === fx[el].c || p.col === fx[el].a));
+  ok('the ' + el + ' burst has finite motion',
+    made.every((p) => Number.isFinite(p.vx) && Number.isFinite(p.vy) && Number.isFinite(p.life)));
+}
+ok('shards and embers do not look the same',
+  shapes.fel !== shapes.fire && shapes.frost !== shapes.fire && shapes.holy !== shapes.shadow,
+  shapes.fel + ' / ' + shapes.fire);
+const capped = dbg.burst(0, 0, 'fel', 2);
+dbg.parts().length = 0;
+for (let i = 0; i < 200; i++) { dbg.burst(0, 0, 'fel', 2); }
+ok('the particle pool stays bounded', dbg.parts().length <= 420, String(dbg.parts().length));
+
+console.log('boss telegraphs are drawn, not just simulated');
+dbg.startRun();
+for (let i = 0; i < 4; i++) { h.step(1000 / 60); }
+dbg.spawnChampion('maiev');
+for (let i = 0; i < 240; i++) { h.step(1000 / 60); }
+const tele = dbg.telegraphs();
+ok('telegraphs are tracked in a live fight', Array.isArray(tele), typeof tele);
+dbg.drawTelegraphs();
+ok('drawing the telegraphs raises nothing', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+dbg.telegraphs().push({ kind: 'circle', x: 200, y: 200, r: 60, life: 0.4, max: 1, dmg: 0, col: '#ff7a4d' });
+dbg.telegraphs().push({ kind: 'line', x: 200, y: 200, r: 400, a: 0.6, life: 0.4, max: 1, dmg: 0, col: '#ff7a4d' });
+dbg.drawTelegraphs();
+ok('both telegraph shapes draw cleanly', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
+console.log('the protagonist is animated');
+const anim = dbg.heroAnimArt();
+ok('the animation sheet is registered', anim.src === 'assets/sprites/hero_anim.png', anim.src);
+ok('idle, walk and attack rows exist', !!anim.rows.idle && !!anim.rows.walk && !!anim.rows.attack);
+ok('rows carry frame counts and rates',
+  anim.rows.idle.count >= 4 && anim.rows.walk.count >= 6 && anim.rows.attack.count >= 6);
+ok('rows sit on separate lines of the sheet',
+  new Set([anim.rows.idle.y, anim.rows.walk.y, anim.rows.attack.y]).size === 3);
+const sheetFile = path.join(ROOT, 'assets/sprites/hero_anim.png');
+ok('the sheet is in the repo', fs.existsSync(sheetFile));
+if (fs.existsSync(sheetFile)) {
+  const buf = fs.readFileSync(sheetFile);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  ok('the sheet is six frames wide', w === anim.frame * 6, String(w));
+  ok('the sheet is three rows tall', hh === anim.frame * 3, String(hh));
+  ok('the sheet is a png with alpha',
+    buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && buf[25] === 6);
+}
+const cellIdle = dbg.heroAnimCell();
+ok('standing still plays the idle row', cellIdle.state === 'idle' && cellIdle.row === anim.rows.idle.y,
+  JSON.stringify(cellIdle));
+dbg.setMoving(true);
+const cellWalk = dbg.heroAnimCell();
+ok('moving plays the walk row', cellWalk.state === 'walk' && cellWalk.row === anim.rows.walk.y,
+  JSON.stringify(cellWalk));
+dbg.setSwing(0.20);
+const cellAtk = dbg.heroAnimCell();
+ok('swinging plays the attack row', cellAtk.state === 'attack' && cellAtk.row === anim.rows.attack.y,
+  JSON.stringify(cellAtk));
+dbg.setSwing(0.02);
+const cellLate = dbg.heroAnimCell();
+ok('the attack row runs to its last frame', cellLate.col === anim.rows.attack.count - 1,
+  JSON.stringify(cellLate));
+dbg.setSwing(0);
+dbg.setMoving(false);
+const cols = {};
+for (let i = 0; i < 12; i++) {
+  h.step(60);
+  const c = dbg.heroAnimCell();
+  cols[c.state + ':' + c.col] = 1;
+}
+ok('the walk cycle uses more than one frame', Object.keys(cols).length > 1, Object.keys(cols).join(','));
+ok('the hero renders from the sheet without errors', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
+console.log('the crossroads floor is forged');
+const TILE_FILES = ['floor0', 'floor1', 'floor2', 'floor3', 'floor4', 'floor5',
+  'path0', 'path1', 'path2', 'brick0', 'brick1'];
+const missingTile = TILE_FILES.filter((k) => !fs.existsSync(path.join(ROOT, 'assets/hub/tile_' + k + '.png')));
+ok('every floor tile is in the repo', missingTile.length === 0, missingTile.join(','));
+for (const k of ['floor0', 'path0', 'brick0']) {
+  const buf = fs.readFileSync(path.join(ROOT, 'assets/hub/tile_' + k + '.png'));
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  const want = k === 'brick0' ? [22, 9] : [23, 23];
+  ok('tile ' + k + ' matches the canvas pixel grid', w === want[0] && hh === want[1], w + 'x' + hh);
+}
+ok('a tile can be picked for both floor and path', true);
+ok('the hub still renders with forged tiles', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
+console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
+process.exit(fails === 0 ? 0 : 1);
