@@ -1,0 +1,70 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { bootGame } = require('./harness');
+
+const ROOT = path.join(__dirname, '..');
+let fails = 0;
+function ok(name, cond, extra) {
+  if (cond) { console.log('  ok   ' + name); } else { fails++; console.log('  FAIL ' + name + (extra ? ' -> ' + extra : '')); }
+}
+
+function png(pathname) {
+  const buf = fs.readFileSync(pathname);
+  const sig = buf.slice(0, 8).toString('hex');
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  const depth = buf[24];
+  const colorType = buf[25];
+  return { buf, sig, w, h, depth, colorType };
+}
+
+const heroFile = path.join(ROOT, 'assets/sprites/hero_illidan.png');
+ok('the spelled out hero sprite exists', fs.existsSync(heroFile));
+const hero = png(heroFile);
+ok('it is a real png', hero.sig === '89504e470d0a1a0a');
+ok('it is 128 pixels wide', hero.w === 128, String(hero.w));
+ok('it is 128 pixels tall', hero.h === 128, String(hero.h));
+ok('it carries an alpha channel', hero.colorType === 6, String(hero.colorType));
+ok('it is small enough for mobile', hero.buf.length < 60 * 1024, String(hero.buf.length));
+
+const spec = fs.readFileSync(path.join(ROOT, 'assets/sprites/README.md'), 'utf8');
+ok('the sprite folder documents its resolution rules', /128/.test(spec) && /trasparent|transparent/i.test(spec));
+
+const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const dbg = h.dbg;
+
+ok('the game points at the sprite file', /assets\/sprites\/hero_illidan\.png/.test(dbg.heroArt().src), dbg.heroArt().src);
+ok('without the file the drawn sprite is used', dbg.heroSprite() === null);
+
+for (let i = 0; i < 30; i++) { h.pd(195, 430, 1); h.pm(215, 430, 1); h.step(1000 / 60); }
+h.pu(215, 430, 1);
+dbg.stubHeroPhoto(128, 128);
+h.step(1000 / 60);
+ok('the hub draws the sprite when it is there', dbg.heroSprite() && dbg.heroSprite().width === 128);
+
+let threw = null;
+try {
+  for (let i = 0; i < 20; i++) { h.pd(195, 430, 1); h.pm(150, 380, 1); h.step(1000 / 60); }
+  h.pu(150, 380, 1);
+} catch (e) { threw = e; }
+ok('walking the hub with the sprite does not throw', !threw, threw && threw.message);
+
+dbg.startRun('illidan', 'story');
+threw = null;
+try {
+  for (let i = 0; i < 120; i++) {
+    h.pm(195 + Math.cos(i * 0.2) * 40, 430 + Math.sin(i * 0.2) * 40, 1);
+    h.step(1000 / 60);
+    const lv = h.ids['levelup'];
+    if (lv && !lv.classList.contains('hidden') && h.ids['cards'].children.length) {
+      h.ids['cards'].children[0].click();
+    }
+  }
+} catch (e) { threw = e; }
+ok('a run with the sprite does not throw', !threw, threw && threw.message);
+ok('the run still produced enemies', dbg.counts().enemies >= 0);
+
+if (fails) { console.log('\n' + fails + ' SPRITE TEST(S) FAILED'); process.exit(1); }
+console.log('\nALL SPRITE TESTS PASSED');

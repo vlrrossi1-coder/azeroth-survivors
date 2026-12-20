@@ -3808,7 +3808,23 @@
     var lunge = swing > 0 ? Math.round(Math.sin((swing / 0.22) * Math.PI) * 4) * (P.face || 1) : 0;
     var ox = Math.round((cx - w / 2 + lunge) / ART) * ART;
     var oy = Math.round((cy - h / 2 + SPRITE_SCALE * 3 + bob) / ART) * ART;
-    g2.drawImage(heroCanvas, ox, oy, w, h);
+    var photo = heroSprite();
+    if (photo) {
+      var ph2 = 62, pw2 = Math.round(ph2 * (photo.width / photo.height));
+      var px2 = Math.round(cx - pw2 / 2 + lunge);
+      var py2 = Math.round(cy - ph2 + 42 + bob);
+      if (P.face < 0) {
+        g2.save();
+        g2.translate(px2 * 2 + pw2, 0);
+        g2.scale(-1, 1);
+        g2.drawImage(photo, px2, py2, pw2, ph2);
+        g2.restore();
+      } else {
+        g2.drawImage(photo, px2, py2, pw2, ph2);
+      }
+    } else {
+      g2.drawImage(heroCanvas, ox, oy, w, h);
+    }
 
     if (swing > 0) {
       var t = 1 - swing / 0.22;
@@ -4956,6 +4972,25 @@
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
 
+  var HERO_IMG_SRC = 'assets/sprites/hero_illidan.png';
+  var heroPhoto = null;
+  var heroPhotoReady = false;
+
+  function preloadHeroArt() {
+    if (typeof Image === 'undefined') { return; }
+    var im = new Image();
+    im.onload = function () {
+      if (!im.width || !im.height) { return; }
+      heroPhoto = im;
+      heroPhotoReady = true;
+    };
+    im.src = HERO_IMG_SRC;
+  }
+
+  function heroSprite() {
+    return heroPhotoReady ? heroPhoto : null;
+  }
+
   var NPC_IMG_SRC = { lichking: 'assets/npc/lichking.png', garrosh: 'assets/npc/garrosh.png' };
   var NPC_IMG_H = { lichking: 128, garrosh: 132 };
   var npcImg = {}, npcReady = {};
@@ -5955,6 +5990,20 @@
     g2.beginPath(); g2.arc(x, y + 14, 15, 0, TAU); g2.fill();
     g2.fillStyle = 'rgba(124,235,58,0.10)';
     g2.beginPath(); g2.arc(x, y, 24, 0, TAU); g2.fill();
+    var photo = heroSprite();
+    if (photo) {
+      var ph = 96, pw = Math.round(ph * (photo.width / photo.height));
+      if (HUB.face < 0) {
+        g2.save();
+        g2.translate(x * 2, 0);
+        g2.scale(-1, 1);
+        g2.drawImage(photo, Math.round(x - pw / 2), Math.round(y - ph + 42 + bob), pw, ph);
+        g2.restore();
+      } else {
+        g2.drawImage(photo, Math.round(x - pw / 2), Math.round(y - ph + 42 + bob), pw, ph);
+      }
+      return;
+    }
     var w = HERO_W * SPRITE_SCALE, h = HERO_H * SPRITE_SCALE;
     if (HUB.face < 0) {
       g2.save();
@@ -6475,6 +6524,7 @@
     hubBuildArt();
     preloadIcons();
     preloadNpcArt();
+    preloadHeroArt();
     S.debug = String(location.search).indexOf('debug') >= 0;
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
     try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
@@ -6570,6 +6620,9 @@
       crashShown: function () { return crashShown; },
       pushGem: pushGem,
       npcSprite: function (k) { return npcSprite(k); },
+      heroSprite: function () { return heroSprite(); },
+      heroArt: function () { return { src: HERO_IMG_SRC, ready: !!heroPhotoReady }; },
+      stubHeroPhoto: function (w, h) { heroPhoto = { width: w, height: h }; heroPhotoReady = true; },
       stubNpc: function (k, w, h) {
         npcImg[k] = { width: w, height: h };
         npcReady[k] = true;
