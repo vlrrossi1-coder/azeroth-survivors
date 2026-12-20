@@ -5,9 +5,10 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 
 ## Fase corrente
 
-**AF01 completata**, **AF02 completata** (roster 12 su 12), **AF04 completata** (sette armi),
 **AF01-AF05 completate**: protagonista, 12 nemici, 11 campioni, 7 armi e **30 icone disegnate da noi**.
-Prossime: AF06 animazione, AF07 ambienti, AF08 effetti.
+**AF07 avviata**: gli otto arredi del Crocevia (fontana lunare, portale del Fel, Trono Gelido, armeria,
+statua, braciere, torcia, leggio) sono sprite forgiati e gia' in gioco.
+Prossime: AF07 parti rimanenti (vegetazione, pavimentazione, stendardi), AF06 animazione, AF08 effetti.
 
 ## AF01 — Protagonista (rifatto)
 
@@ -150,10 +151,29 @@ versione era una macchia scura illeggibile a 28 px.
 Non iniziata. La produzione statica e' chiusa (personaggi, nemici, campioni, armi, icone): ora ogni
 personaggio puo' avere un pivot coerente e un foglio di frame (idle 4-8, walk 6-8, attack 6-12).
 
-## AF07 — Ambienti
+## AF07 — Ambienti (in corso)
 
-L'hub è ancora disegnato a primitive nel canvas. Servono asset per fontana, portale, fucina,
-armeria, codex, statue, vegetazione, pavimentazione.
+Gli arredi del Crocevia sono sprite veri, non piu' primitive nel canvas:
+
+| Prop | Nativo | Disegnato | Note |
+| --- | --- | --- | --- |
+| Fountain (Moonwell) | 224x144 | 112x72 | bacino a tre gradini, getto centrale, cristallo, rune |
+| Gate (portale Fel) | 256x232 | 128x116 | pilastri runici, architrave, vortice a onde concentriche, schegge |
+| Throne (Re Lich) | 224x248 | 112x124 | basamento a gradoni, schienale, teschi, corona di ghiaccio |
+| Armory (Garrosh) | 248x224 | 124x112 | incudine e martello, rastrelliera con tre lame, stendardo, corazza |
+| Statue | 184x248 | 92x124 | guardiano cornuto con glaive, occhi Fel, muschio sulle pietre |
+| Brazier | 88x124 | 36x50 | tre lingue di fuoco caldo, braci ardenti |
+| Torch | 68x144 | 26x54 | fiaccola su palo, cesto in ferro, fiamma calda |
+| Codex | 168x160 | 84x80 | leggio in pietra, libro aperto con pagine e runa Fel |
+
+Pipeline: `tools/forge/props.py` (autore in unita' d'arte, rendering al doppio, quantizzazione a 56
+colori). Foglio di confronto: `docs/art/bench-props.png` e `bench-props-zoom.png`. Composizione a
+scala reale dell'hub: `python3 tools/forge/hub_mock.py` (verifica di ancoraggio e proporzioni senza
+browser). In gioco il prop si disegna con `hubPropDraw`; se il PNG manca si torna alle primitive, e
+`tools/test_hub.js` copre file, dimensioni, alpha, proporzioni e assenza di errori di disegno.
+
+Resta da fare: vegetazione, pavimentazione e stendardi come asset, piu' gli arredi minori
+(casse, botti, cristalli, trofei) ancora a primitive.
 
 ## AF08 — Effetti
 
@@ -199,7 +219,6 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF06: fogli di animazione per Illidan e per i campioni.
-2. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
-3. AF06: fogli di animazione per Illidan, poi i campioni.
-4. AF07: asset dell'hub (fontana, portale, fucina, armeria).
+1. AF07: vegetazione, pavimentazione e stendardi; poi casse, botti, cristalli, trofei.
+2. AF06: fogli di animazione per Illidan e per i campioni.
+3. AF08: libreria di effetti per elemento (Fel, gelo, fuoco, sacro, ombra, natura).
