@@ -3960,7 +3960,14 @@
       var pox = Math.round((sx - pw / 2) / ART) * ART;
       var poy = Math.round((sy - ph / 2 + e.r * 0.5) / ART) * ART;
       var flat = e.flash > 0 ? enemyPhotoFlat[e.art] : null;
-      g2.drawImage(flat || photo, pox, poy, pw, ph);
+      var anim = (!flat && e.boss && champAnimReady[e.champion]) ? champAnimImg[e.champion] : null;
+      if (anim) {
+        var cframe = CHAMP_ANIM.frame[e.champion] || 192;
+        var ccol = Math.floor(S.t * CHAMP_ANIM.fps + (e.wob || 0)) % CHAMP_ANIM.cols;
+        g2.drawImage(anim, ccol * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+      } else {
+        g2.drawImage(flat || photo, pox, poy, pw, ph);
+      }
     } else {
       var img;
       if (e.flash > 0) { img = (stride && enemyWhiteB[e.art]) || enemyWhite[e.art]; }
@@ -4854,7 +4861,8 @@
         var isBoon = opt.kind === 'boon';
         var meta = isBoon ? BOONS[opt.id] : (isW ? WEAPONS[opt.id] : PASSIVES[opt.id]);
         var el = document.createElement('button');
-        el.className = 'card';
+        el.className = 'card kind-' + (isBoon ? 'boon'
+          : (opt.kind === 'evo' ? 'evo' : (isW ? 'weapon' : 'talent')));
         el.setAttribute('data-id', (isW ? 'w:' : 'p:') + opt.id);
         var cardIco = iconCanvas(isBoon ? meta.icon : (opt.kind === 'evo' ? 'evo_' + opt.id : opt.id));
         if (cardIco) {
@@ -5256,6 +5264,32 @@
     { x: 196, y: 862, w: 46, h: 22 }, { x: 404, y: 862, w: 46, h: 22 },
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
+
+  var CHAMP_ANIM = { cols: 4, fps: 2.6, frame: (function () {
+    var f = {};
+    for (var id in BOSS_ROSTER) { f[id] = id === 'aman' ? 384 : 192; }
+    return f;
+  })() };
+  var champAnimImg = {}, champAnimReady = {};
+
+  function preloadChampAnim() {
+    if (typeof Image === 'undefined') { return; }
+    var keys = Object.keys(CHAMP_ANIM.frame);
+    var next = function (i) {
+      if (i >= keys.length) { return; }
+      var k = keys[i];
+      var im = new Image();
+      im.onload = function () {
+        if (!im.width || !im.height) { return next(i + 1); }
+        champAnimImg[k] = im;
+        champAnimReady[k] = true;
+        next(i + 1);
+      };
+      im.onerror = function () { next(i + 1); };
+      im.src = 'assets/enemies/' + k + '_anim.png';
+    };
+    next(0);
+  }
 
   var ENEMY_IMG_SRC = {
     footman: 'assets/enemies/footman.png',
@@ -7128,6 +7162,7 @@
     preloadHubProps();
     preloadHubTiles();
     preloadEnemyArt();
+    preloadChampAnim();
     preloadWeaponIcons();
     preloadHeroArt();
     preloadHeroAnim();
@@ -7160,6 +7195,15 @@
       levelUpOptions: function () { return levelUpOptions(); },
       extraPicks: function () { return S.extraPicks || 0; },
       nextBossIn: function () { return S.nextBossAt - S.t; },
+      champAnimArt: function () {
+        var out = {};
+        for (var k in CHAMP_ANIM.frame) {
+          out[k] = { file: 'assets/enemies/' + k + '_anim.png', frame: CHAMP_ANIM.frame[k],
+            cols: CHAMP_ANIM.cols, ready: !!champAnimReady[k] };
+        }
+        return out;
+      },
+      stubChampAnim: function (k, w, h) { champAnimImg[k] = { width: w, height: h }; champAnimReady[k] = true; },
       championArt: function () {
         var out = [];
         for (var i = 0; i < enemies.length; i++) {

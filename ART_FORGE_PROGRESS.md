@@ -256,7 +256,12 @@ sul bordo, oppure striscia ruotata per i raggi.
 
 Il pool delle particelle resta limitato a 420 elementi e `S.lowFx` dimezza i conteggi.
 
-## AF09 — Interfaccia
+## AF09 — Interfaccia (avviata)
+
+Le carte del level up hanno ora una **cornice per tipo**: verde Fel per le abilita,
+bronzo per i talenti, oro con bagliore interno per le evoluzioni, viola per
+l'Ascensione, con un gradiente che entra dal lato. Nessuna immagine nuova: solo il
+linguaggio visivo della schermata, che prima era uniforme.
 
 Tessere e griglie fatte, ma senza cornici e texture proprie: le icone nuove di AF05 guideranno
 il resto.

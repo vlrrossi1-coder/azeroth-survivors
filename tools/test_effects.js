@@ -132,5 +132,34 @@ ok('a tile can be picked for both floor and path', true);
 ok('the hub still renders with forged tiles', dbg.frameStats().errors === 0,
   JSON.stringify(dbg.loopErrors()));
 
+console.log('every champion breathes from its own sheet');
+const champAnim = dbg.champAnimArt();
+const champIds = Object.keys(champAnim);
+ok('all eleven champions have an idle sheet slot', champIds.length === 11, String(champIds.length));
+let missingSheet = null, wrongSize = null, plainPng = null;
+for (const id of champIds) {
+  const slot = champAnim[id];
+  const file = path.join(ROOT, slot.file);
+  if (!fs.existsSync(file)) { missingSheet = id; continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  if (w !== slot.frame * 4 || hh !== slot.frame) { wrongSize = id + ':' + w + 'x' + hh; }
+  if (!(buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && buf[25] === 6)) { plainPng = id; }
+}
+ok('every champion sheet is in the repo', !missingSheet, String(missingSheet));
+ok('every champion sheet holds four square frames', !wrongSize, String(wrongSize));
+ok('every champion sheet keeps alpha', !plainPng, String(plainPng));
+
+console.log('the sheet is preferred over the still in combat');
+dbg.startRun();
+for (let i = 0; i < 4; i++) { h.step(1000 / 60); }
+const champ = dbg.spawnChampion('maiev');
+dbg.stubChampAnim('maiev', 768, 192);
+for (let i = 0; i < 6; i++) { h.step(1000 / 60); }
+ok('the fight renders the champion from its sheet', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+ok('the champion is still on the field', !!champ && !champ.dead);
+
+
 console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
