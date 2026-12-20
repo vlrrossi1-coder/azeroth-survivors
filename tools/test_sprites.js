@@ -24,10 +24,21 @@ const heroFile = path.join(ROOT, 'assets/sprites/hero_illidan.png');
 ok('the spelled out hero sprite exists', fs.existsSync(heroFile));
 const hero = png(heroFile);
 ok('it is a real png', hero.sig === '89504e470d0a1a0a');
-ok('it is 128 pixels wide', hero.w === 128, String(hero.w));
-ok('it is 128 pixels tall', hero.h === 128, String(hero.h));
+ok('it is 256 pixels wide', hero.w === 256, String(hero.w));
+ok('it is 256 pixels tall', hero.h === 256, String(hero.h));
 ok('it carries an alpha channel', hero.colorType === 6, String(hero.colorType));
 ok('it is small enough for mobile', hero.buf.length < 60 * 1024, String(hero.buf.length));
+
+for (const [size, name] of [[96, 'hero_illidan_96.png'], [62, 'hero_illidan_62.png']]) {
+  const f = path.join(ROOT, 'assets/sprites', name);
+  ok('the ' + size + ' px gameplay mip exists', fs.existsSync(f));
+  if (fs.existsSync(f)) {
+    const m = png(f);
+    ok('the ' + size + ' px mip is exactly ' + size, m.w === size && m.h === size, m.w + 'x' + m.h);
+    ok('the ' + size + ' px mip keeps alpha', m.colorType === 6);
+    ok('the ' + size + ' px mip is light', m.buf.length < 24 * 1024, String(m.buf.length));
+  }
+}
 
 const spec = fs.readFileSync(path.join(ROOT, 'assets/sprites/README.md'), 'utf8');
 ok('the sprite folder documents its resolution rules', /128/.test(spec) && /trasparent|transparent/i.test(spec));
@@ -36,6 +47,7 @@ const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 
 ok('the game points at the sprite file', /assets\/sprites\/hero_illidan\.png/.test(dbg.heroArt().src), dbg.heroArt().src);
+ok('the game knows the gameplay mips', !!dbg.heroArt().mips['96'] && !!dbg.heroArt().mips['62'], JSON.stringify(dbg.heroArt().mips));
 ok('without the file the drawn sprite is used', dbg.heroSprite() === null);
 
 for (let i = 0; i < 30; i++) { h.pd(195, 430, 1); h.pm(215, 430, 1); h.step(1000 / 60); }

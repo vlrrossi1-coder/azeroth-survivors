@@ -3818,7 +3818,7 @@
     var lunge = swing > 0 ? Math.round(Math.sin((swing / 0.22) * Math.PI) * 4) * (P.face || 1) : 0;
     var ox = Math.round((cx - w / 2 + lunge) / ART) * ART;
     var oy = Math.round((cy - h / 2 + SPRITE_SCALE * 3 + bob) / ART) * ART;
-    var photo = heroSprite();
+    var photo = heroSprite(62);
     if (photo) {
       var ph2 = 62, pw2 = Math.round(ph2 * (photo.width / photo.height));
       var px2 = Math.round(cx - pw2 / 2 + lunge);
@@ -5031,8 +5031,13 @@
   }
 
   var HERO_IMG_SRC = 'assets/sprites/hero_illidan.png';
+  var HERO_MIPS = {
+    96: 'assets/sprites/hero_illidan_96.png',
+    62: 'assets/sprites/hero_illidan_62.png'
+  };
   var heroPhoto = null;
   var heroPhotoReady = false;
+  var heroMip = {};
 
   function preloadHeroArt() {
     if (typeof Image === 'undefined') { return; }
@@ -5043,9 +5048,19 @@
       heroPhotoReady = true;
     };
     im.src = HERO_IMG_SRC;
+    for (var size in HERO_MIPS) {
+      (function (key, src) {
+        var s = new Image();
+        s.onload = function () {
+          if (s.width && s.height) { heroMip[key] = s; }
+        };
+        s.src = src;
+      })(Number(size), HERO_MIPS[size]);
+    }
   }
 
-  function heroSprite() {
+  function heroSprite(size) {
+    if (size && heroMip[size]) { return heroMip[size]; }
     return heroPhotoReady ? heroPhoto : null;
   }
 
@@ -6048,7 +6063,7 @@
     g2.beginPath(); g2.arc(x, y + 14, 15, 0, TAU); g2.fill();
     g2.fillStyle = 'rgba(124,235,58,0.10)';
     g2.beginPath(); g2.arc(x, y, 24, 0, TAU); g2.fill();
-    var photo = heroSprite();
+    var photo = heroSprite(96);
     if (photo) {
       var ph = 96, pw = Math.round(ph * (photo.width / photo.height));
       if (HUB.face < 0) {
@@ -6679,7 +6694,7 @@
       crashShown: function () { return crashShown; },
       pushGem: pushGem,
       npcSprite: function (k) { return npcSprite(k); },
-      heroSprite: function () { return heroSprite(); },
+      heroSprite: function (size) { return heroSprite(size); },
       enemyPhotoArt: function () {
         var out = {};
         for (var k in ENEMY_IMG_SRC) { out[k] = { src: ENEMY_IMG_SRC[k], ready: !!enemyPhotoReady[k] }; }
@@ -6691,7 +6706,7 @@
         enemyPhotoReady[k] = true;
         enemyPhotoFlat[k] = null;
       },
-      heroArt: function () { return { src: HERO_IMG_SRC, ready: !!heroPhotoReady }; },
+      heroArt: function () { return { src: HERO_IMG_SRC, ready: !!heroPhotoReady, mips: HERO_MIPS }; },
       stubHeroPhoto: function (w, h) { heroPhoto = { width: w, height: h }; heroPhotoReady = true; },
       stubNpc: function (k, w, h) {
         npcImg[k] = { width: w, height: h };

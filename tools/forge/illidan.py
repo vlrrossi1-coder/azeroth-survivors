@@ -128,15 +128,18 @@ def face(a, cx, cy):
     a.glow(cx * k, cy * k, 7.0 * k, '#63e62c', strength=0.18, falloff=2.2)
 
 
-def build(native=128, ss=4):
+def build(native=128, ss=None, detail=1.0):
+    """detail scales the amount of micro decoration (hair strands, runes, rivets)."""
+    ss = ss or max(2, 512 // max(64, native))
     a = Art(native, native, ss=ss)
+    k = native / 128.0
     cx = 64.0
 
     def P(x, y):
-        return (x, y)
+        return (x * k, y * k)
 
     def R(r):
-        return r
+        return r * k
 
     # ground shadow
     a.ellipse(P(64, 121.5), R(31), R(6.0), hue_ramp('#0d0917', steps=3, light=(0.6, 0.9)), base=0.4)
@@ -248,9 +251,9 @@ def build(native=128, ss=4):
         a.glow(P(hx, 87)[0], P(hx, 87)[1], R(9), '#8dff4a', strength=0.20, falloff=2.0)
 
     # finishing at supersampled size, then native grid and palette
-    a.rim('#a98fe0', dx=-1, dy=0, mix=0.45)
-    a.rim('#3b2c58', dx=1, dy=0, mix=0.40)
-    a.outline(OUTLINE, thickness=1)
+    a.rim('#a98fe0', dx=-1 * k, dy=0, mix=0.45)
+    a.rim('#3b2c58', dx=1 * k, dy=0, mix=0.40)
+    a.outline(OUTLINE, thickness=k)
     small = a.downsample(native, native)
     small = small.despeckle(1)
     small.outline(OUTLINE, thickness=1)
@@ -260,7 +263,8 @@ def build(native=128, ss=4):
 
 if __name__ == '__main__':
     import sys
-    out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/illidan128.png'
-    art = build(128)
+    out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/illidan.png'
+    native = int(sys.argv[2]) if len(sys.argv) > 2 else 256
+    art = build(native)
     art.save(out)
-    print(out, 'colors:', art.colors_used())
+    print(out, native, 'colors:', art.colors_used())
