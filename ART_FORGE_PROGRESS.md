@@ -6,8 +6,8 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01 completata**, **AF02 completata** (roster 12 su 12), **AF04 completata** (sette armi),
-**AF03 quasi completa: 10 campioni su 11** (Maiev, Tyrande, Jaina, Malfurion, Thrall, Varian, Uther,
-Anduin, Khadgar, Velen). Resta Aman'Thul a 384, poi AF05 icone.
+**AF03 completata**: 10 campioni a 192 piu' Aman'Thul a 384, l'incontro finale segreto. Prossima: AF05,
+le icone costruite da noi al posto dei jpg esterni.
 
 ## AF01 — Protagonista
 
@@ -67,7 +67,7 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 | anduin | 192 | in gioco | 8/10 |
 | khadgar | 192 | in gioco | 8/10 |
 | velen | 192 | in gioco | 8/10 |
-| amanthul (fine gioco) | 384 | da fare | — |
+| amanthul (fine gioco) | 384 | in gioco | 8/10 |
 
 Tyrande (`tools/forge/bosses.py`): veste bianca con orlo d'argento, corazza a mezzaluna, capelli teal,
 tiara con gemma lunare, arco di Elune con freccia incoccata. Jaina: cappotto bianco su tabardo blu,
@@ -98,6 +98,11 @@ Maiev (`tools/forge/maiev.py`): maschera incappucciata con occhi ciano, piastre 
 cappotto a pannelli, catene sulla spalla e Umbra Crescent ad anello. Il PNG sostituisce anche il
 ritratto nella barra del boss e nella card di ingresso in scena — non solo lo sprite in campo.
 Benchmark: `docs/art/bench-maiev.png` (vecchio, nuovo a nativo, 80 px in campo).
+
+Aman'Thul (`tools/forge/amanthul.py`) e' un titano, non un mortale: armatura di bronzo su corpo di
+stelle, corazza con nucleo cosmico, corona a tre guglie con gemme, barba di luce, anelli runici che
+orbitano attorno al busto, una stella nella mano sinistra e una clessidra in quella destra. 384 px
+nativi, 72 colori, 49 KB. In gioco appare a 124 px, il piu' grande del roster.
 
 ## AF04 — Armi (completata)
 
@@ -162,7 +167,7 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF03: Aman'Thul a 384, l'incontro finale.
+1. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
 2. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
 3. AF06: fogli di animazione per Illidan, poi i campioni.
 4. AF07: asset dell'hub (fontana, portale, fucina, armeria).

@@ -88,7 +88,7 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 22, Object.keys(enemyArt).join(','));
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 23, Object.keys(enemyArt).join(','));
 for (const champ of ['maiev', 'tyrande', 'jaina', 'malfurion', 'thrall', 'varian', 'uther', 'anduin', 'khadgar', 'velen']) {
   const f = path.join(ROOT, 'assets/enemies', champ + '.png');
   ok('champion ' + champ + ' has forged art', fs.existsSync(f));
@@ -99,6 +99,17 @@ for (const champ of ['maiev', 'tyrande', 'jaina', 'malfurion', 'thrall', 'varian
     ok('champion ' + champ + ' art stays light', m.buf.length < 70 * 1024, String(m.buf.length));
   }
 }
+const amanFile = path.join(ROOT, 'assets/enemies/aman.png');
+ok('the secret endgame boss has forged art', fs.existsSync(amanFile));
+if (fs.existsSync(amanFile)) {
+  const m = png(amanFile);
+  ok('the endgame boss art is 384 px', m.w === 384 && m.h === 384, m.w + 'x' + m.h);
+  ok('the endgame boss art keeps alpha', m.colorType === 6);
+  ok('the endgame boss art stays light', m.buf.length < 90 * 1024, String(m.buf.length));
+  const art = dbg.enemyPhotoArt();
+  ok('the game points at the endgame boss file', art.aman && art.aman.src === 'assets/enemies/aman.png', art.aman && art.aman.src);
+}
+
 ok('enemy sprites fall back to the drawn art', dbg.enemyPhoto('footman') === null);
 dbg.startRun('illidan', 'story');
 dbg.stubEnemyPhoto('footman', 64, 64);

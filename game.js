@@ -5039,7 +5039,8 @@
     uther: 'assets/enemies/uther.png',
     anduin: 'assets/enemies/anduin.png',
     khadgar: 'assets/enemies/khadgar.png',
-    velen: 'assets/enemies/velen.png'
+    velen: 'assets/enemies/velen.png',
+    aman: 'assets/enemies/aman.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
