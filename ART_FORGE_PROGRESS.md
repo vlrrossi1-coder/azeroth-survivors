@@ -9,7 +9,8 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 **AF06, AF07 e AF08 chiuse**: quindici arredi del Crocevia, pavimento e pareti come sprite; Illidan
 animato su 16 frame (idle 4, camminata 6, attacco 6); libreria di impatti per otto elementi con forme
 distintive, dissolvenza dei morti a moti ascendenti, scia dei proiettili e telegraph dei boss finalmente
-disegnati. Prossime: AF09 interfaccia, poi bilanciamento.
+disegnati. **AF06 esteso a tutto il roster**: 12 nemici con ciclo di camminata a 4 frame e 11 campioni
+con idle a 4 frame. Prossime: AF09 interfaccia, poi bilanciamento.
 
 ## AF01 — Protagonista (rifatto)
 
@@ -164,6 +165,33 @@ fallback allo sprite statico se il foglio non e' caricato.
 
 Benchmark: `docs/art/bench-hero-anim.png`.
 
+### I nemici camminano (AF06 esteso a tutto il roster)
+
+`tools/forge/walk_anim.py` costruisce il passo dai PNG gia' approvati, senza ridisegnare niente:
+la sprite viene tagliata sulla linea dell'anca (62% dell'altezza) e le due meta' della fascia
+gambe vengono sollevate a turno, mentre il torso fa mezzo passo di bob. La fascia viene prima
+svuotata e poi ridipinta nella posizione nuova, quindi non resta nessun piede fantasma e il
+piede conserva tutti i pixel; sotto il piede alzato resta trasparente, che e' esattamente
+l'aria del passo.
+
+| Dettaglio | Scelta |
+| --- | --- |
+| Frame | 4 (neutro, sinistro, neutro, destro) |
+| Frequenza | 7 fps, sfasata per nemico da `e.wob` |
+| Alzata gamba | 5,5% del nativo (3 px a 64, 5 px a 96) |
+| Bob del torso | meta' dell'alzata |
+
+Le ampiezze non sono arbitrarie: in partita un nemico sta in 28-42 px, dove **un pixel nativo
+vale meno di mezzo pixel a schermo**. Sotto i 3 px nativi il nearest-neighbour cancella il
+movimento, sopra i 6 px il passo sembra un salto.
+
+Il treant e l'elementale non hanno gambe da alzare: il loro passo e' un'inclinazione di tutto
+cio' che sta sopra la base (4% del nativo), perche' la prima versione a gambe spezzava la base
+in due lastre con una fessura orizzontale.
+
+Fogli: `assets/enemies/<id>_walk.png` (256x64, 384x96 per gli elite), 60 KB in totale.
+Benchmark a 2x e alla dimensione reale: `docs/art/bench-enemy-walk.png`.
+
 ### I due vendor del Crocevia
 
 Garrosh e il Re Lich usano la stessa tecnica: `garrosh.build(native, pose)` e
@@ -302,5 +330,5 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 ## Prossime azioni
 
 1. AF09: cornici e texture dell'interfaccia (HUD, carte, pannelli dei vendor).
-2. AF06: fogli di frame anche per i campioni e i nemici principali.
-3. AF08: effetti dedicati alle abilita' evolute.
+2. AF08: effetti dedicati alle abilita' evolute.
+3. AF06: fogli di attacco per nemici e campioni (oggi hanno solo passo e idle).
