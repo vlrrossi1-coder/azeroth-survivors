@@ -5,7 +5,7 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 
 ## Fase corrente
 
-**AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
+**AF03 avviata** (Maiev in gioco). **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
 (8 di 12 nemici standard fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
 
 ## AF01 — Protagonista
@@ -54,8 +54,24 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 
 ## AF03 — Boss
 
-Nessun asset prodotto. I dieci campioni usano ancora le sprite ASCII. Priorità: Maiev e Tyrande
-(primi incontri), poi Jaina, Thrall, Varian, Uther, Anduin, Malfurion, Khadgar, Velen.
+| Campione | Nativo | Stato | Voto |
+| --- | --- | --- | --- |
+| maiev | 192 | in gioco | 9/10 |
+| tyrande | 192 | da fare | — |
+| malfurion | 192 | da fare | — |
+| jaina | 192 | da fare | — |
+| thrall | 192 | da fare | — |
+| varian | 192 | da fare | — |
+| uther | 192 | da fare | — |
+| anduin | 192 | da fare | — |
+| khadgar | 192 | da fare | — |
+| velen | 192 | da fare | — |
+| amanthul (fine gioco) | 384 | da fare | — |
+
+Maiev (`tools/forge/maiev.py`): maschera incappucciata con occhi ciano, piastre viola con spuntoni,
+cappotto a pannelli, catene sulla spalla e Umbra Crescent ad anello. Il PNG sostituisce anche il
+ritratto nella barra del boss e nella card di ingresso in scena — non solo lo sprite in campo.
+Benchmark: `docs/art/bench-maiev.png` (vecchio, nuovo a nativo, 80 px in campo).
 
 ## AF04 — Armi
 
