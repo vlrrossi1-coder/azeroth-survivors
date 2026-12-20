@@ -57,9 +57,9 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 | Campione | Nativo | Stato | Voto |
 | --- | --- | --- | --- |
 | maiev | 192 | in gioco | 9/10 |
-| tyrande | 192 | da fare | — |
+| tyrande | 192 | in gioco | 8/10 |
 | malfurion | 192 | da fare | — |
-| jaina | 192 | da fare | — |
+| jaina | 192 | in gioco | 8/10 |
 | thrall | 192 | da fare | — |
 | varian | 192 | da fare | — |
 | uther | 192 | da fare | — |
@@ -67,6 +67,12 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 | khadgar | 192 | da fare | — |
 | velen | 192 | da fare | — |
 | amanthul (fine gioco) | 384 | da fare | — |
+
+Tyrande (`tools/forge/bosses.py`): veste bianca con orlo d'argento, corazza a mezzaluna, capelli teal,
+tiara con gemma lunare, arco di Elune con freccia incoccata. Jaina: cappotto bianco su tabardo blu,
+gemma di ghiaccio alla cintura, capelli biondi con ciocca bianca, bastone con cristallo di ghiaccio e
+schegge sospese. Entrambe le facce hanno sopracciglia, naso e bocca ombreggiati, non un ovale vuoto.
+Foglio: `docs/art/bench-champions.png`.
 
 Maiev (`tools/forge/maiev.py`): maschera incappucciata con occhi ciano, piastre viola con spuntoni,
 cappotto a pannelli, catene sulla spalla e Umbra Crescent ad anello. Il PNG sostituisce anche il
