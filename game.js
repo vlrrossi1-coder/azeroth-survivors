@@ -4910,87 +4910,123 @@
 
   var HUB_NPC_ART = {
     lichking: {
-      w: 26, h: 36,
-      pal: { K: '#080a12', M: '#63799a', m: '#39465c', i: '#a8d8f8', I: '#d8f0ff', E: '#8ff0ff', c: '#141d2e', C: '#233149', b: '#cddaea', B: '#7f93ad', s: '#5c7fa8', g: '#e8f6ff' },
+      w: 40, h: 54,
+      pal: { K: '#07080f', M: '#7d93b0', m: '#4a5b74', d: '#2c3a4e', i: '#a8d8f8', I: '#dff4ff', E: '#8ff0ff', W: '#ffffff', c: '#161d2c', C: '#232c3d', b: '#c3d2e0', B: '#8f9fb4', G: '#c9a94a', g: '#8a6f2a', s: '#5f7fa4', k: '#0b0e16' },
       rows: [
-        '......KKK..KggK..KKK......',
-        '.....KIIiK.KggK.KiIIK.....',
-        '.....KIIIIKKEEKKIIIIK.....',
-        '.....KIIIIKKggKKIIIIK.....',
-        '.....KIIIIEIggIEIIIIK.....',
-        '.....KIIIIIIggIIIIIIK.....',
-        '......KKKmmmmmmmmKKK......',
-        '........KMMMMMMMMK........',
-        '....K...KMmEEmEEMK...K....',
-        '...KEK..KMMMMMMMMK.KKEKK..',
-        '....KIKKKMMMMMMMMKKEIKKEK.',
-        '.....KiiKMMmmmmMMKiiIIIK..',
-        '.....KMMMMIImmIIMMMMMiMK..',
-        '..KKKmmmmmmKKKKmmmmmmbbBK.',
-        '.KcccMMMMMMMMMMMMMMMcbbBK.',
-        '.KccccccciiiiiiiiccccbEBK.',
-        '.KccccccMMmMEEMmMMcccbbBK.',
-        '.KccccccMMmMMMMmMMcccbbBK.',
-        '.KccccccMMmiiiimMMcccbbBK.',
-        '.KcccccciimMMMMmMMcccbEBK.',
-        '.KccccccMMmMMMMmMMcccbbBK.',
-        '.KccccccMMmMMMMmMMcccbbBK.',
-        '.KcccccmmmmMMMMmmmmccbbBK.',
-        '.KcccccmmmiiiiiimmmccbEBK.',
-        '.KcccccmmmIIEEIImmmccbbBK.',
-        '.KcccccmmmmMMMMmmmmccbbBK.',
-        '.KcccccccmmmccmmmccccbbBK.',
-        '..KccccccmmmccmmmccccbbBK.',
-        '...KcccccmmmccmmmccccbbBK.',
-        '....KccccmmmccmmmccccKKBK.',
-        '.....KCCCmmmCCmmmCCCKKKK..',
-        '.....KCCCmmmCCmmmCCCK.....',
-        '.....KCCCmmmCCmmmCCCK.....',
-        '.....KCCMMMMMMMMMMCCK.....',
-        '......KMMMMMMMMMMMMK......',
-        '.......KKKKKKKKKKKK.......'
+        '...................K....................',
+        '..................KIK...................',
+        '.................KKIKK..................',
+        '................KIKIKIKK................',
+        '...............KiiiiiiiiK...............',
+        '..............KbbbbbbbbbbK..............',
+        '..............KKmMMMMMMmKK..............',
+        '.............KBbmMMMMMMmbBK.............',
+        '............KBbKddddddddKbBK...KKKKKKKKK',
+        '...........KBbKKddddddddKKbBK.KGGGGGGGGG',
+        '........KKKBbK.KddddddddK.KbBKKggggggggg',
+        '.......KIiBbK..KkWWkkWWkK..KbBKKKbbbbbbK',
+        '.....KKKIiKK..KKkEEkkEEkK.K.KK..KbkbbkbK',
+        '....KIiKIiK..KBKkkkkkkkkKKBK....KbbbbbbK',
+        '....KIiKKK...KBKbbbbbbbbKKBK....KbBBBBbK',
+        '....KIiK.....KBKbkkbbkkbKKBK.....KMbbMK.',
+        '.....KKKKKKKKKBKbbbkkbbbKKBKKKKKKKMIBMK.',
+        '....KbbbbbbbbbBKbbbiibbbKKBbbbbbbbMIBMK.',
+        '....KMmmmmmmmMBKbBBBBBBbKKBMmmmmmmMIBMK.',
+        '....KMmmmmmmmMKKKKKKKKKKKKKMmmmmmmMEBMK.',
+        '....KMmbbbbbmMCCCCCCCCCCCCCMmbbbbbMIBMK.',
+        '....KMmbkkkbmMcmddddddddmccMmbkkkbMIBMK.',
+        '....KMmbkkkbmMcmddddddddmccMmbkkkbMIBMK.',
+        '....KMmbbbbbmMcmMMMMMMMMmccMmbbbbbMIBMK.',
+        '....KMmbkbkbmMcmMGGGGGGMmccMmbbbbbMIBMK.',
+        '....KMmbBBBbmMcmMMMGGMMMmccMmbbbbbMEBMK.',
+        '....KMMMMmmmmmcmMddddddMmccmmmmmMMMIBMK.',
+        '.....KKCCmMMMmcmMEiiiiEMmccmMMMmCCMIBMK.',
+        '......KCCmMMMmcmMdiWWidMmccmMMMmCCMIBMK.',
+        '......KCCmMMMmcmMdiiiidMmccmMMMmCCMIBMK.',
+        '......KCCmMMMmcmMEddddEMmccmMMMmCCMIBMK.',
+        '......KCCdddddcmMMMMMMMMmccdddddCCMEBMK.',
+        '......KCCdddddcmMMMMMMMMmccdddddCCMIBMK.',
+        '......KCCmMMMmcmMMMMMMMMmccmMMMmCCMIBMK.',
+        '......KCCmMMMmckkkkkkkkkkccmMMMmCCMIBMK.',
+        '......KCCmMMMmckddbbbbddkccmMMMmCCMIBMK.',
+        '......KCCmmmmmdkkkkkkkkkkddmmmmmCCMIBMK.',
+        '......KCCMMMMMdkkkkkkkkkkddMMMMMCCMEBMK.',
+        '......KCCMdddMmmmdccccdmmmdMdddMCCMIBMK.',
+        '......KCCMdddMmmmdccccdmmmdMdddMCCMIBMK.',
+        '......KCCMdddMmmmdccccdmmmdMdddMCCMIBMK.',
+        '......KCCMMMMMmmmdccccdmmmdMMMMMCCMIBMK.',
+        '......KCCccccdmmmdccccdmmmdcccccCCMbbMK.',
+        '......KCCccccdmmmdccccdmmmdcccccCCMMMMK.',
+        '......KCCccccdmmmdccccdmmmdcccccCCGGGGK.',
+        '.....KcccccccdmmmdccccdmmmdcccccccGkkGK.',
+        '......KccccccdddddccccdddddccccccKGGGGK.',
+        '......KccccmMMMMMMmccmMMMMMMmccccKKKKK..',
+        '.....KcccccmmmmmmmmccmmmmmmmmcccccK.....',
+        '......KccccmmmmmmmmccmmmmmmmmccccK......',
+        '.......KcccmmmmmmmmccmmmmmmmmcccK.......',
+        '........KKkkkkkkkkkkkkkkkkkkkkKK........',
+        '.........KkkkkkkkkkkkkkkkkkkkkK.........',
+        '..........KKKKKKKKKKKKKKKKKKKK..........'
       ]
     },
     garrosh: {
-      w: 26, h: 36,
-      pal: { K: '#0b0906', s: '#6d8a3c', S: '#8bab4f', t: '#4a6224', h: '#121010', A: '#4a3a26', a: '#6b5334', o: '#c9a94a', k: '#2b1f14', d: '#3a2a1c', g: '#3f5a20', E: '#ffd24a', T: '#f4eeda', B: '#93a6b8', b: '#c3d2e0', f: '#7a6444' },
+      w: 40, h: 54,
+      pal: { K: '#0a0705', s: '#7d9a46', S: '#97b556', t: '#4f6626', h: '#141110', A: '#6b5334', a: '#8a6a42', o: '#d0ab4a', k: '#241a11', d: '#3a2a1c', g: '#4f6d28', E: '#ffd24a', T: '#f7f1de', B: '#9db0c2', b: '#cbd8e6', f: '#5a4630', F: '#2c2218' },
       rows: [
-        '.........KKhhhhKK.........',
-        '........KhKhhhhKhK........',
-        '.........KKhhhhKK.........',
-        '..........KhhhhK..........',
-        '.........KhhhhhhK...KK.KK.',
-        '........KhhhhhhhhK.KBBKBBK',
-        '.......KKshhhhhhsKKKBaaaBK',
-        '......KhhsSSSSSSshhBBBBBBB',
-        '...K..Khhsttttttshhbabbbab',
-        '..KoKKKhhssEEsEEshhBBaBaBB',
-        '...KooKhhsTssssTshhKookKKK',
-        '..KKAAAhhsThhhhTshhAAAkK..',
-        '.KAAAAAhhssKssKsshhAAAkAK.',
-        '.KAAAAAhhsstKKtsshhAAAAkK.',
-        '..KaaaahhsssssssshhaaaakK.',
-        '..KffKKhhAAAAAAAAhhKKffkK.',
-        '.KfKKKssstsSSSSstsssKKKkK.',
-        '..K..KssstsssssstsssK.KkK.',
-        '.....KssstsgssgstsssK..KkK',
-        '.....KssstsssssstsssK..KkK',
-        '.....KststssggsststsK..KkK',
-        '.....KssstkkookktsssK..KkK',
-        '.....KssstkkkkkktsssK..KkK',
-        '....KsssstsssssstssssK..Kk',
-        '....KstsstsssssstsstsK...K',
-        '....KsssstsssssstssssK....',
-        '....KsssskkkookkkssssK....',
-        '....KkkkktAAAAAAtkkkkK....',
-        '.....KKKKdddKKdddKKKK.....',
-        '........KdddKKdddK........',
-        '........KdddKKdddK........',
-        '........KdddKKdddK........',
-        '........KdddKKdddK........',
-        '.......KkokkkkkokkK.......',
-        '......KkkkkkkkkkkkkK......',
-        '.......KKKKKKKKKKKK.......'
+        '...................KK...................',
+        '..................KFFK..................',
+        '.................KhhhhK.................',
+        '.................KhhhhK............KKKKK',
+        '.................KhhhhK...........KBBBBB',
+        '.................KhhhhK..........KbbbbbB',
+        '.................KhhhhK..........KbbbbEB',
+        '................KKhhhhKKK........KbbbbbB',
+        '...............KsSSSSSSSsK.......KBBBBBB',
+        '...............KtssssssstK......KbbbbbbB',
+        '.............K.KtttttttttKK.....KbbbbbEB',
+        '............KoKKtEEsssEEtKoK....KbbbbbbB',
+        '.......K...K.KhhtEEsssEEthhK.....KBBBBBB',
+        '......KTK.KTKKhhtsssssssthhK....Kkkkkkkk',
+        '.....KTK.KTKKKhhTsssssssThhKKK..KAkkkkkk',
+        '....KTKKKThFFFhhTsssssssThhFFhKKKaaKKKKK',
+        '...KhhFhFhFhhFhhssssssssshhhhFhFhaBBBBBB',
+        '...KFFFFFFFFFFhhsskkkkksshhFFFFFFbbbbbbB',
+        '...KhhFhFhFhhFhhsTsssssTshhhhFhFhbbbbbEB',
+        '...KFFFFFFFFFFhhFFFFFFFFFhhFFFFFFbbbbbbB',
+        '...KBBBBBBBBBBFFFFFFFFFFFFFBBBBBBbbbbbbB',
+        '...KBbbbbbbbbBtsSSSSSSSSsstBbbbbbbbbbbbB',
+        '...KBbbbbbbbbBtsSSSSSSSSsstBbbbbbbbbbbEB',
+        '...KBbBBBBBBbBtssssssssssstBbBBBBbbbbbbB',
+        '...KBbBBBBBBbBtsSSSSsSSSSstBbBBBBbbbbbbB',
+        '...KBbbbbbbbbBtsSttSsSSSSstBbbbbbbbbbbbB',
+        '...KBttssssssBtsSSSSsSSSSstBsssssABBBBBB',
+        '...KBttssssssBtsSSSSsSSSSstBsssskkkkBKKK',
+        '....KttssssssttsSSSSsSSSSsttsssskookK...',
+        '....KttsssssskkkkkkookkkkkktsssskkkkK...',
+        '....KttsssssstAAAAAAAAAAAAttsssskkkkK...',
+        '....KggggggggttsssttsttsssttgggggaagK...',
+        '....KggggggggttsssttsttsssttgggggAagK...',
+        '....KttssssssttsssttsttsssttsssssaatK...',
+        '....KttssssssttsssttsttsssttsssssaatK...',
+        '....KttsssssskkkkkkkkkkkkkkAsssssAatK...',
+        '....KttssssssAAooATTTTAooAAAsssssaatK...',
+        '....KttssssssAAAAAkAAkAAAAAAsssssaatK...',
+        '....KooooooooAAAAAAAAAAAAAAAAAAAAAaAK...',
+        '....KAAAAAAAAAAAAAAKKAAAAAAKAAAAAaaAK...',
+        '....KAaaaaaaAAAAAAAKKAAAAAAKAaaaaaaAK...',
+        '....KAaaaaaaAAAAAAAKKAAAAAAKAaaaaAaAK...',
+        '....KAaaaaaaAkddddkKKkddddkKAaaaaaaAK...',
+        '.....KssssssKkddddkKKkddddkKKsssssssK...',
+        '.....KttssttKkddddkKKkddddkKttstssstK...',
+        '.....KssssssKkddddkKKkddddkKKsssssssK...',
+        '......KKKKKAoooooooAAoooooooAKKsssssK...',
+        '..........KAAAAAAAAAAAAAAAAAAK.KKAaK....',
+        '..........KAAAAAAAAAAAAAAAAAAK..KaaK....',
+        '..........KAAAAAAAAAAAAAAAAAAK..KaaK....',
+        '..........KAAAAAAAAAAAAAAAAAAK..KaaK....',
+        '.........KkkkkkkkkkkkkkkkkkkkkK..KK.....',
+        '.........KkkkkkkkkkkkkkkkkkkkkK.........',
+        '..........KKKKKKKKKKKKKKKKKKKK..........'
       ]
     }
   };
@@ -5183,7 +5219,7 @@
 
     var x0 = Math.floor(camx / tile) - 1, y0 = Math.floor(camy / tile) - 1;
     var cols = Math.ceil(W / tile) + 3, rows = Math.ceil(H / tile) + 3;
-    var tones = ['#242732', '#1f222b', '#282b38', '#1c1f27'];
+    var tones = ['#3b3642', '#332f3c', '#443e4b', '#2f2b37'];
     for (var ty = 0; ty < rows; ty++) {
       for (var tx = 0; tx < cols; tx++) {
         var gx = x0 + tx, gy = y0 + ty;
@@ -5193,21 +5229,27 @@
         var inRoom = wx >= HUB_WALL - tile && wx < HUB_W - HUB_WALL &&
           wy >= HUB_WALL - tile && wy < HUB_H - HUB_WALL;
         if (!inRoom) {
-          g2.fillStyle = h > 0.5 ? '#171b26' : '#13161f';
+          g2.fillStyle = h > 0.5 ? '#1d1a26' : '#181622';
           g2.fillRect(sx, sy, tile, tile);
-          g2.fillStyle = 'rgba(0,0,0,0.45)';
-          g2.fillRect(sx, sy + tile - 4, tile, 4);
-          g2.fillStyle = 'rgba(255,255,255,0.03)';
+          g2.fillStyle = 'rgba(0,0,0,0.42)';
+          g2.fillRect(sx, sy + tile - 5, tile, 5);
+          g2.fillStyle = 'rgba(255,226,190,0.05)';
           g2.fillRect(sx + 1, sy + 1, tile - 2, 2);
           continue;
         }
-        g2.fillStyle = tones[(h * 4) | 0];
+        var path = Math.abs(wx + tile / 2 - 300) < 62 || Math.abs(wy + tile / 2 - 600) < 58;
+        g2.fillStyle = path ? (h > 0.5 ? '#494252' : '#514a59') : tones[(h * 4) | 0];
         g2.fillRect(sx, sy, tile, tile);
-        g2.fillStyle = 'rgba(0,0,0,0.34)';
+        g2.fillStyle = 'rgba(0,0,0,0.32)';
         g2.fillRect(sx, sy + tile - 2, tile, 2);
         g2.fillRect(sx + tile - 2, sy, 2, tile);
-        g2.fillStyle = 'rgba(255,255,255,0.035)';
+        g2.fillStyle = path ? 'rgba(255,232,196,0.10)' : 'rgba(255,232,196,0.05)';
         g2.fillRect(sx, sy, tile - 2, 1);
+        g2.fillRect(sx, sy, 1, tile - 2);
+        if (path && h > 0.72) {
+          g2.fillStyle = 'rgba(201,169,74,0.10)';
+          g2.fillRect(sx + 18, sy + 18, 10, 10);
+        }
         var d = hash2(gx * 5 + 3, gy * 11 + 7);
         if (d > 0.88) {
           g2.fillStyle = 'rgba(0,0,0,0.26)';
@@ -5222,6 +5264,30 @@
           g2.fillStyle = 'rgba(181,139,255,0.16)';
           g2.fillRect(sx + 18, sy + 10, 3, 3);
         }
+      }
+    }
+
+    var lights = [];
+    for (var di = 0; di < HUB_DECOR.length; di++) {
+      var dd = HUB_DECOR[di];
+      if (dd.kind === 'torch') { lights.push({ x: dd.x, y: dd.y, r: 78, c: '255,178,92', a: 0.12 }); }
+      else if (dd.kind === 'brazier') { lights.push({ x: dd.x, y: dd.y, r: 88, c: '150,240,90', a: 0.09 }); }
+    }
+    for (var si2 = 0; si2 < HUB_STATIONS.length; si2++) {
+      var ss = HUB_STATIONS[si2];
+      var lc = ss.id === 'armory' ? '255,140,70' : (ss.id === 'forge' ? '150,220,255' :
+        (ss.id === 'gate' ? '170,120,255' : '120,235,200'));
+      lights.push({ x: ss.x, y: ss.y + 24, r: ss.id === 'gate' ? 124 : 100, c: lc, a: 0.10 });
+    }
+    for (var li = 0; li < lights.length; li++) {
+      var lp = lights[li];
+      var gx2 = lp.x - camx, gy2 = lp.y - camy;
+      if (gx2 < -200 || gy2 < -200 || gx2 > W + 200 || gy2 > H + 200) { continue; }
+      var ringsN = 4;
+      for (var rg = ringsN; rg >= 1; rg--) {
+        var rr = lp.r * (rg / ringsN);
+        g2.fillStyle = 'rgba(' + lp.c + ',' + (lp.a * (1 - (rg - 1) / ringsN) * 0.6).toFixed(3) + ')';
+        g2.beginPath(); g2.arc(gx2, gy2, rr, 0, TAU); g2.fill();
       }
     }
 
@@ -5763,7 +5829,8 @@
       g2.fillStyle = 'rgba(124,235,58,0.30)';
       g2.beginPath(); g2.ellipse(x, y + 2, 22, 8, 0, 0, TAU); g2.fill();
     }
-    var w = def.w * SPRITE_SCALE, h = def.h * SPRITE_SCALE;
+    var npcScale = st.npc ? 2.4 : SPRITE_SCALE;
+    var w = def.w * npcScale, h = def.h * npcScale;
     g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
 
     var near = HUB.near && HUB.near.id === st.id;
@@ -5774,29 +5841,17 @@
     pxText(label, bx2 + 1, by2 + 1, 'rgba(4,6,12,0.9)', 1);
     pxText(label, bx2, by2, near ? '#e8dcff' : '#8e9cba', 1);
 
-    if (st.npc === 'garrosh') {
-      g2.fillStyle = '#2a2e38';
-      g2.fillRect(x - w / 2 - 10, y - h + 10, 4, h - 16);
-      g2.fillStyle = '#8f9098';
-      g2.fillRect(x - w / 2 - 16, y - h + 2, 16, 10);
-      g2.fillStyle = '#b8c4d4';
-      g2.fillRect(x - w / 2 - 14, y - h + 4, 12, 3);
-      g2.fillStyle = '#5a3d22';
-      g2.fillRect(x - w / 2 - 9, y - h + 12, 2, h - 20);
-    }
     if (st.npc === 'lichking') {
-      g2.fillStyle = 'rgba(127,232,255,0.20)';
-      g2.beginPath(); g2.arc(x, y - h / 2, 22 + Math.sin(hubT * 2) * 2, 0, TAU); g2.fill();
-      g2.fillStyle = '#2a3a4c';
-      g2.fillRect(x + w / 2 + 2, y - h - 4, 4, h);
-      g2.fillStyle = '#7fa8c8';
-      g2.fillRect(x + w / 2 - 2, y - h - 22, 12, 20);
-      g2.fillStyle = '#d8f8ff';
-      g2.fillRect(x + w / 2 + 1, y - h - 20, 5, 14);
-      g2.fillStyle = '#2a3a4c';
-      g2.fillRect(x + w / 2 - 6, y - h + 2, 20, 4);
+      g2.fillStyle = 'rgba(127,232,255,0.16)';
+      g2.beginPath(); g2.arc(x, y - h / 2, 26 + Math.sin(hubT * 2) * 3, 0, TAU); g2.fill();
+      g2.fillStyle = 'rgba(127,232,255,0.30)';
+      g2.beginPath(); g2.ellipse(x, y + 2, 30, 9, 0, 0, TAU); g2.fill();
+    } else if (st.npc === 'garrosh') {
+      g2.fillStyle = 'rgba(255,150,70,0.16)';
+      g2.beginPath(); g2.ellipse(x, y + 2, 30, 9, 0, 0, TAU); g2.fill();
     }
   }
+
 
   function drawHubHero() {
     var x = HUB.x - HUB.cx, y = HUB.y - HUB.cy;
@@ -5866,7 +5921,8 @@
 
     for (var ls = 0; ls < HUB_STATIONS.length; ls++) {
       var lst = HUB_STATIONS[ls];
-      var lift2 = lst.id === 'gate' ? 128 : (lst.npc ? 84 : 94);
+      if (lst.npc) { continue; }
+      var lift2 = lst.id === 'gate' ? 128 : 96;
       var tag = lst.id === 'fountain' ? 'MOONWELL'
         : (lst.id === 'codex' ? 'CAMPIONI' : (lst.id === 'gate' ? 'PORTALE' : lst.name.split(' ')[0]));
       var lw = textW(tag, 2) + 8;
