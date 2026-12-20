@@ -6,7 +6,7 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 in corso**
-(2 di 13 nemici fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
+(5 di 13 nemici fatti). Prossime: AF04 armi, AF05 icone, AF03 boss.
 
 ## AF01 — Protagonista
 
@@ -31,10 +31,10 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 | --- | --- | --- | --- |
 | footman | 64 | in gioco | 9/10 |
 | grunt | 64 | in gioco | 8/10 |
-| sentinel | 64 | da fare | — |
-| rifleman | 64 | da fare | — |
+| sentinel | 64 | in gioco | 9/10 |
+| rifleman | 64 | in gioco | 9/10 |
 | druid | 64 | da fare | — |
-| kirintor | 64 | da fare | — |
+| kirintor | 64 | in gioco | 9/10 |
 | priest | 64 | da fare | — |
 | paladin | 64 | da fare | — |
 | huntress | 64 | da fare | — |
@@ -44,7 +44,13 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 | campioni (mini-boss) | 128-192 | da fare | — |
 
 Pipeline attiva: `assets/enemies/<id>.png` sostituisce la sprite ASCII, con sagoma bianca per il colpo
-e dissolvenza della morte; collisione invariata (`e.r`).
+e dissolvenza della morte; collisione invariata (`e.r`). Fogli: `docs/art/bench-enemy-roster.png`
+(ogni nemico a 2x e alla dimensione reale di 28 px).
+
+Costruzione: `tools/forge/footman.py` e `tools/forge/grunt.py` per i primi due, poi `tools/forge/enemies.py`
+(sentinel, rifleman, kirintor) — ognuno con anatomia, equipaggiamento e palette propri, non ricoloriti.
+Il sentinel ha corporatura snella, arco curvo e faretra; il rifleman è basso e massiccio con barba a trecce
+e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, con bastone e orbe fluttuante.
 
 ## AF03 — Boss
 
