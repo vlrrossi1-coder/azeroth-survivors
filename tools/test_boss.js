@@ -161,7 +161,13 @@ for (const id of ids) {
   const before = (dbg.bestiary()[id] || { wins: 0 }).wins || 0;
   const shardsBefore = dbg.meta.shards;
   const boonBefore = !!(dbg.meta.boons || {})[id];
-  dbg.hurtEnemy(e, e.hp + 40);
+  const hpBeforeHit = e.hp;
+  dbg.hurtEnemy(e, e.maxHp);
+  ok(id + ' cannot be deleted by a single burst', e.hp > 0 && hpBeforeHit - e.hp <= e.maxHp * 0.031,
+    (hpBeforeHit - e.hp).toFixed(0) + ' of ' + e.maxHp.toFixed(0));
+  let swings = 0;
+  while (e.hp > 0 && !e.dead && swings++ < 120) { dbg.hurtEnemy(e, e.maxHp); }
+  ok(id + ' still falls after a sustained fight', swings > 5 && e.hp <= 0, String(swings));
   dbg.P.invuln = 0;
   step(3);
   const e2 = dbg.enemies().filter((x) => x === e);

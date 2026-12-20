@@ -1526,25 +1526,30 @@
   }
 
   var WEAPONS = {
-    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 6, cd: 0.95, dmg: 16, desc: 'Lame che inseguono il nemico piu vicino e tornano indietro trapassando la fila.' },
-    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 6, cd: 1.15, dmg: 16, desc: 'Orbe infuocato che esplode a impatto: danno ad area.' },
-    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 6, cd: 0.6, dmg: 11, desc: 'Turbine di lame attorno a te: colpisce tutti i nemici vicini.' },
-    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 6, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande e travolge i gruppi.' },
-    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 6, cd: 1.5, dmg: 17, desc: 'Fulmine che salta da un nemico all altro: il danno cala a ogni salto.' },
-    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 6, cd: 1.0, dmg: 14, desc: 'Dardo d ombra che perfora la fila senza fermarsi.' },
-    conse: { name: 'Consacrazione', col: '#ffd76b', max: 6, cd: 2.6, dmg: 9, desc: 'Terra consacrata: brucia chiunque ci passi sopra per 4 secondi.' }
+    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 8, cd: 0.95, dmg: 16, desc: 'Lame che inseguono il nemico piu vicino e tornano indietro trapassando la fila.' },
+    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 8, cd: 1.15, dmg: 16, desc: 'Orbe infuocato che esplode a impatto: danno ad area.' },
+    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 8, cd: 0.6, dmg: 11, desc: 'Turbine di lame attorno a te: colpisce tutti i nemici vicini.' },
+    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 8, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande e travolge i gruppi.' },
+    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 8, cd: 1.5, dmg: 17, desc: 'Fulmine che salta da un nemico all altro: il danno cala a ogni salto.' },
+    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 8, cd: 1.0, dmg: 14, desc: 'Dardo d ombra che perfora la fila senza fermarsi.' },
+    conse: { name: 'Consacrazione', col: '#ffd76b', max: 8, cd: 2.6, dmg: 9, desc: 'Terra consacrata: brucia chiunque ci passi sopra per 4 secondi.' }
   };
 
   var PASSIVES = {
-    might: { name: 'Forza', max: 5, desc: '+12% danno a tutte le abilita' },
-    haste: { name: 'Rapidità', max: 5, desc: '-8% tempo di ricarica delle abilita' },
-    area: { name: 'Ampiezza', max: 5, desc: '+10% area di tutti gli effetti' },
-    velocity: { name: 'Velocità', max: 5, desc: '+7% velocita di movimento' },
-    magnet: { name: 'Richiamo', max: 5, desc: '+25% raggio di raccolta delle gemme' },
-    armor: { name: 'Armatura', max: 5, desc: '-7% danni subiti' },
-    vitality: { name: 'Vitalità', max: 5, desc: '+20 vita massima' },
-    wisdom: { name: 'Sapienza', max: 5, desc: '+12% esperienza raccolta' },
-    regen: { name: 'Rigenerazione', max: 5, desc: '+0.7 vita al secondo (la base di Illidan e 0.35)' }
+    might: { name: 'Forza', max: 7, desc: '+12% danno a tutte le abilita' },
+    haste: { name: 'Rapidità', max: 7, desc: '-8% tempo di ricarica delle abilita' },
+    area: { name: 'Ampiezza', max: 7, desc: '+10% area di tutti gli effetti' },
+    velocity: { name: 'Velocità', max: 6, desc: '+7% velocita di movimento' },
+    magnet: { name: 'Richiamo', max: 6, desc: '+25% raggio di raccolta delle gemme' },
+    armor: { name: 'Armatura', max: 7, desc: '-7% danni subiti' },
+    vitality: { name: 'Vitalità', max: 7, desc: '+20 vita massima' },
+    wisdom: { name: 'Sapienza', max: 7, desc: '+12% esperienza raccolta' },
+    regen: { name: 'Rigenerazione', max: 7, desc: '+0.7 vita al secondo (la base di Illidan e 0.35)' }
+  };
+
+  var BOONS = {
+    ascend: { name: 'Ascensione del Traditore', icon: 'evo_glaive',
+      desc: '+6% danno e +4% area per ogni grado. Si sblocca quando armi e talenti sono al massimo.' }
   };
 
   var CLASSES = {
@@ -1883,7 +1888,7 @@
     shake: 0,
     bestTime: 0,
     bossIdx: 0,
-    nextBossAt: 240,
+    nextBossAt: 95,
     spawnCd: 0.6,
     deadFlag: false,
     runMode: 'story',
@@ -2380,9 +2385,10 @@
   function recalc() {
     var p = P.pass;
     var mm = metaMods();
-    P.might = (1 + 0.12 * (p.might || 0)) * mm.dmg;
+    var asc = P.ascend || 0;
+    P.might = (1 + 0.12 * (p.might || 0) + 0.06 * asc) * mm.dmg;
     P.haste = (1 + 0.08 * (p.haste || 0)) * mm.haste;
-    P.area = (1 + 0.10 * (p.area || 0)) * mm.area;
+    P.area = (1 + 0.10 * (p.area || 0) + 0.04 * asc) * mm.area;
     P.speed = P.baseSpeed * (1 + 0.07 * (p.velocity || 0)) * mm.speed;
     P.magnet = (1 + 0.25 * (p.magnet || 0)) * mm.magnet;
     P.armor = Math.min(0.6, 0.07 * (p.armor || 0) + mm.armor);
@@ -2449,7 +2455,7 @@
     S.shake = 0;
     S.spawnCd = 0.6;
     S.bossIdx = 0;
-    S.nextBossAt = 200;
+    S.nextBossAt = 95;
     S.champion = null;
     S.bossIntro = null;
     S.bossKill = null;
@@ -2459,7 +2465,7 @@
       var bj = Math.floor(Math.random() * (bi2 + 1));
       var bt2 = bpool[bi2]; bpool[bi2] = bpool[bj]; bpool[bj] = bt2;
     }
-    var bcount = S.runMode === 'endless' ? 8 : 3;
+    var bcount = S.runMode === 'endless' ? 8 : 5;
     for (var bk = 0; bk < bcount && bk < bpool.length; bk++) { S.bossQueue.push(bpool[bk]); }
     S.stage = 0;
     S.stageBanner = 2.6;
@@ -2640,6 +2646,10 @@
       S.hitstop = Math.max(S.hitstop, 0.03);
       if (!S.shakeOff) { S.shake = Math.max(S.shake, 3.5); }
     }
+    if (e.type === 'champion') {
+      var cap = Math.max(1, e.maxHp * 0.03);
+      if (dmg > cap) { dmg = cap; }
+    }
     e.hp -= dmg;
     e.flash = crit ? 0.16 : 0.09;
     var hitCol = element || e.col || '#ffd76b';
@@ -2781,6 +2791,7 @@
       P.lvl++;
       P.xpNext = Math.round(5 * Math.pow(1.2, P.lvl - 1));
       S.pendingLevels++;
+      if (P.lvl % 5 === 0) { S.extraPicks = (S.extraPicks || 0) + 1; }
     }
     if (S.pendingLevels > 0 && S.mode === 'play') { openLevelUp(); }
   }
@@ -2791,10 +2802,10 @@
     var def = BOSS_ROSTER[id];
     if (!def) { return null; }
     MUSIC.boss = true;
-    var hpMul = 1 + S.bossIdx * 0.55;
+    var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.15) * 2.0;
     var e = {
       type: 'champion', champion: id, def: def, art: def.art,
-      x: x, y: y, r: def.r, hp: def.hp * hpMul, maxHp: def.hp * hpMul,
+      x: x, y: y, r: def.r, artMul: 1.6, hp: def.hp * hpMul, maxHp: def.hp * hpMul,
       spd: def.spd, dmg: def.dmg, xp: def.xp, col: def.col, dark: '#1a1226',
       boss: true, ranged: false, flash: 0, dead: false, wob: rand(0, TAU),
       phase: 1, name: def.name, title: def.title, cd: [], tele: 0.9
@@ -2804,9 +2815,17 @@
     }
     enemies.push(e);
     S.bossIdx++;
-    S.bossIntro = { name: def.name, title: def.title, t: 3.2, max: 3.2, art: def.art,
-      kind: 'enter', phase: 1, col: def.col, grace: 1.3 };
-    S.shake = 12;
+    S.bossIntro = { name: def.name, title: def.title, t: 3.6, max: 3.6, art: def.art,
+      kind: 'enter', phase: 1, col: def.col, grace: 1.6 };
+    S.shake = 16;
+    S.flash = 0.5;
+    S.flashCol = def.col || '#ff7a4d';
+    for (var bi = 0; bi < 3; bi++) {
+      pulses.push({ x: x, y: y, r: 12 + bi * 16, life: 0.7 + bi * 0.2, max: 0.7 + bi * 0.2,
+        col: def.col || '#ffd76b' });
+    }
+    burstParts(x, y, elementOf(def.col, 'shadow'), 2);
+    burstParts(x, y, 'holy', 1);
     sfx.boss();
     if (!meta.bestiary[id]) { meta.bestiary[id] = { seen: 1, wins: 0 }; } else { meta.bestiary[id].seen = (meta.bestiary[id].seen || 0) + 1; }
     saveMeta();
@@ -2989,11 +3008,12 @@
       e.title = STAGES[S.stage].boss || 'SIGNORE DEL TERRORE';
     } else if (Math.random() < 0.055) {
       e.elite = true;
-      e.hp *= 3.2;
+      e.hp *= 4.2;
       e.maxHp = e.hp;
       e.dmg *= 1.4;
-      e.xp *= 3;
-      e.r *= 1.15;
+      e.xp *= 4;
+      e.r *= 1.22;
+      e.artMul = 1.28;
     }
     enemies.push(e);
     return e;
@@ -3045,7 +3065,7 @@
       S.champion = nextId;
       spawnChampion(nextId, bp.x, bp.y);
       S.zoomT = 1.85;
-      S.nextBossAt += 200;
+      S.nextBossAt += 105;
     }
   }
 
@@ -3935,7 +3955,7 @@
     var stride = Math.floor((e.wob || 0) * 1.5) % 2 === 1;
     var photo = enemyPhoto(e.art);
     if (photo) {
-      var ph = e.r * 3.1;
+      var ph = e.r * 3.1 * (e.artMul || 1);
       var pw = ph * (photo.width / photo.height);
       var pox = Math.round((sx - pw / 2) / ART) * ART;
       var poy = Math.round((sy - ph / 2 + e.r * 0.5) / ART) * ART;
@@ -4099,6 +4119,14 @@
     g2.fillRect(0, 0, xpW, 2);
     g2.fillStyle = 'rgba(255,255,255,0.35)';
     g2.fillRect(0, 0, xpW, 1);
+
+    var bossLeft = (S.nextBossAt || 0) - S.t;
+    if (S.runMode === 'story' && bossLeft > 0 && bossLeft < 120 && !S.bossIntro) {
+      var bl = 'CAMPIONE TRA ' + fmtTime(bossLeft);
+      var blw = textW(bl) + 8;
+      hudFrame(Math.round(AW / 2 - blw / 2), 15, blw, 9, 'rgba(24,10,14,0.72)', 'rgba(255,120,90,0.30)');
+      pxText(bl, Math.round(AW / 2 - textW(bl) / 2), 16, '#ffb9a0');
+    }
 
     var stn = STAGES[S.stage].name;
     var stw = textW(stn) + 10;
@@ -4786,13 +4814,17 @@
         if (!P.pass[id]) { pool.push({ kind: 'p', id: id, lvl: 1 }); }
       }
     }
+    if (pool.length === 0) {
+      pool.push({ kind: 'boon', id: 'ascend', lvl: (P.ascend || 0) + 1 });
+    }
     return pool;
   }
 
   function levelUpOptions() {
     var pool = upgradePool();
     var opts = [];
-    while (opts.length < 3 && pool.length > 0) {
+    var want = S.extraPicks > 0 ? 4 : 4;
+    while (opts.length < want && pool.length > 0) {
       var idx = (Math.random() * pool.length) | 0;
       opts.push(pool.splice(idx, 1)[0]);
     }
@@ -4801,6 +4833,10 @@
 
   function openLevelUp() {
     S.mode = 'levelup';
+    if (joystick.active && !S.stickResume) {
+      S.stickResume = { id: joystick.id, ox: joystick.ox, oy: joystick.oy,
+        x: joystick.x, y: joystick.y };
+    }
     joystick.active = false;
     joystick.id = null;
     var opts = levelUpOptions();
@@ -4815,11 +4851,12 @@
     for (var i = 0; i < opts.length; i++) {
       (function (opt) {
         var isW = opt.kind === 'w' || opt.kind === 'evo';
-        var meta = isW ? WEAPONS[opt.id] : PASSIVES[opt.id];
+        var isBoon = opt.kind === 'boon';
+        var meta = isBoon ? BOONS[opt.id] : (isW ? WEAPONS[opt.id] : PASSIVES[opt.id]);
         var el = document.createElement('button');
         el.className = 'card';
         el.setAttribute('data-id', (isW ? 'w:' : 'p:') + opt.id);
-        var cardIco = iconCanvas(opt.kind === 'evo' ? 'evo_' + opt.id : opt.id);
+        var cardIco = iconCanvas(isBoon ? meta.icon : (opt.kind === 'evo' ? 'evo_' + opt.id : opt.id));
         if (cardIco) {
           cardIco.className = opt.kind === 'evo' ? 'card-ico gold' : 'card-ico';
           if (cardIco.width !== 56 || cardIco.height !== 56) {
@@ -4832,7 +4869,7 @@
         body.className = 'card-body';
         body.innerHTML =
           '<b>' + meta.name + '</b>' +
-          '<em>' + (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO')) + ' &middot; ' +
+          '<em>' + (isBoon ? 'ASCENSIONE' : (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO'))) + ' &middot; ' +
             (opt.kind === 'evo' ? 'MAX' : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl)) + '</em>' +
           '<span>' + meta.desc + '</span>';
         el.appendChild(body);
@@ -4848,7 +4885,14 @@
   }
 
   function applyUpgrade(opt) {
-    if (opt.kind === 'evo') {
+    if (opt.kind === 'boon') {
+      P.ascend = (P.ascend || 0) + 1;
+      recalc();
+      S.flash = 0.34;
+      S.flashCol = '#ceff82';
+      S.shake = 6;
+      sfx.boss();
+    } else if (opt.kind === 'evo') {
       for (var k = 0; k < P.weapons.length; k++) {
         if (P.weapons[k].id === opt.id) { P.weapons[k].evo = true; P.weapons[k].lvl = 7; }
       }
@@ -4865,13 +4909,27 @@
       P.pass[opt.id] = (P.pass[opt.id] || 0) + 1;
       recalc();
     }
-    S.pendingLevels--;
-    if (S.pendingLevels > 0) {
+    if (S.pendingLevels > 0) { S.pendingLevels--; }
+    else if ((S.extraPicks || 0) > 0) { S.extraPicks--; }
+    if (S.pendingLevels > 0 || (S.extraPicks || 0) > 0) {
       openLevelUp();
-    } else {
-      hideEl($levelup);
-      S.mode = 'play';
+      return;
     }
+    hideEl($levelup);
+    S.mode = 'play';
+    resumeStick();
+  }
+
+  function resumeStick() {
+    var held = S.stickResume;
+    S.stickResume = null;
+    if (!held || !heldPointers[held.id]) { return; }
+    joystick.active = true;
+    joystick.id = held.id;
+    joystick.ox = held.ox;
+    joystick.oy = held.oy;
+    joystick.x = held.x;
+    joystick.y = held.y;
   }
 
   var hubPress = { on: false, x: 0, y: 0, t: 0, id: null, moved: 0 };
@@ -4918,6 +4976,7 @@
     }
     if (S.mode !== 'play') { return; }
     ev.preventDefault();
+    heldPointers[ev.pointerId] = true;
     var hitKey = tapHudButton(ev.clientX, ev.clientY);
     if (hitKey === 'pause') { togglePause(); return; }
     if (hitKey === 'mute') { toggleMute(); return; }
@@ -4941,7 +5000,20 @@
     joystick.y = ev.clientY;
   }, { passive: false });
 
+  var heldPointers = {};
+  window.addEventListener('pointerdown', function (ev) { heldPointers[ev.pointerId] = true; });
+  window.addEventListener('pointermove', function (ev) {
+    if (S.stickResume && S.stickResume.id === ev.pointerId) {
+      S.stickResume.x = ev.clientX;
+      S.stickResume.y = ev.clientY;
+    }
+  });
+  window.addEventListener('pointerup', function (ev) { delete heldPointers[ev.pointerId]; });
+  window.addEventListener('pointercancel', function (ev) { delete heldPointers[ev.pointerId]; });
+
   function endStick(ev) {
+    delete heldPointers[ev.pointerId];
+    if (S.stickResume && S.stickResume.id === ev.pointerId) { S.stickResume = null; }
     if (hubPress.on && hubPress.id === ev.pointerId) {
       var quick = (Date.now() - hubPress.t) < 450;
       var still = hubPress.moved < 14;
@@ -7043,6 +7115,27 @@
     window.__AZ = {
       S: S,
       P: P,
+      joystick: function () {
+        return { active: joystick.active, id: joystick.id, ox: joystick.ox, oy: joystick.oy,
+          x: joystick.x, y: joystick.y, resume: S.stickResume || null };
+      },
+      weapons: function () { return WEAPONS; },
+      passives: function () { return PASSIVES; },
+      upgradePool: function () { return upgradePool(); },
+      boons: function () { return BOONS; },
+      levelUpOptions: function () { return levelUpOptions(); },
+      extraPicks: function () { return S.extraPicks || 0; },
+      nextBossIn: function () { return S.nextBossAt - S.t; },
+      championArt: function () {
+        var out = [];
+        for (var i = 0; i < enemies.length; i++) {
+          if (enemies[i].type === 'champion') {
+            out.push({ id: enemies[i].champion, artMul: enemies[i].artMul || 1,
+              hp: enemies[i].hp, maxHp: enemies[i].maxHp, r: enemies[i].r });
+          }
+        }
+        return out;
+      },
       hub: HUB,
       stations: HUB_STATIONS,
       openStation: openStation,
