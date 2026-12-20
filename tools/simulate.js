@@ -193,7 +193,8 @@ function build(runSeconds, clsKey, mode) {
     cls: clsKey, mode: dbg.S.mode, survived: Math.round(dbg.S.t), kills: dbg.S.kills,
     level: dbg.P.lvl, hp: Math.round(dbg.P.hp), maxHp: dbg.P.maxHp,
     weapons: dbg.P.weapons.map((w) => w.id + ':' + w.lvl), passives: dbg.P.pass,
-    peakEnemies: maxEnemies, minHp: Math.round(minHp), levelUps, nanCount, stuck
+    peakEnemies: maxEnemies, minHp: Math.round(minHp), levelUps, nanCount, stuck,
+    crits: dbg.S.crits || 0, crit: dbg.P.crit
   };
 }
 
@@ -224,7 +225,8 @@ for (const r of rows) {
     'hp=' + String(r.hp).padStart(4) + '/' + r.maxHp, 'lvl=' + String(r.level).padStart(2),
     'kills=' + String(r.kills).padStart(4), 'peak=' + String(r.peakEnemies).padStart(3),
     'minHp=' + String(r.minHp).padStart(4), 'ups=' + String(r.levelUps).padStart(2),
-    'nan=' + r.nanCount, 'stuck=' + r.stuck].join(' '));
+    'nan=' + r.nanCount, 'stuck=' + r.stuck,
+    'crit=' + Math.round((r.crit || 0) * 100) + '%', 'crits=' + (r.crits || 0)].join(' '));
   console.log('         weapons:', r.weapons.join(', ') || '-', '| passives:', JSON.stringify(r.passives));
 }
 console.log('\nsurvived ' + wins + '/' + rows.length + ' runs (' + SECS + 's cap)');
