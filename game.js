@@ -739,6 +739,51 @@
       pool: ['murloc', 'warlock', 'lich', 'abomination']
     }
   ];
+  (function () {
+    var proto = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;
+    if (proto && !proto.ellipse) {
+      proto.ellipse = function (x, y, rx, ry, rot, a0, a1) {
+        this.save();
+        this.translate(x, y);
+        if (rot) { this.rotate(rot); }
+        this.scale(rx / Math.max(1, ry), 1);
+        this.arc(0, 0, Math.max(1, ry), a0, a1);
+        this.restore();
+      };
+    }
+  })();
+
+  var crashShown = false;
+  function reportCrash(err) {
+    if (crashShown) { return; }
+    crashShown = true;
+    var msg = err && (err.stack || err.message) ? (err.stack || err.message) : String(err);
+    try {
+      var box = document.getElementById('crash');
+      var out = document.getElementById('crash-msg');
+      if (out) {
+        out.textContent = msg + '\n\nUA: ' + (navigator.userAgent || '?') +
+          '\nschermo: ' + window.innerWidth + 'x' + window.innerHeight +
+          '\nstato: ' + (S ? S.mode : '?');
+      }
+      if (box) { box.classList.remove('hidden'); }
+      var reload = document.getElementById('crash-reload');
+      if (reload && reload.addEventListener) {
+        reload.addEventListener('click', function () { location.reload(); });
+      }
+    } catch (e) {}
+    if (window.console && console.error) { console.error('Azeroth crash:', err); }
+  }
+  window.addEventListener('error', function (ev) { reportCrash(ev.error || ev.message); });
+  window.addEventListener('unhandledrejection', function (ev) { reportCrash(ev.reason); });
+
+  function hideEl(el) {
+    if (el && el.classList) { el.classList.add('hidden'); }
+  }
+  function showEl(el) {
+    if (el && el.classList) { el.classList.remove('hidden'); }
+  }
+
   var cv = document.getElementById('game');
   var ctx = cv.getContext('2d', { alpha: false });
   var art = document.createElement('canvas');
@@ -1145,9 +1190,9 @@
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = [];
     pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = [];
-    $station.classList.add('hidden');
-    $over.classList.add('hidden');
-    $levelup.classList.add('hidden');
+    hideEl($station);
+    hideEl($over);
+    hideEl($levelup);
     HUB.open = null;
     initAudio();
   }
@@ -1177,7 +1222,7 @@
     $ovLevel.textContent = String(P.lvl);
     if ($ovShards) { $ovShards.textContent = '+' + S.lastGain; }
     $ovBest.textContent = fmtTime(best);
-    $over.classList.remove('hidden');
+    showEl($over);
     if (win) { sfx.level(); } else { sfx.over(); }
   }
 
@@ -2336,11 +2381,11 @@
     if (S.mode !== 'play') { return; }
     S.paused = !S.paused;
     if (!S.paused) {
-      if ($pause) { $pause.classList.add('hidden'); }
+      hideEl($pause);
       last = 0;
     } else {
       renderPauseSheet();
-      if ($pause) { $pause.classList.remove('hidden'); }
+      showEl($pause);
     }
     joystick.active = false;
     joystick.id = null;
@@ -2637,7 +2682,7 @@
     if (opts.length === 0) {
       S.pendingLevels = 0;
       S.mode = 'play';
-      $levelup.classList.add('hidden');
+      hideEl($levelup);
       return;
     }
     $lvlNum.textContent = String(P.lvl);
@@ -2668,7 +2713,7 @@
         $cards.appendChild(el);
       })(opts[i]);
     }
-    $levelup.classList.remove('hidden');
+    showEl($levelup);
     S.flash = 0.3;
     S.flashCol = '#ffffff';
     S.hitstop = 0.07;
@@ -2697,7 +2742,7 @@
     if (S.pendingLevels > 0) {
       openLevelUp();
     } else {
-      $levelup.classList.add('hidden');
+      hideEl($levelup);
       S.mode = 'play';
     }
   }
@@ -3072,9 +3117,9 @@
     HUB.open = null;
     HUB.embers = [];
     HUB.camReady = false;
-    $station.classList.add('hidden');
-    $over.classList.add('hidden');
-    $levelup.classList.add('hidden');
+    hideEl($station);
+    hideEl($over);
+    hideEl($levelup);
     initAudio();
   }
 
@@ -3934,12 +3979,15 @@
   function renderStation(id) {
     var st = hubStation(id);
     if (!st) { return; }
+    if (!$stBody || !$stTitle) { return; }
     if ($hubShards) { $hubShards.textContent = String(meta.shards); }
     $stTitle.textContent = st.name;
-    $stSub.textContent = st.sub;
-    $stIco.innerHTML = '';
-    var ico = iconCanvas(st.icon);
-    if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
+    if ($stSub) { $stSub.textContent = st.sub; }
+    if ($stIco) {
+      $stIco.innerHTML = '';
+      var ico = iconCanvas(st.icon);
+      if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
+    }
     $stBody.innerHTML = '';
 
     if (id === 'forge') {
@@ -4037,7 +4085,7 @@
     HUB.open = id;
     HUB.near = hubStation(id);
     renderStation(id);
-    $station.classList.remove('hidden');
+    showEl($station);
     S.mode = 'station';
     joystick.active = false;
     joystick.id = null;
@@ -4045,7 +4093,7 @@
   }
 
   function closeStation() {
-    $station.classList.add('hidden');
+    hideEl($station);
     S.mode = 'hub';
     HUB.open = null;
     joystick.active = false;
@@ -4062,7 +4110,7 @@
   if ($pauseClose) { $pauseClose.addEventListener('click', function () { togglePause(); }); }
   if ($pauseQuit) {
     $pauseQuit.addEventListener('click', function () {
-      if ($pause) { $pause.classList.add('hidden'); }
+      hideEl($pause);
       S.paused = false;
       endRun(false);
     });
@@ -4084,6 +4132,14 @@
 
   var last = 0;
   function frame(now) {
+    try {
+      frameInner(now);
+    } catch (e) {
+      reportCrash(e);
+    }
+  }
+
+  function frameInner(now) {
     if (!last) { last = now; }
     var dt = (now - last) / 1000;
     last = now;
@@ -4123,7 +4179,7 @@
     try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
     refreshEndlessButton();
     resize();
-    hubRespawn();
+    if (HUB_STATIONS && HUB_STATIONS.length) { hubRespawn(); } else { S.mode = 'play'; }
     cam.x = -W / 2;
     cam.y = -H / 2;
     requestAnimationFrame(frame);
@@ -4163,9 +4219,13 @@
     };
   }
 
+  function safeBoot() {
+    try { boot(); } catch (e) { reportCrash(e); }
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', safeBoot);
   } else {
-    boot();
+    safeBoot();
   }
 })();
