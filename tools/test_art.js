@@ -19,6 +19,7 @@ const missing = roster.filter((k) => art.indexOf(k) < 0);
 ok('every enemy has its own sprite', missing.length === 0, missing.join(','));
 
 const bossArt = Object.keys(dbg.bossRoster).map((k) => dbg.bossRoster[k].art);
+const ids0 = roster.concat(bossArt);
 const missingBoss = bossArt.filter((k) => art.indexOf(k) < 0);
 ok('every champion has its own sprite', missingBoss.length === 0, missingBoss.join(','));
 
@@ -29,6 +30,9 @@ for (const key of roster.concat(bossArt)) {
 }
 ok('no enemy sprite is blank', blank.length === 0, blank.join(','));
 
+const noScale = ids0.filter((k) => !(typeof dbg.artScale(k) === 'number' && dbg.artScale(k) > 0));
+ok('every sprite carries a usable scale', noScale.length === 0, noScale.join(','));
+
 const ids = roster.concat(bossArt);
 const shapes = {};
 const same = [];
@@ -37,6 +41,28 @@ for (const id of ids) {
   if (shapes[rows]) { same.push(shapes[rows] + '=' + id); } else { shapes[rows] = id; }
 }
 ok('no two sprites are the same drawing', same.length === 0, same.slice(0, 4).join(','));
+
+const noWalk = [];
+const stuck = [];
+const wild = [];
+for (const key of roster) {
+  const a = dbg.artRows(key);
+  const b = dbg.artRows2(key);
+  if (!b.length || b.length !== a.length || b.some((r, i) => r.length !== a[i].length)) {
+    noWalk.push(key);
+    continue;
+  }
+  if (b.join('|') === a.join('|')) { stuck.push(key); }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    for (let x = 0; x < a[i].length; x++) { if (a[i][x] !== b[i][x]) { diff++; } }
+  }
+  const ratio = diff / (a.length * a[0].length);
+  if (ratio < 0.03 || ratio > 0.45) { wild.push(key + ':' + ratio.toFixed(2)); }
+}
+ok('every enemy has a second walk frame', noWalk.length === 0, noWalk.join(','));
+ok('the walk frame actually differs from the idle frame', stuck.length === 0, stuck.join(','));
+ok('the walk frame keeps the same silhouette', wild.length === 0, wild.join(','));
 
 const fs = require('fs');
 const path = require('path');
