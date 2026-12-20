@@ -18,7 +18,9 @@ console.log('legacy v1 save');
   ok('talents survive', m.talents.vigor === 2 && m.talents.force === 1, JSON.stringify(m.talents));
   ok('new fields get defaults', m.pick === 'glaive' && m.unlocked.glaive === 1 && m.unlocked.chaos === 1);
   const rewritten = JSON.parse(h.win.localStorage.getItem('azeroth.meta.v1'));
-  ok('save is rewritten at the current schema', rewritten.v === 2, rewritten.v);
+  ok('save is rewritten at the current schema', rewritten.v === 3, rewritten.v);
+  ok('a legacy save starts with no champion boons', !!rewritten.boons && Object.keys(rewritten.boons).length === 0,
+    JSON.stringify(rewritten.boons));
 }
 
 console.log('corrupted save');

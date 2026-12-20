@@ -69,10 +69,34 @@ for (let pass = 0; pass < 2; pass++) {
 
 console.log('tap on empty ground');
 const modeBefore = dbg.S.mode;
-h.pd(60, 740, 1);
-h.pu(60, 740, 1);
+h.pd(60, 520, 1);
+h.pu(60, 520, 1);
 h.step(1000 / 60);
 ok('tapping the floor does not open a sheet', dbg.S.mode === modeBefore && !dbg.hub.open, dbg.S.mode);
+
+console.log('the action bar is a real button');
+walkTo(h, dbg.stations[0].ax, 768);
+walkTo(h, dbg.stations[0].x, dbg.stations[0].y + 46);
+const bar = dbg.hubButton();
+ok('the action bar knows its rectangle', bar && bar.w > 60 && bar.h > 20, JSON.stringify(bar));
+h.pd(bar.x * 2 + bar.w, (bar.y + bar.h / 2) * 2, 1);
+h.pu(bar.x * 2 + bar.w, (bar.y + bar.h / 2) * 2, 1);
+h.step(1000 / 60);
+ok('tapping the bar opens the nearest station', dbg.S.mode === 'station' && dbg.hub.open === dbg.stations[0].id,
+  dbg.S.mode + '/' + (dbg.hub.open || '-'));
+dbg.closeStation();
+for (let i = 0; i < 30; i++) { h.step(1000 / 60); }
+
+console.log('dragging is not tapping');
+const st0 = dbg.stations[0];
+const bx2 = (st0.x - dbg.hub.cx) * 2;
+const by2 = (st0.y - 24 - dbg.hub.cy) * 2;
+h.pd(bx2, by2, 1);
+h.pm(bx2 + 70, by2 + 40, 1);
+h.pu(bx2 + 70, by2 + 40, 1);
+h.step(1000 / 60);
+ok('a drag that starts on a station does not open it', dbg.S.mode === 'hub' && !dbg.hub.open,
+  dbg.S.mode + '/' + (dbg.hub.open || '-'));
 
 console.log('station sheets');
 for (const id of ['forge', 'armory', 'fountain', 'codex', 'gate']) {
