@@ -102,6 +102,26 @@ Ctx.prototype.restore = function () {
   if (this.stack.length) { this.m = this.stack.pop(); }
 };
 
+function strict(name, args, required, radii) {
+  if (process.env.AZ_LOOSE_CANVAS === '1') { return; }
+  if (args.length < required) {
+    throw new Error(name + ' called with ' + args.length + ' arguments, a browser requires ' + required);
+  }
+  for (let i = 0; i < required; i++) {
+    const v = args[i];
+    if (typeof v === 'number' && !isFinite(v)) {
+      throw new Error(name + ' got a non-finite argument at position ' + (i + 1) + ': ' + v);
+    }
+  }
+  if (radii) {
+    for (const i of radii) {
+      if (args[i] < 0) {
+        throw new Error(name + ' got a negative radius at position ' + (i + 1) + ': ' + args[i]);
+      }
+    }
+  }
+}
+
 Ctx.prototype.beginPath = function () { this.path = []; this.cur = null; };
 Ctx.prototype.moveTo = function (x, y) {
   this.cur = [apply(this.m, x, y)];
@@ -120,6 +140,7 @@ Ctx.prototype.rect = function (x, y, w, h) {
   this.closePath();
 };
 Ctx.prototype.arc = function (cx, cy, r, a0, a1) {
+  strict('arc', arguments, 5, [2]);
   const steps = Math.max(8, Math.min(64, Math.ceil(r * 1.4)));
   const span = (a1 - a0) || Math.PI * 2;
   const pts = [];
@@ -132,7 +153,8 @@ Ctx.prototype.arc = function (cx, cy, r, a0, a1) {
 };
 Ctx.prototype.quadraticCurveTo = function (cx, cy, x, y) { this.lineTo(x, y); };
 Ctx.prototype.bezierCurveTo = function (a, b, c, d, x, y) { this.lineTo(x, y); };
-Ctx.prototype.ellipse = function (cx, cy, rx, ry) {
+Ctx.prototype.ellipse = function (cx, cy, rx, ry, rot, a0, a1) {
+  strict('ellipse', arguments, 7, [2, 3]);
   const steps = 28;
   const pts = [];
   for (let i = 0; i <= steps; i++) {
@@ -251,6 +273,7 @@ Ctx.prototype.stroke = function () {
 };
 
 Ctx.prototype.fillRect = function (x, y, w, h) {
+  strict('fillRect', arguments, 4, null);
   const p = [
     apply(this.m, x, y), apply(this.m, x + w, y),
     apply(this.m, x + w, y + h), apply(this.m, x, y + h)
@@ -296,6 +319,9 @@ Ctx.prototype.strokeRect = function (x, y, w, h) {
 };
 
 Ctx.prototype.drawImage = function (img) {
+  if (process.env.AZ_LOOSE_CANVAS !== '1' && arguments.length !== 3 && arguments.length !== 5 && arguments.length !== 9) {
+    throw new Error('drawImage called with ' + arguments.length + ' arguments');
+  }
   let sx = 0, sy = 0, sw = img.width, sh = img.height, dx = 0, dy = 0, dw = sw, dh = sh;
   if (arguments.length === 3) { dx = arguments[1]; dy = arguments[2]; }
   else if (arguments.length === 5) {

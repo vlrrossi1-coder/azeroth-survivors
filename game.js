@@ -4066,7 +4066,7 @@
   function hubShadow(x, y, w) {
     g2.fillStyle = 'rgba(3,5,12,0.5)';
     g2.beginPath();
-    g2.ellipse(x, y, w, w * 0.4);
+    g2.ellipse(x, y, w, w * 0.4, 0, 0, TAU);
     g2.fill();
   }
 
@@ -4206,28 +4206,28 @@
 
   function drawHubFountain(x, y) {
     g2.fillStyle = 'rgba(120,230,255,0.05)';
-    g2.beginPath(); g2.ellipse(x, y + 12, 64, 22); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y + 12, 64, 22, 0, 0, TAU); g2.fill();
     hubShadow(x, y + 14, 48);
 
     g2.fillStyle = '#10161d';
-    g2.beginPath(); g2.ellipse(x, y + 2, 54, 24); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y + 2, 54, 24, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#6d7482';
-    g2.beginPath(); g2.ellipse(x, y, 52, 22); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y, 52, 22, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#8d95a6';
-    g2.beginPath(); g2.ellipse(x, y - 3, 50, 20); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 3, 50, 20, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#a8b0c0';
-    g2.beginPath(); g2.ellipse(x, y - 5, 46, 17); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 5, 46, 17, 0, 0, TAU); g2.fill();
 
     g2.fillStyle = '#123041';
-    g2.beginPath(); g2.ellipse(x, y - 4, 40, 14); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 4, 40, 14, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#1d6f96';
-    g2.beginPath(); g2.ellipse(x, y - 5, 37, 12); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 5, 37, 12, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#2fa8cf';
-    g2.beginPath(); g2.ellipse(x, y - 5, 32, 10); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 5, 32, 10, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#6ee6ff';
-    g2.beginPath(); g2.ellipse(x, y - 6, 24, 7); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 6, 24, 7, 0, 0, TAU); g2.fill();
     g2.fillStyle = '#c8f8ff';
-    g2.beginPath(); g2.ellipse(x, y - 6, 14, 4); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 6, 14, 4, 0, 0, TAU); g2.fill();
 
     g2.fillStyle = 'rgba(220,252,255,0.55)';
     for (var i = 0; i < 4; i++) {
@@ -4321,7 +4321,7 @@
 
   function drawHubThrone(x, y) {
     g2.fillStyle = 'rgba(110,200,255,0.10)';
-    g2.beginPath(); g2.ellipse(x, y + 10, 58, 20); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y + 10, 58, 20, 0, 0, TAU); g2.fill();
     hubShadow(x, y + 12, 44);
 
     g2.fillStyle = '#0a0e14';
@@ -4464,7 +4464,7 @@
 
   function drawHubGate(x, y) {
     g2.fillStyle = 'rgba(124,235,58,0.08)';
-    g2.beginPath(); g2.ellipse(x, y + 4, 88, 32); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y + 4, 88, 32, 0, 0, TAU); g2.fill();
     hubShadow(x, y + 6, 60);
     hubBox(x - 58, y - 88, 18, 94, '#2c3040', '#0c0e16');
     hubBox(x + 40, y - 88, 18, 94, '#2c3040', '#0c0e16');
@@ -4480,12 +4480,12 @@
       g2.globalAlpha = 0.10 + t * 0.5;
       g2.fillStyle = i % 2 ? '#7ceb3a' : '#b58bff';
       g2.beginPath();
-      g2.ellipse(x, y - 44, 32 * (0.3 + t * 0.7), 38 * (0.3 + t * 0.7));
+      g2.ellipse(x, y - 44, 32 * (0.3 + t * 0.7), 38 * (0.3 + t * 0.7), 0, 0, TAU);
       g2.fill();
     }
     g2.globalAlpha = 1;
     g2.fillStyle = 'rgba(200,255,180,0.7)';
-    g2.beginPath(); g2.ellipse(x, y - 44, 11 + Math.sin(hubT * 3) * 2, 21); g2.fill();
+    g2.beginPath(); g2.ellipse(x, y - 44, 11 + Math.sin(hubT * 3) * 2, 21, 0, 0, TAU); g2.fill();
     for (var k = 0; k < 6; k++) {
       var a = hubT * 1.4 + k * 1.047;
       g2.fillStyle = 'rgba(124,235,58,0.8)';
@@ -4663,7 +4663,7 @@
     hubShadow(x, y + 2, 16);
     if (HUB.near && HUB.near.id === st.id) {
       g2.fillStyle = 'rgba(124,235,58,0.30)';
-      g2.beginPath(); g2.ellipse(x, y + 2, 22, 8); g2.fill();
+      g2.beginPath(); g2.ellipse(x, y + 2, 22, 8, 0, 0, TAU); g2.fill();
     }
     var w = def.w * SPRITE_SCALE, h = def.h * SPRITE_SCALE;
     g2.drawImage(img, Math.round(x - w / 2), Math.round(y - h + 2 + bob), w, h);
