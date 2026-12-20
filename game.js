@@ -3,6 +3,8 @@
 
   var TAU = Math.PI * 2;
   var RUN_TIME = 600;
+  var STAGE_TIME = 120;
+  var MOB_DMG = 0.8;
   var TILE = 84;
 
   var ART = 2;
@@ -42,6 +44,427 @@
     K: '#241b32', w: '#34243a', W: '#704f78', v: '#986ea2',
     p: '#6c4a8d', P: '#9670b6', q: '#482e60', g: '#7ceb3a',
     G: '#ceff82', h: '#9e94ac', d: '#282030', r: '#7c2436'
+  };
+
+  var BOSS_ART = {
+    maiev: {
+      w: 24, h: 32,
+      pal: { K: '#0a0d14', S: '#cbb3dc', H: '#241536', E: '#7fe8ff', C: '#2e2244', c: '#1b142a', M: '#5d6b7a', m: '#2c333d', W: '#b9c6d8', G: '#7ceb3a' },
+      rows: [
+        '......KKKKKKKKKKKK......',
+        '.....KHHHHHHHHHHHHK.....',
+        '.....KHHHHHHHHHHHHK.....',
+        '.....KHHHHHHHHHHHHK.....',
+        'K....KHHKKKKKKKKHHK....K',
+        'WK...KHHKSSSSSSKHHK...KW',
+        'WWK..KHHKSEESEEKHHK..KWW',
+        'KMK..KHHKSSSSSSKHHK..KMK',
+        '.KMK.KHHKSSSSSSKHHK.KMK.',
+        '..KK.KHHKHHSSHHKHHK.KK..',
+        '..KMKKHHKKKKKKKKHHKKMK..',
+        '...KMMMMMHHHHHHMMMMMK...',
+        '....KMMMMKKKKKKMMMMK....',
+        '...KcMMMMCCCCCCMMMMcK...',
+        '...KcMMMMCCCCCCMMMMcK...',
+        '..KWccKKCCCCCCCCKKccWK..',
+        '..KWccKKCCCCCCCCKKccWK..',
+        '..KWccKKCCCCCCCCKKccWK..',
+        '...KccKKCCCCCCCCKKccK...',
+        '...KccKKCCCCCCCCKKccK...',
+        '...KWWKKCCCCCCCCKKWWK...',
+        '...KWWKKmmmmmmmmKKWWK...',
+        '...KWWKCmmmmmmmmCKWWK...',
+        '...KWWCCCCCCCCCCCCWWK...',
+        '...KWWCCCCCCCCCCCCWWK...',
+        '...KWWCCCCCCCCCCCCWWK...',
+        '...KWWCGGCCCCCCGGCWWK...',
+        '...KWWCCCCCCCCCCCCWWK...',
+        '....KKCCCCCCCCCCCCKK....',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCmCCCCCCmCCK.....',
+        '......KmCCCCCCCCmK......'
+      ]
+    },
+    tyrande: {
+      w: 24, h: 32,
+      pal: { K: '#0d1224', S: '#e6d4f4', H: '#bfe8ff', E: '#ffffff', C: '#33456e', c: '#1d2740', M: '#cbdcf6', m: '#6b7a96', G: '#ffd76b' },
+      rows: [
+        '......KHHGGGGGGHHK......',
+        '......KMMMMMMMMMMK......',
+        '.....KHHHHHHHHHHHHK.....',
+        '.....KHHKSSSSSSKHHK.....',
+        '.....KHHSSSSSssSHHK.....',
+        '.....KHHSSSSSssSHHK.....',
+        '.....KHHSSEESEESHHK.....',
+        '.KK..KHHSSSSSssSHHK.....',
+        'KGGK.KHHSSSSSssSHHK.....',
+        'KmmK.KHHSSSSSssSHHK.....',
+        'KmmK.KHHKSSSSssKHHK.....',
+        'mmmmKKHHKKKSSKKKHHKK....',
+        'mmmmMMMHKKKKKKKKHMMMK...',
+        'KmmKMMMHCMCCCCMCHMMMK...',
+        'KmmKCCHHCCMCCMCCHHCCK...',
+        'KmmKCCHHCCCCCCCCHHCCK...',
+        'KmmKCCHHCCCCCCCCHHCCK...',
+        'KmmKCCKKCCCCCCCCKKCCK...',
+        'KmmKCCKKCCCCCCCCKKCCK...',
+        'KmmKCCKKCCCCCCCCKKCCK...',
+        'KmmKCCKKMMMGGMMMKKCCK...',
+        'KmmKCCKCMMMGGMMMCKCCK...',
+        'KmmKCCCCCCCCCCCCCCCCK...',
+        'KmmKSSCCCCCCCCCCCCSSK...',
+        'mmmmSSCCCCCCCCCCCCSSK...',
+        'KmmKKKCCCCCCCCCCCCKK....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        '.KK..KCCCCCCCCCCCCK.....',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCMCCCCCCMCCK.....',
+        '......KMCCCCCCCCMK......'
+      ]
+    },
+    malfurion: {
+      w: 24, h: 32,
+      pal: { K: '#0b1408', S: '#c9a882', H: '#2f6a20', E: '#ffe066', C: '#3d5c22', c: '#22340f', B: '#5aa83a', M: '#7a5a2a', m: '#3f2e12', G: '#7ceb3a' },
+      rows: [
+        'GHHKKGKKKKKKKKKKKKGKKHHG',
+        'KHHHHKKHHHHHHHHHHKKHHHHK',
+        'KHHHHKKHHHHHHHHHHKKHGGHK',
+        'KHHHHKKHHHHHHHHHHKKHBHHK',
+        '.KKHHK.KSHSSSsHSK.KBHBK.',
+        '..KHHK.KSSSSSssSKKBHHKBK',
+        '..KHHK.KSSEESEESK.KBHBKB',
+        '...KK..KSSSSSssSK..KKK.K',
+        '.......KSSSSSssSK..KmmK.',
+        '.......KBBBBBBBBK..KmmK.',
+        '.......KBBBBBBBBK..KmmK.',
+        '.......KBBBBBBBBK..KmmK.',
+        '....KK.KBBBBBBBBK.KKmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKCGGCCGGCKKCCmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKCCCCCCCCKKCCmmK.',
+        '...KCCKKBBBBBBBBKKCCmmK.',
+        '...KCCKCBBBBBBBBCKCCmmK.',
+        '...KCCCCCCCCCCCCCCCCmmK.',
+        '...KSSCCCCCCCCCCCCSSmmK.',
+        '...KSSCCCCCCCCCCCCSSmmK.',
+        '....KKCCCCCCCCCCCCKKmmK.',
+        '.....KCCCCCCCCCCCCKKmmK.',
+        '.....KCCCCCCCCCCCCKKmmK.',
+        '.....KCCCCCCCCCCCCKKmmK.',
+        '.....KCCCCCCCCCCCCKKmmK.',
+        '.....KCCBCCCCCCBCCKKmmK.',
+        '......KBCCCCCCCCBK..KK..'
+      ]
+    },
+    jaina: {
+      w: 24, h: 32,
+      pal: { K: '#0a1020', S: '#f2dcc4', H: '#f0e8cc', E: '#8fd7ff', C: '#27407a', c: '#16244a', M: '#d6e6ff', m: '#6a86b8', G: '#8fd7ff' },
+      rows: [
+        '.....KHHHHHMMHHHHHK.....',
+        '.....KHHHHHHHHHHHHK.....',
+        '..KK.KHHHHHHHHHHHHK.....',
+        'KKEEKKHHKSSSSSSKHHK.....',
+        'MMMMMMHHSSSSSssSHHK.....',
+        'MMMMMMHHSSSSSssSHHK.....',
+        'MMMMMMHHSSEESEESHHK.....',
+        'MMMMMMHHSSSSSssSHHK.....',
+        'MMMMMMHHSSSSSssSHHK.....',
+        'HHmmHHHHSSSSSssSHHK.....',
+        'KKmmKKHHKSSSSssKHHK.....',
+        '.KmmKKHHKKKSSKKKHHK.....',
+        '.KmmKKHHKKKKKKKKHHKK....',
+        '.KmmCCHHCCCCCCCCHHCCK...',
+        '.KmmCCHHCMCCCCMCHHCCK...',
+        '.KmmCCKKCCCMMCCCKKCCK...',
+        '.KmmCCKKCCCCCCCCKKCCK...',
+        '.KmmCCKKCCCCCCCCKKCCK...',
+        '.KmmCCKKCCCCCCCCKKCCK...',
+        '.KmmCCKKCCCCCCCCKKCCK...',
+        '.KmmCCKKMMMMMMMMKKCCK...',
+        '.KmmCCKCMMMMMMMMCKCCK...',
+        '.KmmCCCCCCCCCCCCCCCCK...',
+        '.KmmSSCCCCCCCCCCCCSSK...',
+        '.KmmSSCCMCCCCCCMCCSSK...',
+        '.KmmKKCCCMCCCCMCCCKK....',
+        '.KmmKKCCCCCCCCCCCCK.....',
+        '.KmmKKCCCCCCCCCCCCK.....',
+        '.KmmKKCCCCCCCCCCCCK.....',
+        '.KmmKKCCCCCCCCCCCCK.....',
+        '.KmmKKCCMCCCCCCMCCK.....',
+        '..KK..KMCCCCCCCCMK......'
+      ]
+    },
+    thrall: {
+      w: 24, h: 32,
+      pal: { K: '#0b1009', S: '#6d8a3c', s: '#4d6526', H: '#1b1b18', E: '#ffd24a', C: '#2a3a52', c: '#16202e', M: '#5a6478', m: '#3a2a18', G: '#c9a94a' },
+      rows: [
+        '.......KKKKKKKKKK.......',
+        '......KHHHHHHHHHHKKKKK..',
+        '......KHHHHHHHHHHKGGGGK.',
+        '.....KSKKSSSSSSKKMMMMMMK',
+        '....KSKKSSSSSssSKMMMMMMK',
+        '.....K.KSSSSSssSKMMMMMMK',
+        '.......KSSEESEESKGMMMMGK',
+        '....KK.KSSSSSssSKMMMMMMK',
+        '.K.KGGKKSSSSSssSKKGmmKK.',
+        'KGK.KK.KHHHHHHHHK.KmmKGK',
+        '.KGKKKKKHHHHHHHHKKKmmGK.',
+        '..KMMMMKHHHHHHHHKMMmmK..',
+        '..KMMMMCCCCCCCCCCMMmmK..',
+        '..KMMMMCCCCCCCCCCMMmmK..',
+        '..KMMMMCCCCCCCCCCMMmmK..',
+        '..KSSKCCCCCCCCCCCCKmmK..',
+        '..KSSKCCCGGCCGGCCCKmmK..',
+        '..KSSKCCCGCCCCGCCCKmmK..',
+        '..KSSKCCCCCCCCCCCCKmmK..',
+        '..KSSKCCCCCCCCCCCCKmmK..',
+        '..KSSKCCCCCCCCCCCCKmmK..',
+        '..KSSKCCMMMMMMMMCCKmmK..',
+        '..KSSKCCMMMMMMMMCCKmmK..',
+        '..KSSKKKccccccccKKKmmK..',
+        '..KSSK.KccccccccK.KmmK..',
+        '..KSSK.KccccccccK.KmmK..',
+        '..KSSK.KccccccccK.KmmK..',
+        '...KK..KccccccccK.KmmK..',
+        '.......KccccccccK.KmmK..',
+        '.......KccccccccK.KmmK..',
+        '......KmmmmmmmmmmKKmmK..',
+        '......KmmmmmmmmmmK.KK...'
+      ]
+    },
+    varian: {
+      w: 24, h: 32,
+      pal: { K: '#0a0e16', S: '#d8a882', H: '#4a3a2a', E: '#8fd7ff', C: '#22406a', c: '#132039', M: '#aab6c8', m: '#566072', W: '#c8d4e4', G: '#c9a94a' },
+      rows: [
+        '.......KKKKKKKKKK.......',
+        '......KMMMMMMMMMMK......',
+        '.....KMMMMMMMMMMMMK.....',
+        '.....KMMMMMMMMMMMMK.....',
+        '.....KMKSSSSSssSKMK.....',
+        '.....KMKSSSSSssSKMK.....',
+        '.....KMKSSEESEESKMK.....',
+        '.K...KMKSSSSSssSKMK...K.',
+        'KMK..KMKHHHHHHHHKMK..KMK',
+        '.KMKKKKKHHHHHHHHKKKKKMK.',
+        'KKKMMMMKHHHHHHHHKMMMMKKK',
+        'GGKMMMMKKKKSSKKKKMMMMKGG',
+        'WWKMMMMCCCCCCCCCCMMMMKWW',
+        'WWKMMMMCCCCCCCCCCMMMMKWW',
+        'WWKMMMMCCCCCCCCCCMMMMKWW',
+        'WWKMMKCCCCGCCGCCCCKMMKWW',
+        'WWKMMMCCCCCCCCCCCCMMMKWW',
+        'WWKMMKCCCCCCCCCCCCKMMKWW',
+        'WWKMMKCCCCCCCCCCCCKMMKWW',
+        'WWKMMKCCCCCCCCCCCCKMMKWW',
+        'WWKMMKCCCCCGGCCCCCKMMKWW',
+        'WWKMMKCCGGGGGGGGCCKMMKWW',
+        'WWKMMKCCGGGGGGGGCCKMMKWW',
+        'WWKMMKKKMMMMMMMMKKKMMKWW',
+        'WWKMMK.KMMMMMMMMK.KMMKWW',
+        'WWKMMK.KMMMMMMMMK.KMMKWW',
+        'WWKMMK.KMMMMMMMMK.KMMKWW',
+        'WWKKK..KMMMMMMMMK..KKKWW',
+        'WWGGK..KMMMMMMMMK..KGGWW',
+        'GGKK...KMMMMMMMMK...KKGG',
+        'KK....KmmmmmmmmmmK....KK',
+        '......KmmmmmmmmmmK......'
+      ]
+    },
+    uther: {
+      w: 24, h: 32,
+      pal: { K: '#100f0c', S: '#e6c09a', H: '#eef2ff', E: '#ffe066', C: '#c9a94a', c: '#8a7020', M: '#e8eef8', m: '#8a94a4', B: '#f6f9ff', G: '#ffd76b' },
+      rows: [
+        '.......KGGKKKKGGGKKKKGGK',
+        '......KGMMGMMGMMMMMMMMMM',
+        '......KMMMMMMMMMMMMMMMMM',
+        '.......KKSSSSSMMMMMMMMMM',
+        '.......KSSSSSsGMMMMMMMMG',
+        '.......KSSSSSsMMMMMMMMMM',
+        '.......KSSEESEESKKmmKKKK',
+        '.......KSSSSSssSKKmmK...',
+        '.......KSSSSSssSKKmmK...',
+        '.......KHBHHHHBHKKmmK...',
+        '...KKKKKHHHBBHHHKKmmK...',
+        '..KMMMMKHHHHHHHHKMmmMK..',
+        '..KMMMGGHHHHHHHHGGmmMK..',
+        '..KMMMMMHHHHHHHHMMmmMK..',
+        '..KMMMMMMMMMMMMMMMmmMK..',
+        '..KMMMMMMMMMMMMMMMmmMK..',
+        '..KMMKMMMMGGGGMMMMmmMK..',
+        '..KMMKMMMMMGGMMMMMmmMK..',
+        '..KMMKMMMMMMMMMMMMmmMK..',
+        '..KMMKMMMMMMMMMMMMmmMK..',
+        '..KMMKMMMMMMMMMMMMmmMK..',
+        '..KMMKMMGGGGGGGGMMmmMK..',
+        '..KMMKMMGGGGGGGGMMmmMK..',
+        '..KMMKKKMMMMMMMMKKmmMK..',
+        '..KMMK.KMMMMMMMMKKmmMK..',
+        '..KssK.KMMMMMMMMKKmmsK..',
+        '..KssK.KMBMMMMBMKKmmsK..',
+        '...KK..KMMMMMMMMKKmmK...',
+        '.......KMMMMMMMMKKmmK...',
+        '.......KMMMMMMMMK.KK....',
+        '......KmmmmmmmmmmK......',
+        '......KmmmmmmmmmmK......'
+      ]
+    },
+    anduin: {
+      w: 24, h: 32,
+      pal: { K: '#0d1118', S: '#f2d4b4', H: '#e2ca74', E: '#8fd7ff', C: '#e8eef8', c: '#a8b4c8', M: '#ffd76b', m: '#a07c20', B: '#fff8dd', G: '#ffe89a' },
+      rows: [
+        '......KHHMMHHMMHHK......',
+        '..KK..KHHHHHHHHHHK......',
+        'KKBBKKHHHHHHHHHHHHK.....',
+        'GGGGGGHHKSSSSSSKHHK.....',
+        'GGGGGGHHSSSSSssSHHK.....',
+        'GGGGGGHHSSSSSssSHHK.....',
+        'GGGGGGHHSSEESEESHHK.....',
+        'GGGGGGHHSSSSSssSHHK.....',
+        'KKMMKKHHSSSSSssSHHK.....',
+        '.KMMKKHHSSSSSssSHHK.....',
+        '.KMMKKHHKSSSSssKHHK.....',
+        '.KMMKKHHKKKSSKKKHHK.....',
+        '.KMMKKHHKKKKKKKKHHKK....',
+        '.KMMCCKKCMCCCCMCKKCCK...',
+        '.KMMCCKKCCMCCMCCKKCCK...',
+        '.KMMCCKKCCCCCCCCKKCCK...',
+        '.KMMCCKKCCCCCCCCKKCCK...',
+        '.KMMCCKKCCCCCCCCKKCCK...',
+        '.KMMCCKKCCCCCCCCKKCCK...',
+        '.KMMCCKKCCCCCCCCKKCCK...',
+        '.KMMCCKKMMMMMMMMKKCCK...',
+        '.KMMCCKCMMMMMMMMCKCCK...',
+        '.KMMCCCCCCCCCCCCCCCCK...',
+        '.KMMSSCCCCCCCCCCCCSSK...',
+        '.KMMSSCCCCCGGCCCCCSSK...',
+        '.KMMKKCCCCCGGCCCCCKK....',
+        '.KMMKKCCCCCCCCCCCCK.....',
+        '.KMMKKCCCCCCCCCCCCK.....',
+        '.KMMKKCCCCCCCCCCCCK.....',
+        '.KMMKKCCCCCCCCCCCCK.....',
+        '.KMMKKCCMCCCCCCMCCK.....',
+        '..KK..KMCCCCCCCCMK......'
+      ]
+    },
+    khadgar: {
+      w: 24, h: 32,
+      pal: { K: '#0c0d16', S: '#e8c8a8', H: '#dcdcf0', E: '#c8a2ff', C: '#4a2f7a', c: '#2a1a4a', M: '#8f7ad8', m: '#4a3a8a', B: '#ffffff', G: '#b58bff' },
+      rows: [
+        '.......KKKKKKKKKK.......',
+        '......KHHHHHHHHHHK......',
+        '..KK..KHHHHHHHHHHK......',
+        '.KGGK.KHHHHHHHHHHK..KK..',
+        'KGKKGK.KSSSSSssSK..KGGK.',
+        '.KEEK..KSSSSSssSK.KGBBGK',
+        'KGKKGK.KSSEESEESK.KGKKGK',
+        '.KKGK..KSSSSSssSK..KGGK.',
+        'KmmK...KSSSSSssSK...KK..',
+        'KmmK...KHHHHHHHHK.......',
+        'KmmK...KHHHHHHHHK.......',
+        'KmmK..KKHHHHHHHHKK......',
+        'KmmKKKMMHHHHHHHHMMKK....',
+        'KmmKccMMCCCCCCCCMMccK...',
+        'KmmKccMMCCCCCCCCMMccK...',
+        'KmmKccMMCGGCCGGCMMccK...',
+        'KmmKccKKCCCGGCCCKKccK...',
+        'KmmKccKKCCCCCCCCKKccK...',
+        'KmmKccKKCCCCCCCCKKccK...',
+        'KmmKccKKGGGGGGGGKKccK...',
+        'KmmKccKCGGGGGGGGCKccK...',
+        'KmmKccCCCCCCCCCCCCccK...',
+        'KmmKccCCCCCCCCCCCCccK...',
+        'KmmKSSCCCCCCCCCCCCSSK...',
+        'KmmKSSCCCCCCCCCCCCSSK...',
+        'KmmKKKCCCCCCCCCCCCKK....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCGCCCCCCGCCK.....',
+        '.KK...KGCCCCCCCCGK......'
+      ]
+    },
+    velen: {
+      w: 24, h: 32,
+      pal: { K: '#0a1018', S: '#9fc0ee', H: '#eef4ff', E: '#d4ffff', C: '#dfe6f6', c: '#9aa8c8', M: '#c8a24a', m: '#6a5a2a', G: '#8ff0ff' },
+      rows: [
+        '......KHHHGHHGHHHK......',
+        '.KK..KHHHHHHHHHHHHK.....',
+        'KGGK.KHHHHHHHHHHHHK.....',
+        'GKKGKHKKKSSSSSSKKKHK....',
+        'KEEK.K.KSSSSSssSK.K.....',
+        'GKKGK..KSSSSSssSK.......',
+        'KKGK...KSSEESEESK.......',
+        'KmmK...KSSSSSssSK.......',
+        'KmmK...KSSSSSssSK.......',
+        'KmmKK..KHHHHHHHHK..K....',
+        'KmmKEK.KHHHHHHHHK.KEK...',
+        'KmmKK..KHHHHHHHHK..K....',
+        'KmmKKK.KHHHHHHHHK.KK....',
+        'KmmKCCKKCCCCCCCCKKCCK...',
+        'KmmKCCKKCGCCCCGCKKCCK...',
+        'KmmKCCKKCCGCCGCCKKCCK...',
+        'KmmKCCKKCCCGGCCCKKCCK...',
+        'KmmKCCKKCCCCCCCCKKCCK...',
+        'KmmKECKKCCCCCCCCKKCEK...',
+        'KmmKCCKKGGGGGGGGKKCCK...',
+        'KmmKCCKCGGGGGGGGCKCCK...',
+        'KmmKCCCCCCCCCCCCCCCCK...',
+        'KmmKCCCCCCCCCCCCCCCCK...',
+        'KmmKSSCCCCCCCCCCCCSSK...',
+        'KmmKSSCCGCCCCCCGCCSSK...',
+        'KmmKKKCCCGCCCCGCCCKK....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCCCCCCCCCCCK.....',
+        'KmmK.KCCGCCCCCCGCCK.....',
+        '.KK...KGCCCCCCCCGK......'
+      ]
+    },
+    aman: {
+      w: 24, h: 32,
+      pal: { K: '#08080f', S: '#dfffff', H: '#f2f8ff', E: '#ffffff', C: '#2a3a6a', c: '#16203c', M: '#e8d47a', m: '#8a7430', G: '#ffe066' },
+      rows: [
+        '....KKMGMMMGGMMMGMKK....',
+        '...KMMMMMMMMMMMMMMMMK...',
+        'KK.KMMMMMMMMMMMMMMMMK.KK',
+        'GGKKMMKKKSSSSSSKKKMMKKGG',
+        'KK.KMMKKSSSSSssSKKMMK.KK',
+        'mmK.KK.KSSSSSssSK.KK.Kmm',
+        'mmK....KSSEESEESK....Kmm',
+        'mmK....KSSSSSssSK....Kmm',
+        'mmK....KSSSSSssSK....Kmm',
+        'mmK....KSSSSSssSK....Kmm',
+        'mmGKKKKKKSSSSssKKKKKKGmm',
+        'mmKMMMCCCCCSSCCCCCMMMKmm',
+        'mmKMMMCCCCCCCCCCCCMMMKmm',
+        'mmKMMMCCCCCCCCCCCCMMMKmm',
+        'mmKCCKCCCCCGGCCCCCKCCKmm',
+        'KKKCCKCCCCCGGCCCCCKCCKKK',
+        '..KCCKCCCCCCCCCCCCKCCK..',
+        '..KCCKCCCCCCCCCCCCKCCK..',
+        '..KCCKCCCCCCCCCCCCKCCK..',
+        '..KCCKCCMMMMMMMMCCKCCK..',
+        '..KCCKCCMMMMMMMMCCKCCK..',
+        '..KCCKCCCCCCCCCCCCKCCK..',
+        '..KCCKCCCCCCCCCCCCKCCK..',
+        '..KCCKCCCGCCCCGCCCKCCK..',
+        '..KSSKCCCCGCCGCCCCKSSK..',
+        '..KSSKCCCCCCCCCCCCKSSK..',
+        '...KKKCCCCCCCCCCCCKKK...',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCCCCCCCCCCCK.....',
+        '.....KCCMCCCCCCMCCK.....',
+        '......KMCCCCCCCCMK......'
+      ]
+    }
   };
 
   var ENEMY_ART = {
@@ -700,43 +1123,169 @@
   };
 
   var ENEMIES = {
-    murloc: { name: 'Murloc', r: 10, hp: 8, spd: 90, dmg: 5, xp: 1, col: '#6fd3c0', dark: '#1f4a45' },
-    kobold: { name: 'Kobold', r: 12, hp: 14, spd: 72, dmg: 7, xp: 1, col: '#d8a24a', dark: '#4a3316' },
-    defias: { name: 'Bandito Defias', r: 12, hp: 19, spd: 80, dmg: 8, xp: 2, col: '#c25b5b', dark: '#4a1c1c' },
-    felhound: { name: 'Felhound', r: 13, hp: 24, spd: 94, dmg: 9, xp: 2, col: '#7ceb3a', dark: '#2c5a12' },
-    infernal: { name: 'Infernal', r: 21, hp: 115, spd: 50, dmg: 16, xp: 6, col: '#ff7a3c', dark: '#5a2a10' },
-    abomination: { name: 'Abominio', r: 23, hp: 155, spd: 44, dmg: 18, xp: 7, col: '#9fd6a0', dark: '#2f4a30' },
-    warlock: { name: 'Warlock', r: 12, hp: 27, spd: 64, dmg: 6, xp: 3, col: '#b58bff', dark: '#3a2464', ranged: true },
-    lich: { name: 'Lich', r: 14, hp: 42, spd: 58, dmg: 8, xp: 4, col: '#8fd7ff', dark: '#1f3c56', ranged: true },
-    dragon: { name: 'Signore del Terrore', r: 46, hp: 1500, spd: 62, dmg: 26, xp: 140, col: '#ff4d4d', dark: '#5e1010', boss: true }
+    footman: { name: 'Fante di Roccavento', r: 11, hp: 12, spd: 96, dmg: 6, xp: 1,
+      col: '#7c8ca8', dark: '#2a3344', role: 'melee' },
+    grunt: { name: 'Grunt Orco', r: 14, hp: 34, spd: 70, dmg: 11, xp: 2,
+      col: '#8a5a2a', dark: '#3a2410', role: 'tank' },
+    sentinel: { name: 'Sentinella Elfica', r: 11, hp: 14, spd: 82, dmg: 5, xp: 2,
+      col: '#7cc6a0', dark: '#1f4a3a', ranged: true, role: 'archer' },
+    rifleman: { name: 'Fuciliere Nano', r: 11, hp: 16, spd: 74, dmg: 7, xp: 2,
+      col: '#d8a24a', dark: '#4a3316', ranged: true, role: 'gunner' },
+    druid: { name: 'Druido', r: 12, hp: 26, spd: 66, dmg: 6, xp: 3,
+      col: '#4aa826', dark: '#1c3a12', role: 'control', roots: true },
+    kirintor: { name: 'Mago di Kirin Tor', r: 11, hp: 20, spd: 62, dmg: 8, xp: 3,
+      col: '#7ca8ff', dark: '#1f2f6a', ranged: true, role: 'caster' },
+    priest: { name: 'Sacerdote della Luce', r: 11, hp: 22, spd: 62, dmg: 4, xp: 3,
+      col: '#ffe89a', dark: '#4a4020', role: 'healer', heals: true },
+    paladin: { name: 'Paladino della Mano', r: 15, hp: 62, spd: 52, dmg: 12, xp: 4,
+      col: '#c9b06a', dark: '#40381a', role: 'tank', tough: true },
+    huntress: { name: 'Cacciatrice Elfica', r: 11, hp: 15, spd: 128, dmg: 7, xp: 2,
+      col: '#a8d8b8', dark: '#20402c', role: 'runner' },
+    knight: { name: 'Cavaliere di Roccavento', r: 14, hp: 40, spd: 88, dmg: 12, xp: 3,
+      col: '#b8c4d4', dark: '#2a3444', role: 'charger', charges: true },
+    treant: { name: 'Antico Treant', r: 24, hp: 180, spd: 40, dmg: 16, xp: 6,
+      col: '#5a8a3a', dark: '#22300f', role: 'tank', tough: true },
+    elemental: { name: 'Elementale d Acqua', r: 18, hp: 70, spd: 56, dmg: 10, xp: 5,
+      col: '#6ec8ff', dark: '#1a3a5c', ranged: true, role: 'caster', splashes: true }
   };
 
-  var STAGE_TIME = 120;
+  var BOSS_LORE = {
+    maiev: { lore: 'Ti ha inseguito per diecimila anni. Non ha mai smesso.', reward: '100 frammenti, +1 lama sbloccabile' },
+    tyrande: { lore: 'La sua luce ti ha maledetto quando eri ancora un traditore.', reward: '120 frammenti, +2% critico permanente' },
+    malfurion: { lore: 'Il sogno del mondo e la tua gabbia.', reward: '120 frammenti, +8 vita massima' },
+    jaina: { lore: 'Ha affondato la sua citta per fermare il Fel.', reward: '140 frammenti, +1% armatura' },
+    thrall: { lore: 'Lo sciamano che ha spezzato il mondo per salvarlo.', reward: '140 frammenti, +3% area' },
+    varian: { lore: 'Il leone non chiede permesso, carica.', reward: '160 frammenti, +2% velocita' },
+    uther: { lore: 'La prima luce e la piu cieca.', reward: '160 frammenti, +6 vita massima' },
+    anduin: { lore: 'Il ragazzo re che cura le ferite dei tuoi nemici.', reward: '180 frammenti, rigenerazione +0.4' },
+    khadgar: { lore: 'Il guardiano che apre porte dove non dovrebbe esistere spazio.', reward: '180 frammenti, +1 proiettile' },
+    velen: { lore: 'Vede ogni tua morte prima che accada. Le ha contate tutte.', reward: '220 frammenti, +2% danno' },
+    aman: { lore: 'Il Padre del Pantheon. Il tempo e la sua mano destra.', reward: '500 frammenti, trofeo del Pantheon' }
+  };
+
+  var BOSS_ROSTER = {
+    maiev: { name: 'Maiev Shadowsong', title: 'La Custode Eterna', hp: 1300, spd: 78, dmg: 22, xp: 180,
+      art: 'maiev', col: '#b58bff', r: 26,
+      attacks: [
+        { kind: 'fan', cd: 3.4, count: 9, dmg: 16, spd: 200, col: '#b58bff' },
+        { kind: 'trap', cd: 7.5, r: 52, dmg: 10, root: 1.6, col: '#8f7ad8' },
+        { kind: 'summon', cd: 11, type: 'huntress', n: 3 }
+      ],
+      phase2: [{ kind: 'summon', type: 'huntress', n: 5 }] },
+    tyrande: { name: 'Tyrande Whisperwind', title: 'La Guerriera Notturna', hp: 1400, spd: 70, dmg: 24, xp: 200,
+      art: 'tyrande', col: '#c8e8ff', r: 26,
+      attacks: [
+        { kind: 'aimed', cd: 2.6, count: 3, dmg: 18, spd: 260, col: '#e8f4ff' },
+        { kind: 'zone', cd: 6.5, r: 78, dmg: 12, life: 4, col: '#8fd7ff' },
+        { kind: 'meteor', cd: 9, n: 4, r: 46, dmg: 26, col: '#cfe8ff' }
+      ],
+      phase2: [{ kind: 'meteor', n: 7, r: 52, dmg: 30, col: '#ffffff' }] },
+    malfurion: { name: 'Malfurion Stormrage', title: 'L Arcidruido', hp: 1600, spd: 64, dmg: 22, xp: 210,
+      art: 'malfurion', col: '#4aa826', r: 27,
+      attacks: [
+        { kind: 'trap', cd: 5.5, r: 62, dmg: 8, root: 2.2, col: '#4aa826' },
+        { kind: 'summon', cd: 9, type: 'treant', n: 2 },
+        { kind: 'zone', cd: 7, r: 90, dmg: 10, life: 5, col: '#7ceb3a', moving: true }
+      ],
+      phase2: [{ kind: 'summon', type: 'treant', n: 4 }] },
+    jaina: { name: 'Jaina Proudmoore', title: 'Figlia del Mare', hp: 1500, spd: 66, dmg: 25, xp: 215,
+      art: 'jaina', col: '#8fd7ff', r: 26,
+      attacks: [
+        { kind: 'fan', cd: 3.8, count: 12, dmg: 15, spd: 180, col: '#8fd7ff' },
+        { kind: 'aimed', cd: 2.2, count: 5, dmg: 14, spd: 300, col: '#cfe8ff' },
+        { kind: 'summon', cd: 10, type: 'elemental', n: 2 }
+      ],
+      phase2: [{ kind: 'zone', cd: 6, r: 110, dmg: 14, life: 6, col: '#a8e8ff' }] },
+    thrall: { name: 'Thrall', title: 'Lo Sciamano del Mondo', hp: 1700, spd: 68, dmg: 26, xp: 220,
+      art: 'thrall', col: '#7cc6ff', r: 27,
+      attacks: [
+        { kind: 'aimed', cd: 2.4, count: 4, dmg: 20, spd: 280, col: '#b8f0ff' },
+        { kind: 'quake', cd: 8, r: 120, dmg: 30, col: '#c9a94a' },
+        { kind: 'summon', cd: 10, type: 'huntress', n: 4 }
+      ],
+      phase2: [{ kind: 'fan', cd: 4, count: 16, dmg: 16, spd: 200, col: '#b8f0ff' }] },
+    varian: { name: 'Varian Wrynn', title: 'Il Leone di Roccavento', hp: 1800, spd: 96, dmg: 30, xp: 230,
+      art: 'varian', col: '#aab6c8', r: 28,
+      attacks: [
+        { kind: 'charge', cd: 5, dmg: 34, spd: 620 },
+        { kind: 'whirl', cd: 4.2, r: 92, dmg: 18, col: '#c8d4e4' },
+        { kind: 'shockwave', cd: 7, n: 3, dmg: 22, col: '#8fd7ff' }
+      ],
+      phase2: [{ kind: 'charge', cd: 3, dmg: 40, spd: 720 }] },
+    uther: { name: 'Uther Lightbringer', title: 'Il Primo Paladino', hp: 2000, spd: 58, dmg: 28, xp: 240,
+      art: 'uther', col: '#ffd76b', r: 28,
+      attacks: [
+        { kind: 'conse', cd: 6, r: 100, dmg: 16, col: '#ffd76b' },
+        { kind: 'hammer', cd: 4, count: 1, dmg: 30, spd: 240, col: '#ffe89a' },
+        { kind: 'heal', cd: 12, pct: 0.12 }
+      ],
+      phase2: [{ kind: 'conse', cd: 3.5, r: 130, dmg: 22, col: '#ffffff' }] },
+    anduin: { name: 'Anduin Wrynn', title: 'L Alto Re', hp: 1900, spd: 62, dmg: 24, xp: 240,
+      art: 'anduin', col: '#ffe89a', r: 27,
+      attacks: [
+        { kind: 'fan', cd: 3.6, count: 14, dmg: 16, spd: 190, col: '#ffe89a' },
+        { kind: 'summon', cd: 9, type: 'priest', n: 3 },
+        { kind: 'heal', cd: 10, pct: 0.08 }
+      ],
+      phase2: [{ kind: 'meteor', n: 8, r: 56, dmg: 28, col: '#ffffff' }] },
+    khadgar: { name: 'Khadgar', title: 'Guardiano dell Arcano', hp: 2000, spd: 60, dmg: 26, xp: 250,
+      art: 'khadgar', col: '#b58bff', r: 27,
+      attacks: [
+        { kind: 'fan', cd: 2.8, count: 16, dmg: 14, spd: 210, col: '#b58bff' },
+        { kind: 'clone', cd: 11, n: 3 },
+        { kind: 'zone', cd: 6, r: 86, dmg: 14, life: 4, col: '#d8c8ff' }
+      ],
+      phase2: [{ kind: 'fan', cd: 2, count: 24, dmg: 14, spd: 230, col: '#e8dcff' }] },
+    velen: { name: 'Profeta Velen', title: 'Il Profeta della Luce', hp: 2200, spd: 56, dmg: 26, xp: 260,
+      art: 'velen', col: '#8ff0ff', r: 28,
+      attacks: [
+        { kind: 'beam', cd: 4.5, dmg: 34, col: '#8ff0ff' },
+        { kind: 'conse', cd: 7, r: 120, dmg: 18, col: '#c8ffff' },
+        { kind: 'summon', cd: 10, type: 'paladin', n: 3 }
+      ],
+      phase2: [{ kind: 'beam', cd: 3, dmg: 42, col: '#ffffff' }] },
+    aman: { name: "Aman'Thul", title: 'Padre del Pantheon', hp: 12000, spd: 52, dmg: 40, xp: 1200,
+      art: 'aman', col: '#ffd76b', r: 40, secret: true, phases: 3,
+      attacks: [
+        { kind: 'meteor', cd: 6, n: 10, r: 64, dmg: 34, col: '#ffd76b' },
+        { kind: 'beam', cd: 5, dmg: 40, col: '#ffe89a' },
+        { kind: 'slow', cd: 9, dur: 3.5 },
+        { kind: 'summon', cd: 12, type: 'kirintor', n: 4 }
+      ],
+      phase2: [{ kind: 'fan', cd: 2.6, count: 28, dmg: 20, spd: 210, col: '#ffe89a' },
+        { kind: 'quake', cd: 7, r: 150, dmg: 46, col: '#ffd76b' }],
+      phase3: [{ kind: 'slow', cd: 6, dur: 4 },
+        { kind: 'meteor', cd: 4, n: 14, r: 56, dmg: 40, col: '#ffffff' }] }
+  };
+
+  var BOSS_ORDER = ['maiev', 'tyrande', 'malfurion', 'jaina', 'thrall', 'varian',
+    'uther', 'anduin', 'khadgar', 'velen'];
+
   var STAGES = [
     {
       name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#33241b', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: 'rgba(226,180,110,0.045)',
       tileDim: 'rgba(190,140,80,0.022)', accent: 'rgba(255,170,80,0.55)',
-      pool: ['kobold', 'murloc', 'defias']
+      pool: ['footman', 'footman', 'rifleman']
     },
     {
       name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#1c2a17', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: 'rgba(150,240,120,0.045)',
       tileDim: 'rgba(110,200,90,0.022)', accent: 'rgba(124,235,58,0.55)',
-      pool: ['felhound', 'kobold', 'defias', 'warlock']
+      pool: ['grunt', 'sentinel', 'huntress', 'knight']
     },
     {
       name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#1a2431', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: 'rgba(150,210,255,0.05)',
       tileDim: 'rgba(110,170,230,0.024)', accent: 'rgba(160,220,255,0.55)',
-      pool: ['lich', 'felhound', 'infernal', 'warlock']
+      pool: ['huntress', 'elemental', 'kirintor', 'treant']
     },
     {
       name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#1f1629', 'propDark': '#332347', 'propLight': '#4a3266', tile: 'rgba(180,130,255,0.05)',
       tileDim: 'rgba(140,100,220,0.024)', accent: 'rgba(190,130,255,0.55)',
-      pool: ['abomination', 'infernal', 'lich', 'warlock', 'felhound']
+      pool: ['knight', 'paladin', 'elemental', 'kirintor', 'treant']
     },
     {
       name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#12252a', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: 'rgba(120,220,210,0.045)',
       tileDim: 'rgba(90,180,175,0.022)', accent: 'rgba(120,230,210,0.55)',
-      pool: ['murloc', 'warlock', 'lich', 'abomination']
+      pool: ['druid', 'kirintor', 'priest', 'paladin', 'elemental']
     }
   ];
   (function () {
@@ -854,6 +1403,7 @@
   var deaths = [];
   var enemies = [], proj = [], eproj = [], rings = [], zones = [], pulses = [];
   var bolts = [], gems = [], parts = [], dmgNumbers = [];
+  var telegraphs = [];
   var joystick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
   var keys = {};
 
@@ -883,32 +1433,47 @@
   ];
 
   var RACK = {
-    glaive: { name: 'Warglaive del Traditore', ability: 'glaive', icon: 'wglaive', hp: 160, speed: 166, cost: 0,
+    glaive: { name: 'Warglaive di Azzinoth', rarity: 'legendary', ability: 'glaive', icon: 'wglaive',
+      hp: 160, speed: 166, cost: 0,
       sig: { crit: 0.04 }, sigText: '+4% critico',
       desc: 'Lame che inseguono e tornano: equilibrato, perdona gli errori.' },
-    chaos: { name: 'Spada del Caos', ability: 'whirlwind', icon: 'wchaos', hp: 200, speed: 152, cost: 0,
+    chaos: { name: 'Ashbringer Corrotta', rarity: 'epic', ability: 'whirlwind', icon: 'wchaos',
+      hp: 200, speed: 152, cost: 0,
       sig: { critMul: 0.25 }, sigText: 'critici +25% danno',
       desc: 'Turbine attorno a te. Tanta vita, poco raggio: devi stargli addosso.' },
-    flame: { name: 'Bastone della Fiamma', ability: 'fireball', icon: 'wflame', hp: 145, speed: 174, cost: 120,
+    flame: { name: 'Bastone Illusorio', rarity: 'rare', ability: 'fireball', icon: 'wflame',
+      hp: 145, speed: 174, cost: 120,
       sig: { area: 0.12 }, sigText: '+12% area',
       desc: 'Orbe che esplode. Il piu veloce, ma fragile: vivi a distanza.' },
-    moon: { name: 'Luna Argentea', ability: 'holynova', icon: 'wmoon', hp: 156, speed: 164, cost: 160,
+    moon: { name: 'Mazza Consunta', rarity: 'poor', ability: 'holynova', icon: 'wmoon',
+      hp: 156, speed: 164, cost: 160,
       sig: { area: 0.10, crit: 0.02 }, sigText: '+10% area, +2% critico',
       desc: 'Ondate che si espandono: pulisci i gruppi senza mirare.' },
-    void: { name: 'Tomo del Vuoto', ability: 'chain', icon: 'wvoid', hp: 150, speed: 160, cost: 200,
+    void: { name: 'Tomo dell Apprendista', rarity: 'uncommon', ability: 'chain', icon: 'wvoid',
+      hp: 150, speed: 160, cost: 200,
       sig: { chain: 1 }, sigText: '+1 salto del fulmine',
       desc: 'Fulmini che saltano di nemico in nemico: forte contro le orde.' },
-    soul: { name: 'Falce dell Anima', ability: 'shadow', icon: 'wsoul', hp: 150, speed: 170, cost: 200,
+    soul: { name: 'Falce del Disfatore', rarity: 'epic', ability: 'shadow', icon: 'wsoul',
+      hp: 150, speed: 170, cost: 200,
       sig: { pierce: 1 }, sigText: '+1 perforazione',
       desc: 'Dardi perforanti a lunga gittata: colpisci intere file.' },
-    light: { name: 'Martello della Luce', ability: 'conse', icon: 'wlight', hp: 172, speed: 158, cost: 180,
+    light: { name: 'Sulfuras', rarity: 'legendary', ability: 'conse', icon: 'wlight',
+      hp: 172, speed: 158, cost: 180,
       sig: { zone: 0.20 }, sigText: '+20% raggio consacrato',
       desc: 'Terra consacrata sotto i piedi: chi resta vicino brucia. Lento, punisce le orde.' }
   };
   var RACK_ORDER = ['glaive', 'chaos', 'flame', 'moon', 'void', 'soul', 'light'];
+  var RARITY = {
+    poor: { label: 'SCADENTE', col: '#8c99b8' },
+    uncommon: { label: 'NON COMUNE', col: '#7ceb3a' },
+    rare: { label: 'RARO', col: '#7cc6ff' },
+    epic: { label: 'EPICO', col: '#b58bff' },
+    legendary: { label: 'LEGGENDARIO', col: '#ffa53c' }
+  };
   var ARM_MAX = 10;
   var SAVE_VERSION = 2;
-  var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
+  var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
+    pick: 'glaive', bestiary: {} };
   var saveBroken = false;
 
   function clampInt(v, lo, hi) {
@@ -918,7 +1483,8 @@
   }
 
   function sanitizeMeta(raw) {
-    var out = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' };
+    var out = { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 },
+      pick: 'glaive', bestiary: {} };
     if (!raw || typeof raw !== 'object') { return out; }
     out.shards = clampInt(raw.shards, 0, 99999999);
     out.weapon = clampInt(raw.weapon, 0, ARM_MAX);
@@ -935,6 +1501,14 @@
     out.unlocked.glaive = 1;
     out.unlocked.chaos = 1;
     if (raw.pick && RACK[raw.pick] && out.unlocked[raw.pick]) { out.pick = raw.pick; }
+    if (raw.bestiary && typeof raw.bestiary === 'object') {
+      for (var bid in BOSS_ROSTER) {
+        var b = raw.bestiary[bid];
+        if (b && typeof b === 'object') {
+          out.bestiary[bid] = { seen: clampInt(b.seen, 0, 9999), wins: clampInt(b.wins, 0, 9999) };
+        }
+      }
+    }
     return out;
   }
 
@@ -967,7 +1541,8 @@
 
   function serializeMeta() {
     var out = { v: SAVE_VERSION, shards: meta.shards, weapon: meta.weapon, armor: meta.armor,
-      talents: meta.talents, unlocked: meta.unlocked, pick: meta.pick };
+      talents: meta.talents, unlocked: meta.unlocked, pick: meta.pick,
+      bestiary: meta.bestiary || {} };
     return out;
   }
 
@@ -1007,6 +1582,7 @@
     meta.talents = clean.talents;
     meta.unlocked = clean.unlocked;
     meta.pick = clean.pick;
+    meta.bestiary = clean.bestiary || {};
     if (data && typeof data.best === 'number' && isFinite(data.best)) {
       best = Math.max(0, Math.round(data.best));
       try { localStorage.setItem('azeroth.best.v1', String(best)); } catch (e) {}
@@ -1184,12 +1760,22 @@
     S.shake = 0;
     S.spawnCd = 0.6;
     S.bossIdx = 0;
-    S.nextBossAt = 240;
+    S.nextBossAt = 200;
+    S.champion = null;
+    S.bossIntro = null;
+    S.bossQueue = [];
+    var bpool = BOSS_ORDER.slice();
+    for (var bi2 = bpool.length - 1; bi2 > 0; bi2--) {
+      var bj = Math.floor(Math.random() * (bi2 + 1));
+      var bt2 = bpool[bi2]; bpool[bi2] = bpool[bj]; bpool[bj] = bt2;
+    }
+    var bcount = S.runMode === 'endless' ? 8 : 3;
+    for (var bk = 0; bk < bcount && bk < bpool.length; bk++) { S.bossQueue.push(bpool[bk]); }
     S.stage = 0;
     S.stageBanner = 2.6;
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = [];
-    pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = [];
+    pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = [];
     hideEl($station);
     hideEl($over);
     hideEl($levelup);
@@ -1318,6 +1904,12 @@
     if (!e.boss && Math.random() < 0.012) {
       gems.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), val: 0, heal: 12, vx: rand(-30, 30), vy: rand(-30, 30), t: 0 });
     }
+    if (e.boss && e.champion) {
+      var rec = meta.bestiary[e.champion] || { seen: 1, wins: 0 };
+      rec.wins = (rec.wins || 0) + 1;
+      meta.bestiary[e.champion] = rec;
+      saveMeta();
+    }
     if (e.boss) {
       S.hitstop = 0.11;
       S.shake = 20;
@@ -1385,6 +1977,168 @@
     if (S.pendingLevels > 0 && S.mode === 'play') { openLevelUp(); }
   }
 
+  function spawnChampion(id, x, y) {
+    var def = BOSS_ROSTER[id];
+    if (!def) { return null; }
+    var hpMul = 1 + S.bossIdx * 0.55;
+    var e = {
+      type: 'champion', champion: id, def: def, art: def.art,
+      x: x, y: y, r: def.r, hp: def.hp * hpMul, maxHp: def.hp * hpMul,
+      spd: def.spd, dmg: def.dmg, xp: def.xp, col: def.col, dark: '#1a1226',
+      boss: true, ranged: false, flash: 0, dead: false, wob: rand(0, TAU),
+      phase: 1, name: def.name, title: def.title, cd: [], tele: 0.9
+    };
+    for (var i = 0; i < def.attacks.length; i++) {
+      e.cd.push(1.2 + i * 0.9);
+    }
+    enemies.push(e);
+    S.bossIdx++;
+    S.bossIntro = { name: def.name, title: def.title, t: 3.2, art: def.art };
+    S.shake = 12;
+    sfx.boss();
+    if (!meta.bestiary[id]) { meta.bestiary[id] = { seen: 1, wins: 0 }; } else { meta.bestiary[id].seen = (meta.bestiary[id].seen || 0) + 1; }
+    saveMeta();
+    return e;
+  }
+
+  function bossTelegraph(kind, x, y, r, delay, dmg, extra) {
+    telegraphs.push({
+      kind: kind, x: x, y: y, r: r, life: delay, max: delay, dmg: dmg,
+      col: (extra && extra.col) || '#ff7a4d', root: (extra && extra.root) || 0,
+      slow: (extra && extra.slow) || 0
+    });
+  }
+
+  function resolveTelegraph(tg) {
+    if (tg.kind === 'circle') {
+      var d = Math.sqrt(len2(P.x - tg.x, P.y - tg.y));
+      if (d < tg.r) { hurtPlayer(tg.dmg); }
+      addParticle(tg.x, tg.y, tg.col, 180, 10);
+      if (tg.root > 0 && d < tg.r) { P.rootT = Math.max(P.rootT || 0, tg.root); }
+      if (tg.slow > 0 && d < tg.r * 1.6) { P.slowT = Math.max(P.slowT || 0, tg.slow); }
+    } else if (tg.kind === 'line') {
+      var t = tg.a;
+      var along = (P.x - tg.x) * Math.cos(t) + (P.y - tg.y) * Math.sin(t);
+      var side = Math.abs(-(P.x - tg.x) * Math.sin(t) + (P.y - tg.y) * Math.cos(t));
+      if (along > 0 && along < tg.r && side < 18) { hurtPlayer(tg.dmg); }
+      addParticle(tg.x + Math.cos(t) * 60, tg.y + Math.sin(t) * 60, tg.col, 200, 8);
+    }
+  }
+
+  function fireBossAttack(e, atk) {
+    var dx = P.x - e.x, dy = P.y - e.y;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ang = Math.atan2(dy, dx);
+    var i, a;
+    if (atk.kind === 'fan') {
+      for (i = 0; i < atk.count; i++) {
+        a = (i / atk.count) * TAU + S.t * 0.4;
+        eproj.push({ x: e.x, y: e.y, vx: Math.cos(a) * atk.spd, vy: Math.sin(a) * atk.spd,
+          r: 7, dmg: atk.dmg, life: 3.4, col: atk.col });
+      }
+    } else if (atk.kind === 'aimed' || atk.kind === 'hammer') {
+      for (i = 0; i < atk.count; i++) {
+        a = ang + (i - (atk.count - 1) / 2) * 0.18;
+        eproj.push({ x: e.x, y: e.y, vx: Math.cos(a) * atk.spd, vy: Math.sin(a) * atk.spd,
+          r: 7, dmg: atk.dmg, life: 3.6, col: atk.col });
+      }
+    } else if (atk.kind === 'zone' || atk.kind === 'conse') {
+      zones.push({ x: atk.follow ? e.x : P.x, y: atk.follow ? e.y : P.y, r: atk.r,
+        life: atk.life || 4, maxLife: atk.life || 4, tick: 0, dmg: atk.dmg * 0.5,
+        col: atk.col, enemyZone: true, follow: e });
+    } else if (atk.kind === 'trap') {
+      bossTelegraph('circle', P.x, P.y, atk.r, 1.1, atk.dmg, { col: atk.col, root: atk.root });
+    } else if (atk.kind === 'meteor') {
+      for (i = 0; i < atk.n; i++) {
+        a = rand(0, TAU);
+        var rr = rand(60, 190);
+        bossTelegraph('circle', P.x + Math.cos(a) * rr, P.y + Math.sin(a) * rr, atk.r,
+          0.8 + i * 0.12, atk.dmg, { col: atk.col });
+      }
+    } else if (atk.kind === 'beam') {
+      bossTelegraph('line', e.x, e.y, 620, 0.9, atk.dmg, { col: atk.col });
+      telegraphs[telegraphs.length - 1].a = ang;
+    } else if (atk.kind === 'quake') {
+      bossTelegraph('circle', e.x, e.y, atk.r, 1.0, atk.dmg, { col: atk.col });
+    } else if (atk.kind === 'whirl') {
+      zones.push({ x: e.x, y: e.y, r: atk.r, life: 1.6, maxLife: 1.6, tick: 0,
+        dmg: atk.dmg * 0.6, col: atk.col, enemyZone: true, follow: e });
+    } else if (atk.kind === 'shockwave') {
+      for (i = 0; i < atk.n; i++) {
+        a = ang + rand(-0.7, 0.7);
+        eproj.push({ x: e.x, y: e.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240,
+          r: 10, dmg: atk.dmg, life: 2.6, col: atk.col });
+      }
+    } else if (atk.kind === 'summon') {
+      for (i = 0; i < atk.n; i++) {
+        a = rand(0, TAU);
+        spawnEnemyAt(e.x + Math.cos(a) * 60, e.y + Math.sin(a) * 60, atk.type, 1 + S.bossIdx * 0.2);
+      }
+    } else if (atk.kind === 'clone') {
+      for (i = 0; i < atk.n; i++) {
+        var c = spawnEnemyAt(e.x + rand(-50, 50), e.y + rand(-50, 50), 'kirintor', 2);
+        if (c) { c.r *= 1.3; c.spd *= 1.1; }
+      }
+    } else if (atk.kind === 'heal') {
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * atk.pct);
+      addParticle(e.x, e.y, '#7ceb3a', 120, 12);
+    } else if (atk.kind === 'charge') {
+      e.chargeT = 0.55;
+      e.chargeVx = (dx / d) * atk.spd;
+      e.chargeVy = (dy / d) * atk.spd;
+      e.chargeDmg = atk.dmg;
+    } else if (atk.kind === 'slow') {
+      P.slowT = Math.max(P.slowT || 0, atk.dur);
+      addParticle(P.x, P.y, '#ffd76b', 140, 10);
+    }
+  }
+
+  function updateChampion(e, dt, dx, dy, d) {
+    if (e.tele > 0) { e.tele -= dt; }
+    var ratio = e.hp / e.maxHp;
+    var newPhase = 1;
+    var def = e.def;
+    if (def.phases === 3) { newPhase = ratio < 0.33 ? 3 : (ratio < 0.66 ? 2 : 1); }
+    else { newPhase = ratio < 0.5 ? 2 : 1; }
+    if (newPhase !== e.phase) {
+      e.phase = newPhase;
+      S.bossIntro = { name: def.name, title: (newPhase >= 3 ? 'FASE FINALE' : 'FASE ' + newPhase), t: 2.4, art: def.art };
+      S.shake = 14;
+      S.flash = 0.3;
+      S.flashCol = def.col;
+      for (var k = 0; k < 12; k++) {
+        var a2 = rand(0, TAU);
+        eproj.push({ x: e.x, y: e.y, vx: Math.cos(a2) * 170, vy: Math.sin(a2) * 170,
+          r: 8, dmg: e.dmg, life: 2.2, col: def.col });
+      }
+    }
+
+    if (e.chargeT > 0) {
+      e.chargeT -= dt;
+      e.x += e.chargeVx * dt;
+      e.y += e.chargeVy * dt;
+      if (d < e.r + 22) { hurtPlayer(e.chargeDmg); e.chargeT = 0; }
+      return;
+    }
+
+    var wantDist = e.ranged ? 240 : e.r + 40;
+    if (d > wantDist + 30) { e.x += (dx / d) * e.spd * dt; e.y += (dy / d) * e.spd * dt; }
+    else if (d < wantDist - 40) { e.x -= (dx / d) * e.spd * 0.6 * dt; e.y -= (dy / d) * e.spd * 0.6 * dt; }
+
+    var list = def.attacks.slice();
+    if (e.phase === 2 && def.phase2) { list = list.concat(def.phase2); }
+    if (e.phase === 3 && def.phase3) { list = list.concat(def.phase3); }
+    for (var i = 0; i < list.length; i++) {
+      e.cd[i] = (e.cd[i] || 0) - dt;
+      if (e.cd[i] <= 0 && e.tele <= 0) {
+        var atk = list[i];
+        e.cd[i] = atk.cd * (0.75 + Math.random() * 0.4) * (e.phase >= 2 ? 0.8 : 1);
+        e.tele = 0.5;
+        fireBossAttack(e, atk);
+      }
+    }
+  }
+
   function spawnEnemyAt(x, y, typeKey, hpMul) {
     var tdef = ENEMIES[typeKey];
     if (!tdef.boss && enemies.length >= 280) { return null; }
@@ -1392,7 +2146,7 @@
       type: typeKey,
       x: x, y: y, r: tdef.r,
       hp: tdef.hp * hpMul, maxHp: tdef.hp * hpMul,
-      spd: tdef.spd, dmg: tdef.dmg, xp: tdef.xp,
+      spd: tdef.spd, dmg: Math.round(tdef.dmg * MOB_DMG), xp: tdef.xp,
       col: tdef.col, dark: tdef.dark,
       ranged: !!tdef.ranged, boss: !!tdef.boss,
       art: typeKey === 'dragon' ? 'boss' : typeKey,
@@ -1443,9 +2197,10 @@
         if (ENEMIES[kind].ranged) {
           var casters = 0;
           for (var c = 0; c < enemies.length; c++) {
-            if (ENEMIES[enemies[c].type].ranged && !enemies[c].dead) { casters++; }
+            var et = ENEMIES[enemies[c].type];
+            if (et && et.ranged && !enemies[c].dead) { casters++; }
           }
-          if (casters >= 3) { kind = 'kobold'; }
+          if (casters >= 3) { kind = 'footman'; }
         }
         spawnEnemyAt(p.x, p.y, kind, hpMul);
       }
@@ -1453,12 +2208,15 @@
     }
     if (S.t >= S.nextBossAt) {
       var bp = spawnPoint();
-      spawnEnemyAt(bp.x, bp.y, 'dragon', 1);
-      S.shake = 14;
-      S.zoomT = 1.9;
-      sfx.boss();
-      S.bossIdx++;
-      S.nextBossAt += 240;
+      var q = S.bossQueue || [];
+      var nextId = q.shift();
+      if (!nextId || nextId === S.champion) {
+        nextId = BOSS_ORDER[Math.floor(Math.random() * BOSS_ORDER.length)];
+      }
+      S.champion = nextId;
+      spawnChampion(nextId, bp.x, bp.y);
+      S.zoomT = 1.85;
+      S.nextBossAt += 200;
     }
   }
 
@@ -1560,8 +2318,11 @@
     if (ml > 1) { mx /= ml; my /= ml; }
     P.moving = ml > 0.05;
     if (mx) { P.face = mx > 0 ? 1 : -1; }
-    P.x += mx * P.speed * dt;
-    P.y += my * P.speed * dt;
+    var pspd = P.speed;
+    if (P.slowT > 0) { pspd *= 0.55; }
+    if (P.rootT > 0) { pspd *= 0.15; }
+    P.x += mx * pspd * dt;
+    P.y += my * pspd * dt;
     if (P.invuln > 0) { P.invuln -= dt; }
     if (P.regen > 0 && P.hp < P.maxHp) {
       P.hp = Math.min(P.maxHp, P.hp + P.regen * dt);
@@ -1583,6 +2344,11 @@
         continue;
       }
 
+      if (e.type === 'champion') {
+        updateChampion(e, dt, dx, dy, d);
+        continue;
+      }
+
       if (e.ranged) {
         if (d > 360) { e.x += (dx / d) * e.spd * dt; e.y += (dy / d) * e.spd * dt; }
         else if (d < 260) { e.x -= (dx / d) * e.spd * dt; e.y -= (dy / d) * e.spd * dt; }
@@ -1595,7 +2361,7 @@
       } else {
         e.wob += dt * 2;
         var speed = e.spd * (1 + Math.min(0.18, S.t / 2400));
-        if (e.type === 'defias') {
+        if (e.type === 'knight') {
           if (e.charging > 0) {
             e.charging -= dt;
             e.x += Math.cos(e.chargeAng) * speed * 3.1 * dt;
@@ -1633,7 +2399,7 @@
           e.minionCd = 6;
           for (var k = 0; k < 3 && enemies.length < 260; k++) {
             var ang = Math.random() * TAU;
-            spawnEnemyAt(e.x + Math.cos(ang) * 40, e.y + Math.sin(ang) * 40, 'felhound', 1 + S.t / 200);
+            spawnEnemyAt(e.x + Math.cos(ang) * 40, e.y + Math.sin(ang) * 40, 'huntress', 1 + S.t / 200);
           }
         }
       }
@@ -1787,6 +2553,17 @@
 
   function updateFx(dt) {
     updateDeaths(dt);
+    for (var tgI = telegraphs.length - 1; tgI >= 0; tgI--) {
+      var tg = telegraphs[tgI];
+      tg.life -= dt;
+      if (tg.life <= 0) {
+        resolveTelegraph(tg);
+        telegraphs.splice(tgI, 1);
+      }
+    }
+    if (P.rootT > 0) { P.rootT -= dt; }
+    if (P.slowT > 0) { P.slowT -= dt; }
+    if (S.bossIntro && S.bossIntro.t > 0) { S.bossIntro.t -= dt; }
     var i;
     for (i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
@@ -2007,6 +2784,13 @@
   var enemyWhite = {};
 
   function buildEnemyArt() {
+    for (var bk in BOSS_ART) {
+      var ba = BOSS_ART[bk];
+      if (ba && !ENEMY_ART[bk]) {
+        ba.scale = ba.scale || 1;
+        ENEMY_ART[bk] = ba;
+      }
+    }
     for (var key in ENEMY_ART) {
       var a = ENEMY_ART[key];
       var c = document.createElement('canvas');
@@ -2202,25 +2986,17 @@
     var stn = STAGES[S.stage].name;
     pxText(stn, Math.round(AW / 2 - textW(stn) / 2), AH - 9, STAGES[S.stage].accentName || '#b9a6f0');
 
-    if (S.stageBanner > 0) {
+    if (S.stageBanner > 0 && !(S.bossIntro && S.bossIntro.t > 0)) {
       g2.globalAlpha = Math.min(1, S.stageBanner / 0.7);
       pxText(stn, Math.round(AW / 2 - textW(stn, 2) / 2), Math.round(AH / 2) - 34, '#ffffff', 2);
       g2.globalAlpha = 1;
     }
 
+    var shownBoss = null;
     for (var b = 0; b < enemies.length; b++) {
-      if (enemies[b].boss && !enemies[b].dead) {
-        var bw = Math.min(AW - 40, 90);
-        var bx = Math.round((AW - bw) / 2);
-        g2.fillStyle = '#180a12';
-        g2.fillRect(bx, 22, bw, 3);
-        g2.fillStyle = '#ff3b3b';
-        g2.fillRect(bx, 22, Math.round(bw * clamp(enemies[b].hp / enemies[b].maxHp, 0, 1)), 3);
-        var bt = enemies[b].title || 'BOSS';
-        pxText(bt, Math.round(AW / 2 - textW(bt) / 2), 12, '#ffb3b3');
-        break;
-      }
+      if (enemies[b].boss && !enemies[b].dead) { shownBoss = enemies[b]; break; }
     }
+    if (shownBoss) { drawChampionBar(shownBoss); }
 
     var ico = 15;
     var gap = 2;
@@ -2249,6 +3025,44 @@
       g2.fillStyle = '#8fd7ff';
       g2.fillRect(ix, iy + ico + 1, Math.round(ico * (P.pass[tk] / PASSIVES[tk].max)), 2);
       ix += ico + gap;
+    }
+  }
+
+  function drawChampionBar(e) {
+    var ratio = clamp(e.hp / e.maxHp, 0, 1);
+    var bw = Math.min(AW - 46, 96);
+    var bx = Math.round((AW - bw) / 2) + 4;
+    var by = 20;
+    var art = enemyCanvas[e.art];
+    if (art) {
+      var a = ENEMY_ART[e.art];
+      g2.fillStyle = 'rgba(8,6,16,0.82)';
+      g2.fillRect(bx - 22, by - 3, 20, 26);
+      g2.drawImage(art, bx - 21, by - 3, 18, 24);
+      g2.strokeStyle = 'rgba(255,215,107,0.5)';
+      g2.lineWidth = 1;
+      g2.strokeRect(bx - 21.5, by - 3.5, 19, 25);
+    }
+
+    var name = e.name ? e.name.toUpperCase() : 'CAMPIONE';
+    pxText(name, bx + 1, by - 9, '#ffe066');
+
+    g2.fillStyle = '#180a12';
+    g2.fillRect(bx, by, bw, 5);
+    g2.fillStyle = ratio < 0.25 ? '#ff5a3c' : '#ff3b6b';
+    g2.fillRect(bx, by, Math.round(bw * ratio), 5);
+    g2.fillStyle = 'rgba(255,255,255,0.20)';
+    g2.fillRect(bx, by, Math.round(bw * ratio), 2);
+
+    var phases = e.def && e.def.phases === 3 ? 3 : 2;
+    for (var i = 1; i < phases; i++) {
+      var notch = Math.round(bw * (1 - i / phases));
+      g2.fillStyle = 'rgba(8,6,16,0.9)';
+      g2.fillRect(bx + notch, by - 1, 1, 7);
+    }
+    for (var ph = 1; ph <= phases; ph++) {
+      g2.fillStyle = e.phase >= ph ? '#ffd76b' : 'rgba(255,215,107,0.22)';
+      g2.fillRect(bx + Math.round(bw * (ph - 1) / phases) + 1, by + 6, 3, 2);
     }
   }
 
@@ -2624,6 +3438,23 @@
       g2.globalAlpha = 1;
     }
 
+    if (S.bossIntro && S.bossIntro.t > 0) {
+      var bi = S.bossIntro;
+      var bAlpha = Math.min(1, bi.t / 0.6);
+      var by3 = 38;
+      g2.globalAlpha = bAlpha * 0.82;
+      g2.fillStyle = 'rgba(8,6,16,0.92)';
+      g2.fillRect(0, by3 - 5, AW, 28);
+      g2.fillStyle = 'rgba(255,215,107,0.85)';
+      g2.fillRect(0, by3 - 5, AW, 1);
+      g2.fillRect(0, by3 + 22, AW, 1);
+      g2.globalAlpha = 1;
+      var bName = bi.name.toUpperCase();
+      var bTitle = bi.title.toUpperCase();
+      pxText(bName, Math.round(AW / 2 - textW(bName, 1) / 2), by3 + 1, '#ffe066');
+      pxText(bTitle, Math.round(AW / 2 - textW(bTitle, 1) / 2), by3 + 11, '#9aa8c8');
+    }
+
     if (S.paused && S.mode === 'play') {
       g2.fillStyle = 'rgba(6,8,16,0.72)';
       g2.fillRect(0, 0, AW, AH);
@@ -2882,7 +3713,10 @@
 
     var txt = document.createElement('div');
     txt.className = 'shop-txt';
-    txt.innerHTML = '<b>' + rw.name + '</b><span>' + rw.desc +
+    var rar = RARITY[rw.rarity] || RARITY.poor;
+    row.className = (equipped ? 'shop-row on' : 'shop-row') + ' rar-' + (rw.rarity || 'poor');
+    txt.innerHTML = '<b style="color:' + rar.col + '">' + rw.name + '</b>' +
+      '<span><em style="color:' + rar.col + '">' + rar.label + '</em> · ' + rw.desc +
       (rw.sigText ? ' <em>' + rw.sigText + '</em>' : '') +
       ' <em>' + rw.hp + ' vita · ' + rw.speed + ' vel.</em></span>';
     row.appendChild(txt);
@@ -2941,6 +3775,9 @@
     { id: 'fountain', icon: 'vitality', name: 'MOONWELL', kind: 'fountain',
       sub: 'L acqua lunare ricorda ogni caduta: qui compri i talenti che restano per sempre.',
       x: 220, y: 470, ax: 220, ay: 528, npc: null, talk: '' },
+    { id: 'codex', icon: 'shadow', name: 'CAMPIONI DI AZEROTH', kind: 'codex',
+      sub: 'Il libro delle tue caccie: chi hai visto, chi hai piegato, cosa ti resta da abbattere.',
+      x: 306, y: 604, ax: 306, ay: 664, npc: null, talk: '' },
     { id: 'gate', icon: 'glaive', name: 'PORTALE DEL FEL', kind: 'gate', gate: true,
       sub: 'Oltre il varco scegli la modalita e parti per Azeroth.',
       x: 220, y: 742, ax: 220, ay: 656, npc: null, talk: '' }
@@ -2968,6 +3805,7 @@
     { x: 100, y: 250, w: 62, h: 32 },
     { x: 220, y: 454, w: 94, h: 44 },
     { x: 220, y: 728, w: 114, h: 30 },
+    { x: 306, y: 604, w: 58, h: 28 },
     { x: 220, y: 148, w: 50, h: 26 },
     { x: 66, y: 564, w: 26, h: 20 }, { x: 98, y: 580, w: 24, h: 18 },
     { x: 384, y: 568, w: 24, h: 20 }, { x: 408, y: 550, w: 24, h: 20 },
@@ -3752,6 +4590,36 @@
     g2.fillRect(x - 18, y - 20, 36, 2);
   }
 
+  function drawHubCodex(x, y) {
+    g2.fillStyle = 'rgba(6,5,12,0.42)';
+    g2.beginPath(); g2.arc(x, y + 6, 30, 0, TAU); g2.fill();
+
+    g2.fillStyle = '#2b3350';
+    g2.fillRect(x - 24, y + 2, 48, 12);
+    g2.fillStyle = '#3c4668';
+    g2.fillRect(x - 20, y - 4, 40, 8);
+    g2.fillStyle = '#4d5980';
+    g2.fillRect(x - 16, y - 8, 32, 5);
+
+    g2.fillStyle = '#8f7ad8';
+    g2.fillRect(x - 13, y - 26, 26, 18);
+    g2.fillStyle = '#b58bff';
+    g2.fillRect(x - 11, y - 24, 22, 14);
+    g2.fillStyle = '#2a1f45';
+    g2.fillRect(x - 10, y - 22, 20, 10);
+
+    var pulse = 0.5 + 0.5 * Math.sin(hubT * 2.4);
+    g2.globalAlpha = 0.35 + pulse * 0.5;
+    g2.fillStyle = '#e6d7ff';
+    g2.fillRect(x - 7, y - 20, 14, 1);
+    g2.fillRect(x - 5, y - 18, 10, 1);
+    g2.fillRect(x - 6, y - 16, 12, 1);
+    g2.globalAlpha = 1;
+
+    g2.fillStyle = 'rgba(181,139,255,0.18)';
+    g2.fillRect(x - 20, y + 14, 40, 2);
+  }
+
   function hubDrawProp(d) {
     var x = d.x - HUB.cx, y = d.y - HUB.cy;
     if (x < -140 || y < -170 || x > W + 140 || y > H + 140) { return; }
@@ -3772,6 +4640,7 @@
       case 'trophy': drawHubTrophy(x, y); break;
       case 'vine': drawHubVine(x, y); break;
       case 'rug': drawHubRug(x, y); break;
+      case 'codex': drawHubCodex(x, y); break;
       default: break;
     }
   }
@@ -4040,6 +4909,23 @@
       $stBody.appendChild(stStat('Talenti comprati', talentCount() + ' / ' + talentMax()));
       $stBody.appendChild(stStat('Record', fmtTime(best)));
       $stBody.appendChild(stNote('Frammenti: <b>' + meta.shards + '</b>. Li guadagni uccidendo e sopravvivendo, li spendi qui.'));
+    } else if (id === 'codex') {
+      var beaten = 0;
+      var total = 0;
+      for (var cid in BOSS_ROSTER) {
+        total++;
+        var brec = meta.bestiary[cid];
+        if (brec && brec.wins > 0) { beaten++; }
+      }
+      $stBody.appendChild(stSection('CAMPIONI DI AZEROTH · ' + beaten + ' / ' + total + ' SCONFITTI'));
+      for (var bi = 0; bi < BOSS_ORDER.length; bi++) {
+        $stBody.appendChild(codexRow(BOSS_ORDER[bi]));
+      }
+      if (BOSS_ROSTER.aman) {
+        $stBody.appendChild(stSection('SEGRETO · IL PANTHEON'));
+        $stBody.appendChild(codexRow('aman'));
+      }
+      $stBody.appendChild(stNote('Vinci la storia per sbloccare nuovi campioni. Ogni campione sconfitto resta scritto qui per sempre.'));
     } else if (id === 'gate') {
       $stBody.appendChild(stSection('SCEGLI LA MODALITA'));
       var modes = document.createElement('div');
@@ -4067,6 +4953,45 @@
       $stBody.appendChild(stStat('Vita', rk2.hp + metaMods().hp));
       $stBody.appendChild(stStat('Frammenti', String(meta.shards)));
     }
+  }
+
+  function codexRow(id) {
+    var def = BOSS_ROSTER[id];
+    var rec = meta.bestiary[id] || { seen: 0, wins: 0 };
+    var known = rec.wins > 0;
+    var seen = rec.seen > 0;
+    var lore = BOSS_LORE[id] || { lore: '', reward: '' };
+
+    var row = document.createElement('div');
+    row.className = 'shop-row boss-row' + (known ? ' on' : '');
+
+    var art = BOSS_ART[id];
+    var src = enemyCanvas[id];
+    if (art && src) {
+      var pc = document.createElement('canvas');
+      pc.width = art.w;
+      pc.height = art.h;
+      var pctx = pc.getContext('2d');
+      if (pctx) {
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(src, 0, 0);
+      }
+      pc.className = seen ? 'boss-port' : 'boss-port unknown';
+      row.appendChild(pc);
+    }
+
+    var txt = document.createElement('div');
+    txt.className = 'shop-txt';
+    var status = known
+      ? '<em style="color:#7ceb3a">SCONFITTO x' + rec.wins + '</em>'
+      : (seen ? '<em style="color:#ffb340">INCONTRATO</em>' : '<em style="color:#8c99b8">MAI AFFRONTATO</em>');
+    txt.innerHTML = '<b style="color:' + (known ? '#ffe066' : '#c8d2e8') + '">' +
+      (seen ? def.name : '? ? ?') + '</b>' +
+      '<span>' + (seen ? def.title + ' · ' + lore.lore : 'Una sagoma che non hai ancora visto.') +
+      ' ' + status + '</span>' +
+      '<span><em style="color:#8fd7ff">' + (known ? lore.reward : 'ricompensa nascosta') + '</em></span>';
+    row.appendChild(txt);
+    return row;
   }
 
   function talentCount() {
@@ -4208,6 +5133,15 @@
         return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
       },
       enemies: function () { return enemies; },
+      bossRoster: BOSS_ROSTER,
+      bossOrder: BOSS_ORDER,
+      spawnChampion: function (id) {
+        var e = spawnChampion(id, P.x + 120, P.y);
+        return e;
+      },
+      telegraphs: function () { return telegraphs; },
+      hurtEnemy: function (e, d) { damageEnemy(e, d || 0, undefined, undefined, null); },
+      bestiary: function () { return meta.bestiary; },
       eproj: function () { return eproj; },
       dmg: function () { return _dbg; },
       gems: function () { return gems; },

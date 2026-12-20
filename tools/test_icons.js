@@ -62,8 +62,8 @@ ok('every weapon icon exists', rackIcons.every((id) => icons[id]), rackIcons.fil
 ok('every ability has an evolution icon',
   weaponIds.every((id) => icons['evo_' + id]), weaponIds.filter((id) => !icons['evo_' + id]).join(','));
 ok('seven equippable weapons', rackIds.length === 7, rackIds.join(','));
-ok('light hammer uses consecration',
-  /light: \{ name: 'Martello della Luce', ability: 'conse'/.test(rackBlock));
+ok('sulfuras uses consecration',
+  /light: \{ name: 'Sulfuras', rarity: 'legendary', ability: 'conse'/.test(rackBlock));
 
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/icons/registry.json'), 'utf8'));
 ok('registry matches runtime list', reg.count === keys.length, reg.count);

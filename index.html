@@ -134,6 +134,12 @@
   .card-ico,.shop-ico{image-rendering:auto;background:#0b0e16;
     border:2px solid #6b7788;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
   .shop-ico{width:30px;height:30px}
+  .boss-row .shop-txt span{display:block}
+  .boss-port{width:38px;height:50px;flex:0 0 auto;image-rendering:pixelated;
+    background:radial-gradient(circle at 50% 40%,rgba(181,139,255,.22),rgba(8,10,18,.9));
+    border:1px solid rgba(255,215,107,.35);padding:2px;box-sizing:border-box}
+  .boss-port.unknown{filter:brightness(.12) saturate(.2);border-color:rgba(130,150,190,.25)}
+  .boss-row.on{border-left:2px solid rgba(255,215,107,.55)}
   .card-ico[data-frame="passive"],.shop-ico[data-frame="passive"]{border-color:#a9762c}
   .card-ico[data-frame="weapon"],.shop-ico[data-frame="weapon"]{border-color:#8a94a6}
   .card-ico[data-frame="ability"],.shop-ico[data-frame="ability"]{border-color:#6b7788}
@@ -231,7 +237,7 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=9"></script>
 <script>
 (function () {
   var hint = document.getElementById('install-hint');
