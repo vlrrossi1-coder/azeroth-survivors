@@ -32,6 +32,15 @@ BAYER4 = np.array([
 ], dtype=np.float32) / 16.0
 
 
+def flat_color(col):
+    """A single colour from a hex string, an array or a ramp."""
+    if isinstance(col, (list, tuple)) and len(col) and isinstance(col[0], np.ndarray):
+        return col[int(round(0.62 * (len(col) - 1)))]
+    if isinstance(col, np.ndarray):
+        return col
+    return rgb(col)
+
+
 def rgb(h):
     h = h.lstrip('#')
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32)
@@ -196,10 +205,10 @@ class Art(object):
         d.line([(float(x * self.ss), float(y * self.ss)) for x, y in pts], fill=255,
                width=max(1, int(round(width * self.ss))), joint='curve')
         mask = np.asarray(img, dtype=np.float32) / 255.0
-        self.blend(mask, col if isinstance(col, np.ndarray) else rgb(col))
+        self.blend(mask, flat_color(col))
 
     def fill_under(self, mask, col, strength=0.5):
-        self.blend(mask * strength, col if isinstance(col, np.ndarray) else rgb(col))
+        self.blend(mask * strength, flat_color(col))
 
     # ---------- finishing ----------
     def outline(self, col, inside=True, thickness=1):

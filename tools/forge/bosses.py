@@ -4,6 +4,7 @@ Proudmoore. Same layered pipeline, each with her own silhouette and magic."""
 import math
 
 from artkit import Art, hue_ramp, rgb
+from scale import Scaled
 from shapes import blade, offset_poly, spike
 
 OUTLINE = '#0e0c16'
@@ -88,8 +89,8 @@ def tyrande(a, k):
         for i in range(9):
             t = i / 8.0
             ang = math.radians(-100 + 200 * t)
-            pts_c.append((cx + 17 * s + math.cos(ang) * 4.6 * k / 1.5,
-                          38 + math.sin(ang) * 4.6 * k / 1.5))
+            pts_c.append((cx + 17 * s + math.cos(ang) * 4.6,
+                          38 + math.sin(ang) * 4.6))
         a.poly(offset_poly(pts_c, [1.0] * 9), MOON, base=0.70, light=(-0.7, -0.9))
     # arms: left holds the bow of Elune
     for s in (-1, 1):
@@ -120,9 +121,9 @@ def tyrande(a, k):
     # bow of Elune, drawn tall on the left
     bx = cx - 22
     limb_pts = [(bx - 2, 24), (bx - 12, 44), (bx - 13, 62), (bx - 9, 82), (bx - 1, 102)]
-    a.line(limb_pts, 4.4 * k, WOOD[3])
-    a.line(limb_pts, 3.2 * k, SILVER[6])
-    a.line([(p[0] - 0.6, p[1]) for p in limb_pts], 1.2 * k, rgb('#f0f8ff'))
+    a.line(limb_pts, 4.4, WOOD[3])
+    a.line(limb_pts, 3.2, SILVER[6])
+    a.line([(p[0] - 0.6, p[1]) for p in limb_pts], 1.2, rgb('#f0f8ff'))
     a.line([(bx - 2, 26), (bx - 1, 100)], 1.1, rgb('#e8f4ff'))
     a.line([(bx - 9, 62), (bx + 6, 62)], 1.6, MOON[6])
     a.poly([(bx + 6, 62), (bx + 12, 59), (bx + 12, 65)], MOON_HOT, base=0.95)
@@ -205,15 +206,15 @@ BUILDERS = {
 
 
 def build(key, native=192, ss=None, colors=64):
-    ss = ss or max(2, 640 // max(64, native))
-    a = Art(native, native, ss=ss)
     k = native / 128.0
-    inner = Art(native, native, ss=ss)
+    ss = ss or max(2, int(round(1024.0 / max(64, native))))
+    a = Art(native, native, ss=ss)
+    inner = Scaled(Art(native, native, ss=ss), k)
     BUILDERS[key](inner, k)
     a.blend(inner.a, inner.rgb)
     a.rim('#e8eef8', dx=-1 * k, dy=0, mix=0.34)
     a.rim('#14122a', dx=1 * k, dy=0, mix=0.42)
-    a.outline(OUTLINE, thickness=k)
+    a.outline(OUTLINE, thickness=max(1, int(round(k))))
     small = a.downsample(native, native).despeckle(1)
     small.outline(OUTLINE, thickness=1)
     return small.quantize(colors=colors)

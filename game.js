@@ -5032,7 +5032,10 @@
     treant: 'assets/enemies/treant.png',
     elemental: 'assets/enemies/elemental.png',
     knight: 'assets/enemies/knight.png',
-    paladin: 'assets/enemies/paladin.png'
+    paladin: 'assets/enemies/paladin.png',
+    malfurion: 'assets/enemies/malfurion.png',
+    thrall: 'assets/enemies/thrall.png',
+    varian: 'assets/enemies/varian.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};

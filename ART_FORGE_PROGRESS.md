@@ -5,8 +5,9 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 
 ## Fase corrente
 
-**AF04 completata** (sette armi), **AF03 avviata** (Maiev), **AF01 completata** (protagonista a tre risoluzioni, confronto, scelta, mip). **AF02 completata**
-(**roster completo**: 12 su 12). Prossime: AF04 armi, AF05 icone, AF03 boss.
+**AF01 completata**, **AF02 completata** (roster 12 su 12), **AF04 completata** (sette armi),
+**AF03 in corso: 6 campioni su 11** (Maiev, Tyrande, Jaina, Malfurion, Thrall, Varian). Prossime:
+AF03 con Uther, Anduin, Khadgar, Velen, Aman'Thul, poi AF05 icone.
 
 ## AF01 — Protagonista
 
@@ -41,7 +42,7 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 | knight | 64 | in gioco | 10/10 |
 | treant (élite) | 96 | in gioco | 8/10 |
 | elemental (élite) | 96 | in gioco | 8/10 |
-| campioni (mini-boss) | 128-192 | da fare | — |
+| campioni (mini-boss) | 192 | in gioco | 9/10 |
 
 Pipeline attiva: `assets/enemies/<id>.png` sostituisce la sprite ASCII, con sagoma bianca per il colpo
 e dissolvenza della morte; collisione invariata (`e.r`). Fogli: `docs/art/bench-enemy-roster.png`
@@ -57,11 +58,11 @@ e blunderbuss; il Kirin Tor è una figura incappucciata senza gambe visibili, co
 | Campione | Nativo | Stato | Voto |
 | --- | --- | --- | --- |
 | maiev | 192 | in gioco | 9/10 |
-| tyrande | 192 | in gioco | 8/10 |
-| malfurion | 192 | da fare | — |
-| jaina | 192 | in gioco | 8/10 |
-| thrall | 192 | da fare | — |
-| varian | 192 | da fare | — |
+| tyrande | 192 | in gioco | 9/10 |
+| malfurion | 192 | in gioco | 9/10 |
+| jaina | 192 | in gioco | 9/10 |
+| thrall | 192 | in gioco | 9/10 |
+| varian | 192 | in gioco | 9/10 |
 | uther | 192 | da fare | — |
 | anduin | 192 | da fare | — |
 | khadgar | 192 | da fare | — |
@@ -72,7 +73,20 @@ Tyrande (`tools/forge/bosses.py`): veste bianca con orlo d'argento, corazza a me
 tiara con gemma lunare, arco di Elune con freccia incoccata. Jaina: cappotto bianco su tabardo blu,
 gemma di ghiaccio alla cintura, capelli biondi con ciocca bianca, bastone con cristallo di ghiaccio e
 schegge sospese. Entrambe le facce hanno sopracciglia, naso e bocca ombreggiati, non un ovale vuoto.
-Foglio: `docs/art/bench-champions.png`.
+Foglio: `docs/art/bench-champions.png` (sei campioni a nativo + 84 px, la dimensione reale in campo).
+
+Malfurion, Thrall e Varian (`tools/forge/bosses2.py`) sono costruiti con la stessa griglia da 128
+unità degli altri. Nella prima passata sono stati corretti: occhi infossati (prima erano due macchie
+chiare), mani con dita separate invece di muffole, ombre di contatto sotto manto/spallacci/cintura,
+e una rampa colore con ombre più profonde e luci più alte per dare volume alle piastre.
+Il martello di Thrall è stato semplificato: testa pulita con fasce d'oro, runa centrale e punte
+laterali, perché le due teste di lupo si impastavano a 84 px.
+
+**Bug di scala corretto**: `bosses.py` disegnava le coordinate su una griglia da 128 dentro una tela
+da 192, quindi Tyrande e Jaina occupavano solo il 37% della loro immagine e restavano piccole e
+spostate in alto a sinistra. `tools/forge/scale.py` (`Scaled`) moltiplica coordinate, raggi e
+spessori di linea per `native/128`: ora i campioni riempiono la tela e in partita hanno la stessa
+dimensione di Maiev.
 
 Maiev (`tools/forge/maiev.py`): maschera incappucciata con occhi ciano, piastre viola con spuntoni,
 cappotto a pannelli, catene sulla spalla e Umbra Crescent ad anello. Il PNG sostituisce anche il
@@ -142,8 +156,7 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF02: sei nemici standard a 64 (sentinel, rifleman, druid, kirintor, priest, paladin) + huntress, knight.
-2. AF04: le sette armi a 128, agganciate a fucina, card di level-up e inventario.
-3. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
-4. AF03: campioni a 192, partendo da Maiev.
-5. AF06: fogli di animazione per Illidan, poi boss.
+1. AF03: Uther, Anduin, Khadgar, Velen a 192, poi Aman'Thul a 384.
+2. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
+3. AF06: fogli di animazione per Illidan, poi i campioni.
+4. AF07: asset dell'hub (fontana, portale, fucina, armeria).
