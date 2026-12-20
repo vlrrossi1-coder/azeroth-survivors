@@ -161,5 +161,30 @@ ok('the fight renders the champion from its sheet', dbg.frameStats().errors === 
 ok('the champion is still on the field', !!champ && !champ.dead);
 
 
+console.log('the standard enemies walk');
+const walk = dbg.walkArt();
+const walkIds = Object.keys(walk);
+ok('all twelve walkers have a sheet slot', walkIds.length === 12, String(walkIds.length));
+let noWalk = null, badWalk = null, flatWalk = null;
+for (const id of walkIds) {
+  const slot = walk[id];
+  const file = path.join(ROOT, slot.file);
+  if (!fs.existsSync(file)) { noWalk = id; continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  if (w !== hh * 4) { badWalk = id + ':' + w + 'x' + hh; }
+  if (!(buf[25] === 6)) { flatWalk = id; }
+}
+ok('every walk sheet is in the repo', !noWalk, String(noWalk));
+ok('every walk sheet holds four frames of equal height', !badWalk, String(badWalk));
+ok('every walk sheet keeps alpha', !flatWalk, String(flatWalk));
+
+const walkers = dbg.spawnWave(4, 'footman');
+dbg.stubWalk('footman', 256, 64);
+for (let i = 0; i < 8; i++) { h.step(1000 / 60); }
+ok('a walker renders from its strip without throwing', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+ok('the walkers reached the field', walkers === 4, String(walkers));
+
 console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);

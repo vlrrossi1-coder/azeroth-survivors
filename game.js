@@ -3965,6 +3965,10 @@
         var cframe = CHAMP_ANIM.frame[e.champion] || 192;
         var ccol = Math.floor(S.t * CHAMP_ANIM.fps + (e.wob || 0)) % CHAMP_ANIM.cols;
         g2.drawImage(anim, ccol * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+      } else if (!flat && !e.boss && walkReady[e.art]) {
+        var wcol = Math.floor(S.t * ENEMY_WALK.fps + (e.wob || 0)) % ENEMY_WALK.cols;
+        g2.drawImage(walkImg[e.art], wcol * photo.width, 0, photo.width, photo.height,
+          pox, poy, pw, ph);
       } else {
         g2.drawImage(flat || photo, pox, poy, pw, ph);
       }
@@ -5319,6 +5323,31 @@
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
   var enemyPhotoFlat = {};
+
+  var ENEMY_WALK = { cols: 4, fps: 7, keys: {
+    footman: 1, grunt: 1, sentinel: 1, rifleman: 1, kirintor: 1, druid: 1,
+    priest: 1, huntress: 1, knight: 1, paladin: 1, treant: 1, elemental: 1
+  } };
+  var walkImg = {}, walkReady = {};
+
+  function preloadWalkArt() {
+    if (typeof Image === 'undefined') { return; }
+    var keys = Object.keys(ENEMY_WALK.keys);
+    var next = function (i) {
+      if (i >= keys.length) { return; }
+      var k = keys[i];
+      var im = new Image();
+      im.onload = function () {
+        if (!im.width || !im.height) { return next(i + 1); }
+        walkImg[k] = im;
+        walkReady[k] = true;
+        next(i + 1);
+      };
+      im.onerror = function () { next(i + 1); };
+      im.src = 'assets/enemies/' + k + '_walk.png';
+    };
+    next(0);
+  }
 
   function enemyPhoto(key) {
     return enemyPhotoReady[key] ? enemyPhotoImg[key] : null;
@@ -7163,6 +7192,7 @@
     preloadHubTiles();
     preloadEnemyArt();
     preloadChampAnim();
+    preloadWalkArt();
     preloadWeaponIcons();
     preloadHeroArt();
     preloadHeroAnim();
@@ -7204,6 +7234,15 @@
         return out;
       },
       stubChampAnim: function (k, w, h) { champAnimImg[k] = { width: w, height: h }; champAnimReady[k] = true; },
+      walkArt: function () {
+        var out = {};
+        for (var k in ENEMY_WALK.keys) {
+          out[k] = { file: 'assets/enemies/' + k + '_walk.png',
+            cols: ENEMY_WALK.cols, fps: ENEMY_WALK.fps, ready: !!walkReady[k] };
+        }
+        return out;
+      },
+      stubWalk: function (k, w, h) { walkImg[k] = { width: w, height: h }; walkReady[k] = true; },
       championArt: function () {
         var out = [];
         for (var i = 0; i < enemies.length; i++) {
