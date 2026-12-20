@@ -6,8 +6,8 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 ## Fase corrente
 
 **AF01 completata**, **AF02 completata** (roster 12 su 12), **AF04 completata** (sette armi),
-**AF03 completata**: 10 campioni a 192 piu' Aman'Thul a 384, l'incontro finale segreto. Prossima: AF05,
-le icone costruite da noi al posto dei jpg esterni.
+**AF01-AF05 completate**: protagonista, 12 nemici, 11 campioni, 7 armi e **30 icone disegnate da noi**.
+Prossime: AF06 animazione, AF07 ambienti, AF08 effetti.
 
 ## AF01 — Protagonista
 
@@ -123,15 +123,25 @@ Foglio: `docs/art/bench-weapons.png` (nativo + icona reale).
 Due armi sono state rifatte dopo la prima lettura critica: il tomo sembrava una cassa (aggiunti dorso,
 pagine e fibbia) e la falce aveva la lama troppo piccola (allargata e schiarita sul filo).
 
-## AF05 — Icone
+## AF05 — Icone (completata)
 
-Le 30 icone in `assets/icons/` sono jpg presi dal database di WoW: funzionano ma non sono nostre,
-quindi vanno rifatte prima di una pubblicazione commerciale. Target 64x64.
+Le 30 icone sono PNG da 64 px costruiti da `tools/forge/icons.py`: piastra con bordo per categoria
+(ferro abilita', bronzo passive, oro evoluzioni), alone del proprio elemento e un emblema per icona —
+lama fel incrociata, sfera di fuoco con fiamme, tre fulmini, teschio d'ombra, martello con gemme,
+tomo, falce, cuore, scudo, magnete, stivale alato, glifi arcani, occhio della sapienza e cosi' via.
+
+Il registro (`assets/icons/registry.json`, `icons.js`, `PROVENANCE.md`) e' rigenerato da
+`tools/forge/gen_icon_registry.py`: ogni voce dichiara `source: forged`, dimensione, byte e sha256.
+**I 30 jpg presi dal database di WoW sono stati cancellati**: non c'e' piu' nessun asset di terzi nel
+repository. Foglio di confronto: `docs/art/bench-icons.png` (64 px a 2x e 28 px, la dimensione in HUD).
+
+Tre icone sono state rifatte dopo la lettura della silhouette (falce, guanto, stivale alato): la prima
+versione era una macchia scura illeggibile a 28 px.
 
 ## AF06 — Animazione
 
-Non iniziata. Serve prima chiudere la produzione statica: ogni personaggio deve avere un pivot
-coerente e un foglio di frame (idle 4-8, walk 6-8, attack 6-12).
+Non iniziata. La produzione statica e' chiusa (personaggi, nemici, campioni, armi, icone): ora ogni
+personaggio puo' avere un pivot coerente e un foglio di frame (idle 4-8, walk 6-8, attack 6-12).
 
 ## AF07 — Ambienti
 
@@ -167,7 +177,7 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 
 ## Prossime azioni
 
-1. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
+1. AF06: fogli di animazione per Illidan e per i campioni.
 2. AF05: set completo di icone 64 costruite da noi, sostituendo i jpg esterni.
 3. AF06: fogli di animazione per Illidan, poi i campioni.
 4. AF07: asset dell'hub (fontana, portale, fucina, armeria).
