@@ -171,6 +171,14 @@ ferma a 280 nemici e il costo passa da 9.7 ms (vuoto) a 13.4 ms (280 nemici): cr
 collo di bottiglia quadratico, zero eccezioni del loop. I numeri sono CPU su canvas mock: il frame time
 su iPhone va misurato a mano.
 
+## Bug noti risolti
+
+- **Schermo nero al level up (v41)**: la regola CSS `canvas{position:fixed;inset:0;width:100%;
+  height:100%}` si applicava anche alle canvas delle icone. Le carte del level up creavano una canvas
+  icona che veniva quindi stirata a **tutto schermo sopra il gioco**: le icone scure sembravano uno
+  schermo nero, quella della sapienza si vedeva come un occhio gigante sfocato. Ora la regola e' su
+  `#game` e le canvas icona hanno `position:static` con dimensione propria.
+
 ## AF10 — QA artistica
 
 | Strumento | Cosa fa |

@@ -78,5 +78,12 @@ ok('every frame paints through the safe renderer', /safeRender\(\)/.test(src) &&
 ok('the fallback frame always draws the HUD', /function renderFaultFrame[\s\S]{0,400}drawHud\(\)/.test(src));
 ok('a resize repaints immediately', /actx\.imageSmoothingEnabled = false;[\s\S]{0,120}safeRender\(\)/.test(src));
 
+const html = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+ok('the stretched canvas rule targets only the game canvas', /#game\{position:fixed[^}]*width:100%/.test(html));
+ok('no bare canvas selector can stretch an icon', !/(^|[\s,{}])canvas\{/.test(html));
+ok('the card icon canvas has its own size', /\.card-ico\{width:56px;height:56px/.test(html));
+ok('icon canvases are pinned back into the flow',
+  /canvas\.card-ico,canvas\.shop-ico,canvas\.boss-port,canvas\.tile-port\{[^}]*position:static/.test(html));
+
 console.log(fails === 0 ? '\nALL LEVEL UP TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
