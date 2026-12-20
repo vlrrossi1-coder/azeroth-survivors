@@ -3397,7 +3397,8 @@
     { id: 'altar', name: 'ALTARE DEL FEL', col: '#7ceb3a', life: 22, tip: 'Entra nel cerchio' },
     { id: 'merchant', name: 'MERCANTE ERRANTE', col: '#ffd76b', life: 20, tip: 'Raggiungilo' },
     { id: 'wave', name: 'ONDATA SPECIALE', col: '#ff5c7a', life: 3, tip: 'Arrivano' },
-    { id: 'storm', name: 'TEMPESTA DI MANA', col: '#7cc6ff', life: 12, tip: 'I nemici rallentano' }
+    { id: 'storm', name: 'TEMPESTA DI MANA', col: '#7cc6ff', life: 12, tip: 'I nemici rallentano' },
+    { id: 'forge', name: 'FUCINA ERRANTE', col: '#ffb347', life: 24, tip: 'Entra nel cerchio' }
   ];
   var worldEvent = null;
   var eventTimer = 40;
@@ -3425,14 +3426,14 @@
     var def = eventDef(id);
     var ev = { def: def, id: def.id, t: def.life, max: def.life, done: false,
       x: 0, y: 0, age: 0, runes: [], flash: 1 };
-    if (def.id === 'altar' || def.id === 'merchant') {
+    if (def.id === 'altar' || def.id === 'merchant' || def.id === 'forge') {
       var a = Math.random() * TAU;
       var d = rand(150, 300);
       ev.x = P.x + Math.cos(a) * d;
       ev.y = P.y + Math.sin(a) * d;
       for (var r = 0; r < 8; r++) { ev.runes.push((r / 8) * TAU + rand(-0.12, 0.12)); }
       rings.push({ x: ev.x, y: ev.y, r: 6, grow: 190, maxR: 74, dmg: 0, hit: [], col: def.col });
-      burstParts(ev.x, ev.y, def.id === 'altar' ? 'fel' : 'holy', 2);
+      burstParts(ev.x, ev.y, def.id === 'altar' ? 'fel' : (def.id === 'forge' ? 'fire' : 'holy'), 2);
     }
     if (def.id === 'wave') {
       for (var i = 0; i < 10; i++) {
@@ -3466,6 +3467,28 @@
     return ev;
   }
 
+  function forgeUpgrade() {
+    var best = null;
+    for (var i = 0; i < P.weapons.length; i++) {
+      var w = P.weapons[i];
+      if (w.lvl < WEAPONS[w.id].max && (!best || w.lvl < best.lvl)) { best = w; }
+    }
+    if (best) {
+      best.lvl += 1;
+      var def = WEAPONS[best.id];
+      popText(P.x, P.y - 22, def.name.toUpperCase() + ' ' + best.lvl, def.col);
+      S.announce = { text: def.name.toUpperCase() + ' POTENZIATA', sub: 'LIVELLO ' + best.lvl,
+        col: def.col, t: 2.6, max: 2.6 };
+      return { weapon: best.id, lvl: best.lvl };
+    }
+    addXp(Math.max(8, Math.round(P.xpNext * 0.4)));
+    var paid = Math.round(rand(30, 55) * metaMods().greed);
+    meta.shards += paid;
+    saveMeta();
+    popText(P.x, P.y - 22, '+' + paid, '#ffb347');
+    return { weapon: null, lvl: 0 };
+  }
+
   function updateWorldEvents(dt) {
     if (worldEvent) {
       worldEvent.age += dt;
@@ -3473,7 +3496,8 @@
       worldEvent.t -= dt;
       if (worldEvent.t <= 0) {
         worldEvent = null;
-      } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant')) {
+      } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant' ||
+        worldEvent.id === 'forge')) {
         var ddx = P.x - worldEvent.x, ddy = P.y - worldEvent.y;
         if (ddx * ddx + ddy * ddy < 40 * 40) {
           worldEvent.done = true;
@@ -3486,6 +3510,10 @@
             popText(wx, wy - 2, '+12 PV', '#7cf07c');
             burstParts(wx, wy, 'fel', 2);
             sfx.level();
+          } else if (worldEvent.id === 'forge') {
+            forgeUpgrade();
+            burstParts(wx, wy, 'fire', 2);
+            sfx.buy();
           } else {
             var paid = Math.round(rand(45, 75) * metaMods().greed);
             meta.shards += paid;
@@ -3510,6 +3538,7 @@
       eventTimer = rand(45, 70);
       var pool = ['altar', 'wave', 'storm'];
       if (Math.random() < 0.45) { pool.push('merchant'); }
+      if (Math.random() < 0.5) { pool.push('forge'); }
       startWorldEvent(pool[Math.floor(Math.random() * pool.length)]);
     }
   }
@@ -3540,7 +3569,7 @@
   function drawWorldEvent() {
     if (!worldEvent) { return; }
     var ev = worldEvent;
-    if (ev.id === 'altar' || ev.id === 'merchant') {
+    if (ev.id === 'altar' || ev.id === 'merchant' || ev.id === 'forge') {
       var ex = ev.x - cam.x, ey = ev.y - cam.y;
       if (ex < -160 || ey < -160 || ex > W + 160 || ey > H + 160) { return; }
       var pulse = 0.5 + 0.5 * Math.sin(S.t * 4);
@@ -3570,7 +3599,24 @@
         g2.fillRect(kx - 1, ky + lift, 2, 5);
         g2.fillRect(kx - 3, ky + lift + 1, 6, 1);
       }
-      if (ev.id === 'merchant') {
+      if (ev.id === 'forge') {
+        g2.fillStyle = '#3a2f22';
+        g2.fillRect(ex - 9, ey - 6, 18, 9);
+        g2.fillStyle = '#6b5638';
+        g2.fillRect(ex - 6, ey - 11, 12, 5);
+        g2.fillStyle = '#ffb347';
+        g2.fillRect(ex - 2, ey - 9, 4, 2);
+        g2.fillStyle = '#c9a06a';
+        g2.fillRect(ex - 9, ey + 2, 18, 2);
+        var sparkA = S.t * 5;
+        g2.fillStyle = '#ffe066';
+        g2.fillRect(ex + Math.cos(sparkA) * 7, ey - 13 + Math.sin(sparkA * 1.7) * 4, 2, 2);
+        g2.fillRect(ex + Math.cos(sparkA + 2) * 9, ey - 16 + Math.sin(sparkA * 1.3) * 3, 1, 2);
+        g2.fillStyle = '#8a5a2a';
+        g2.fillRect(ex + 6, ey - 26, 3, 16);
+        g2.fillStyle = '#b98a52';
+        g2.fillRect(ex + 3, ey - 30, 9, 5);
+      } else if (ev.id === 'merchant') {
         g2.fillStyle = '#3a2a12';
         g2.fillRect(ex - 9, ey - 13, 18, 11);
         g2.fillStyle = '#5c4320';
@@ -3678,7 +3724,7 @@
 
   function drawEventMarker() {
     if (worldEvent && !worldEvent.done &&
-      (worldEvent.id === 'altar' || worldEvent.id === 'merchant')) {
+      (worldEvent.id === 'altar' || worldEvent.id === 'merchant' || worldEvent.id === 'forge')) {
       drawMarkerTo(worldEvent.x, worldEvent.y, worldEvent.def.col);
     }
     if (portal && portal.state === 'open') {
@@ -8537,12 +8583,19 @@
       },
       eventMarker: function () {
         if (!worldEvent || worldEvent.done) { return null; }
-        if (worldEvent.id !== 'altar' && worldEvent.id !== 'merchant') { return null; }
+        if (worldEvent.id !== 'altar' && worldEvent.id !== 'merchant' &&
+          worldEvent.id !== 'forge') { return null; }
         var m = eventMarkerInfo(worldEvent);
         return { onScreen: m.onScreen, mx: Math.round(m.mx), my: Math.round(m.my),
           dist: m.dist, col: worldEvent.def.col };
       },
       stormTint: function () { return S.slowField > 0; },
+      forgeSmith: function () { return forgeUpgrade(); },
+      weaponLevels: function () {
+        var out = {};
+        for (var i = 0; i < P.weapons.length; i++) { out[P.weapons[i].id] = P.weapons[i].lvl; }
+        return out;
+      },
       portal: function () {
         if (!portal) { return null; }
         return { state: portal.state, x: portal.x, y: portal.y,

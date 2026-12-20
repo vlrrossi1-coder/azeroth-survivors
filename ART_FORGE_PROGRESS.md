@@ -512,6 +512,14 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
   campione, carica, apertura, attraversamento, mondo successivo, divieto a portale chiuso, vittoria
   sull'ultimo portale, endless senza portale.
 
+## v58 - La Fucina errante (W13b)
+
+- Nuovo evento di mondo `forge`: un incudine da fabbro con martello, scintille e banco illuminato,
+  raggiungibile a piedi, annunciato e signpostato come gli altri.
+- Effetto: porta **un'abilita al livello successivo** (la piu arretrata), con annuncio dedicato
+  (`<NOME> POTENZIATA`, livello); a build completa paga esperienza e frammenti.
+- Cosi le evoluzioni hanno una strada fisica: si trova la Fucina nel mondo, non si spera nel dado del level-up.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

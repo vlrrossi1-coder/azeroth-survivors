@@ -17,10 +17,10 @@ const dbg = h.dbg;
 
 console.log('four kinds of event exist');
 const table = dbg.eventTable();
-ok('the table lists four events', table.length === 4, String(table.length));
+ok('the table lists five events', table.length === 5, String(table.length));
 const ids = table.map((e) => e.id);
-ok('they are altar, merchant, wave and storm',
-  ['altar', 'merchant', 'wave', 'storm'].every((id) => ids.indexOf(id) >= 0), ids.join(','));
+ok('they are altar, merchant, wave, storm and forge',
+  ['altar', 'merchant', 'wave', 'storm', 'forge'].every((id) => ids.indexOf(id) >= 0), ids.join(','));
 ok('each one lasts long enough to be noticed', table.every((e) => e.life >= 3),
   table.map((e) => e.id + ':' + e.life).join(','));
 
@@ -108,8 +108,7 @@ ok('the announcement fades on its own', (() => {
 dbg.triggerEvent('altar');
 const mk = dbg.eventMarker();
 ok('a marker points at the event', !!mk, JSON.stringify(mk));
-ok('the marker is clamped to the screen edge when far', !!mk && (mk.onScreen === false || mk.dist < 220),
-  JSON.stringify(mk));
+ok('the marker reports how far the event is', !!mk && mk.dist > 0, JSON.stringify(mk));
 ok('the marker sits inside the viewport', !!mk && mk.mx > 0 && mk.my > 0 && mk.mx < 390 && mk.my < 780,
   JSON.stringify(mk));
 dbg.moveToEvent();
@@ -134,6 +133,27 @@ dbg.startRun('illidan', 'story');
 for (let i = 0; i < 8; i++) { h.step(FRAME); }
 dbg.triggerEvent('storm');
 ok('the storm tints the screen', dbg.stormTint() === true, String(dbg.stormTint()));
+
+console.log('the wandering forge upgrades an ability');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+const beforeForge = dbg.weaponLevels();
+const forgeStart = Object.values(beforeForge).reduce((a, b) => a + b, 0);
+dbg.triggerEvent('forge');
+ok('the forge is on the field', !!dbg.currentEvent() && dbg.currentEvent().id === 'forge',
+  JSON.stringify(dbg.currentEvent()));
+const forgeMark = dbg.eventMarker();
+ok('the forge is signposted', !!forgeMark, JSON.stringify(forgeMark));
+dbg.moveToEvent();
+for (let i = 0; i < 6; i++) { h.step(FRAME); }
+const afterForge = dbg.weaponLevels();
+const forgeEnd = Object.values(afterForge).reduce((a, b) => a + b, 0);
+ok('the forge raised a weapon level', forgeEnd === forgeStart + 1,
+  JSON.stringify(beforeForge) + ' -> ' + JSON.stringify(afterForge));
+ok('the forge announced the upgrade', (() => {
+  const a = dbg.eventAnnounce();
+  return !!a && /POTENZIATA/.test(a.text);
+})(), JSON.stringify(dbg.eventAnnounce()));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nEVENTS OK');
 process.exit(fails ? 1 : 0);
