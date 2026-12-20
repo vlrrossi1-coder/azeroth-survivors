@@ -1323,7 +1323,14 @@
     } catch (e) {}
     if (window.console && console.error) { console.error('Azeroth crash:', err); }
   }
-  window.addEventListener('error', function (ev) { reportCrash(ev.error || ev.message); });
+  window.addEventListener('error', function (ev) {
+    var where = String((ev && ev.filename) || '');
+    if (where.indexOf('game.js') < 0) {
+      if (window.console && console.error) { console.error('Azeroth page error:', ev.error || ev.message); }
+      return;
+    }
+    reportCrash(ev.error || ev.message);
+  });
   window.addEventListener('unhandledrejection', function (ev) { reportCrash(ev.reason); });
 
   function hideEl(el) {
