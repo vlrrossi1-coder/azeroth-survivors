@@ -2308,6 +2308,7 @@
     art.width = AW;
     art.height = AH;
     actx.imageSmoothingEnabled = false;
+    if (typeof safeRender === 'function') { safeRender(); }
   }
 
   function hasWeapon(id) {
@@ -4628,16 +4629,21 @@
     return pool;
   }
 
-  function openLevelUp() {
-    S.mode = 'levelup';
-    joystick.active = false;
-    joystick.id = null;
+  function levelUpOptions() {
     var pool = upgradePool();
     var opts = [];
     while (opts.length < 3 && pool.length > 0) {
       var idx = (Math.random() * pool.length) | 0;
       opts.push(pool.splice(idx, 1)[0]);
     }
+    return opts;
+  }
+
+  function openLevelUp() {
+    S.mode = 'levelup';
+    joystick.active = false;
+    joystick.id = null;
+    var opts = levelUpOptions();
     if (opts.length === 0) {
       S.pendingLevels = 0;
       S.mode = 'play';
@@ -4656,8 +4662,10 @@
         var cardIco = iconCanvas(opt.kind === 'evo' ? 'evo_' + opt.id : opt.id);
         if (cardIco) {
           cardIco.className = opt.kind === 'evo' ? 'card-ico gold' : 'card-ico';
-          cardIco.width = 56;
-          cardIco.height = 56;
+          if (cardIco.width !== 56 || cardIco.height !== 56) {
+            cardIco.width = 56;
+            cardIco.height = 56;
+          }
           el.appendChild(cardIco);
         }
         var body = document.createElement('span');
@@ -6575,6 +6583,8 @@
   var loopErrorStreak = 0;
   var loopErrorLog = {};
   var throwNextFrame = false;
+  var renderFault = null;
+  var lvlGuard = { since: 0, tries: 0 };
 
   function logLoopError(err) {
     var key = String((err && (err.message || err)) || 'errore');
@@ -6621,11 +6631,69 @@
     musicTick();
     if (S.hitstop > 0 && S.mode === 'play') {
       S.hitstop -= dt;
-      render();
+      safeRender();
       return;
     }
     update(dt);
-    render();
+    lvlWatchdog();
+    safeRender();
+  }
+
+  function lvlWatchdog() {
+    if (S.mode !== 'levelup') { lvlGuard.since = 0; lvlGuard.tries = 0; return; }
+    var visible = $levelup && $levelup.classList && !$levelup.classList.contains('hidden');
+    var cards = ($cards && $cards.children) ? $cards.children.length : 0;
+    var flat = 0;
+    if (cards) {
+      for (var i = 0; i < cards; i++) {
+        var kid = $cards.children[i];
+        if (kid && typeof kid.offsetHeight === 'number' && kid.offsetHeight === 0) { flat++; }
+      }
+    }
+    var broken = !visible || cards === 0 || (flat > 0 && flat === cards);
+    if (!broken) { lvlGuard.since = 0; lvlGuard.tries = 0; return; }
+    if (!lvlGuard.since) { lvlGuard.since = Date.now(); return; }
+    if (Date.now() - lvlGuard.since < 800) { return; }
+    if (lvlGuard.tries >= 2) {
+      var opts = levelUpOptions();
+      if (opts.length) { applyUpgrade(opts[(Math.random() * opts.length) | 0]); }
+      else { S.pendingLevels = 0; hideEl($levelup); S.mode = 'play'; }
+      lvlGuard.since = 0;
+      lvlGuard.tries = 0;
+      return;
+    }
+    lvlGuard.tries++;
+    lvlGuard.since = Date.now();
+    try { openLevelUp(); } catch (e) { logLoopError(e); }
+  }
+
+  function safeRender() {
+    try {
+      render();
+      renderFault = null;
+    } catch (err) {
+      logLoopError(err);
+      renderFault = String((err && (err.message || err)) || 'errore di disegno');
+      try { renderFaultFrame(); } catch (e2) { logLoopError(e2); }
+    }
+  }
+
+  function renderFaultFrame() {
+    g2.setTransform(1, 0, 0, 1, 0, 0);
+    g2.globalAlpha = 1;
+    g2.fillStyle = '#0a0c18';
+    g2.fillRect(0, 0, AW, AH);
+    try { drawHud(); } catch (e) { logLoopError(e); }
+    try { drawHudButtons(); } catch (e) { logLoopError(e); }
+    var l1 = 'ERRORE DI DISEGNO';
+    pxText(l1, Math.round(AW / 2 - textW(l1) / 2), Math.round(AH / 2) - 20, '#ff5c7a');
+    var msg = String(renderFault || '').toUpperCase().slice(0, 26);
+    if (msg) { pxText(msg, Math.round(AW / 2 - textW(msg) / 2), Math.round(AH / 2) - 4, '#c8b6ff'); }
+    var l2 = 'RICARICA LA PAGINA';
+    pxText(l2, Math.round(AW / 2 - textW(l2) / 2), Math.round(AH / 2) + 14, '#8fa2c4');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(art, 0, 0, AW * ART, AH * ART);
   }
 
   if (typeof setInterval === 'function') {
@@ -6794,6 +6862,11 @@
       phaseNames: function () { return BOSS_PHASE; },
       bossLore: function () { return BOSS_LORE; },
       bossOrder: BOSS_ORDER,
+      giveXp: function (v) { addXp(v || 40); return S.pendingLevels; },
+      mode: function () { return S.mode; },
+      renderFault: function () { return renderFault; },
+      lvlGuard: function () { return { since: lvlGuard.since, tries: lvlGuard.tries }; },
+      reopenLevelUp: function () { openLevelUp(); },
       spawnWave: function (n, kind) {
         var made = 0;
         for (var i = 0; i < n; i++) {

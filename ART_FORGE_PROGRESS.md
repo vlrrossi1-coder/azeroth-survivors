@@ -9,7 +9,14 @@ worker aggiornato, test automatici che lo coprono, deploy verificato su GitHub P
 **AF01-AF05 completate**: protagonista, 12 nemici, 11 campioni, 7 armi e **30 icone disegnate da noi**.
 Prossime: AF06 animazione, AF07 ambienti, AF08 effetti.
 
-## AF01 — Protagonista
+## AF01 — Protagonista (rifatto)
+
+La prima versione aveva le due warglaive staccate dalle mani (una addirittura fuori dal corpo, in
+alto a sinistra) e la massa di capelli disegnata sopra la faccia, che la cancellava. Ricostruito da
+zero: ali demoniache attaccate alle spalle, corna di montone con costolature, fascia sugli occhi con
+luce fel, mani con dita attorno a un **impugnatura visibile** da cui partono le due lame, zoccoli.
+Lettura critica a 256 px: 9/10. Foglio: `docs/art/bench-hero-resolutions.png`.
+
 
 | Prova | Nativo | Esito |
 | --- | --- | --- |
