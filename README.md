@@ -162,8 +162,15 @@ nativa, poi applica contorno, rim light e riduzione di palette a 54 colori.
 - `tools/forge/arthas.py` — Lich King 128x128: mantello a pieghe, piastre con spuntoni, Helm of Domination
   con occhi ciano e Frostmourne puntata in basso (lama, guardia a teschio, impugnatura).
 - `tools/forge/garrosh.py` — Garrosh 128x128: orco con zanne, armatura nera con inserti rossi, Gorehowl di traverso.
+- `tools/forge/footman.py` e `tools/forge/grunt.py` — i due nemici base a 64x64, con lo stesso impianto
+  (fante di Stormwind con scudo e spada, grunt orco con ascia).
 - `tools/forge/bench.py` e `tools/forge/bench_npc.py` — fogli di confronto: sprite vecchio, nuovo al nativo,
-  zoom, dimensione reale in gioco. Versionati in `docs/art/bench-illidan.png` e `docs/art/bench-vendors.png`.
+  zoom, dimensione reale in gioco. Versionati in `docs/art/bench-illidan.png`, `docs/art/bench-vendors.png`
+  e `docs/art/bench-enemies.png`.
+
+I nemici con un PNG in `assets/enemies/<id>.png` vengono disegnati con quello, compresa la sagoma bianca
+del colpo e la dissolvenza della morte; gli altri continuano a usare la sprite in `game.js`. Il box di
+collisione resta `e.r`, indipendente dallo sprite.
 
 La dimensione nativa e quella a schermo restano indipendenti: collisioni invariate, disegno
 nearest-neighbor, e se un PNG manca il gioco ricade sulla sprite disegnata a mano.

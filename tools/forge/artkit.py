@@ -12,6 +12,18 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
+def shift(m, dy, dx):
+    """Shift a mask with zero fill, so nothing wraps from one edge to the other."""
+    out = np.zeros_like(m)
+    h, w = m.shape
+    ys0, ys1 = max(0, dy), min(h, h + dy)
+    xs0, xs1 = max(0, dx), min(w, w + dx)
+    yd0, yd1 = max(0, -dy), min(h, h - dy)
+    xd0, xd1 = max(0, -dx), min(w, w - dx)
+    out[ys0:ys1, xs0:xs1] = m[yd0:yd1, xd0:xd1]
+    return out
+
+
 BAYER4 = np.array([
     [0, 8, 2, 10],
     [12, 4, 14, 6],
@@ -199,8 +211,7 @@ class Art(object):
             for dx in range(-thickness, thickness + 1):
                 if dx == 0 and dy == 0:
                     continue
-                sh = np.roll(np.roll(a, dy, axis=0), dx, axis=1)
-                grown |= sh
+                grown |= shift(a, dy, dx)
         grown &= ~a
         c = rgb(col) if isinstance(col, str) else np.asarray(col, dtype=np.float32)
         self.blend(grown.astype(np.float32), c)
@@ -213,7 +224,7 @@ class Art(object):
         dx = int(round(dx * self.ss))
         dy = int(round(dy * self.ss))
         a = self.a > min_alpha
-        nb = np.roll(np.roll(a, dy, axis=0), dx, axis=1)
+        nb = shift(a, dy, dx)
         sel = a & ~nb
         c = rgb(col) if isinstance(col, str) else np.asarray(col, dtype=np.float32)
         self.rgb = np.where(sel[..., None], self.rgb * (1 - mix) + c * mix, self.rgb)
@@ -269,7 +280,7 @@ class Art(object):
                 for dx in (-1, 0, 1):
                     if dx == 0 and dy == 0:
                         continue
-                    cnt += np.roll(np.roll(a, dy, axis=0), dx, axis=1).astype(np.int32)
+                    cnt += shift(a, dy, dx).astype(np.int32)
             lone = a & (cnt <= 1)
             self.a = np.where(lone, 0.0, self.a)
             self.rgb = self.rgb * (self.a > 0.5)[..., None]
