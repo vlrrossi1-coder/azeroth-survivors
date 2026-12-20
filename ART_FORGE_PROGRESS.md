@@ -485,8 +485,21 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Il nearest da 256 a 62 impasta: risolto con i mip.
 - Il carattere bitmap del gioco non ha accenti né minuscole: ogni testo canvas va in maiuscolo.
 
+## v56 - Eventi spettacolari e ritmo dei livelli
+
+- Eventi di mondo: colonna di luce, anelli runici orbitanti, alone radiale, cornice a tempo,
+  onda d'urto all'apparizione e al prelievo, numeri fluttuanti ("+XP", "+PV", "+shard").
+- Indicatore a schermo: freccia ai bordi del viewport con distanza in metri quando l'evento e fuori
+  campo, chevron pulsante sopra il bersaglio quando e dentro.
+- Annuncio centrale grande (scala 2) con sottotitolo, al posto della placchetta da 9 px.
+- Ondata speciale: flash rosso, shake 13, due onde d'urto, 12 getti di particelle in cerchio.
+- Tempesta di mana: tinta blu sullo schermo e 26 scie di pioggia per tutta la durata.
+- Ritmo: `xpForLevel` 12 x 1,55^(lvl-1) con `XP_SCALE` 0,7. Misurato con `tools/simulate.js 180 1`:
+  livello 11 a 2:48 (prima il tetto si toccava a 2:30). `tools/test_pacing.js` blinda la curva.
+
 ## Prossime azioni
 
-1. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
-2. P2.3: audio per mondo (una traccia per ciascuno dei cinque).
-3. P2.4: Boss Rush e Daily con seed.
+1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
+2. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
+3. P2.3: audio per mondo (una traccia per ciascuno dei cinque).
+4. P2.4: Boss Rush e Daily con seed.
