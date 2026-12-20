@@ -102,11 +102,12 @@ function bootGame(opts) {
     opts.storage || {}
   );
 
+  const winListeners = {};
   const win = {
     devicePixelRatio: opts.dpr || 1,
     innerWidth: W,
     innerHeight: H,
-    addEventListener() {},
+    addEventListener(t, f) { (winListeners[t] = winListeners[t] || []).push(f); },
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame(f) { rafCb = f; return 1; },
     localStorage: {
@@ -158,7 +159,13 @@ function bootGame(opts) {
     pm,
     pu,
     step,
-    classOf: (id) => ids[id] && ids[id].classList
+    classOf: (id) => ids[id] && ids[id].classList,
+    emit: (type, ev) => {
+      const list = winListeners[type] || [];
+      const e = Object.assign({ preventDefault() {}, stopPropagation() {} }, ev || {});
+      list.forEach((f) => f(e));
+      return list.length;
+    }
   };
 }
 
