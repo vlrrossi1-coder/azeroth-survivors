@@ -468,208 +468,294 @@
   };
 
   var ENEMY_ART = {
-    murloc: {
-      w: 14, h: 12, scale: 1,
-      pal: { K: '#0e2a3a', D: '#1f6b7a', B: '#3aa8b8', L: '#7fe0e8', G: '#bffcff', E: '#0a1a22' },
+    footman: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#0d1220', S: '#c8a888', C: '#2f4a72', c: '#1b2a44', M: '#8ea2bd', m: '#5d6b7a', W: '#dfe8f4', G: '#c9a94a', P: '#3f6ad0', E: '#8fd7ff', T: '#e8eef8' },
       rows: [
-      '....KK..KK....',
-      '...KLDKKDLK...',
-      '...KDDKKDDK...',
-      '...KDDBBDDK...',
-      '...KBBBBBBBK..',
-      '..KBBEBBEBBBK.',
-      '..KBBBBBBBBBK.',
-      '..KBBLLLLLBBK.',
-      '..KBLLLLLLLBK.',
-      '..KDDDLLDDDBK.',
-      '..KDDDGGDDDK..',
-      '...KKKGGBKK...'
+      '.....KKPPKK.....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KMMEEMMK....',
+      '....KMMKKMMK....',
+      '...KKKMMMMKKKK..',
+      '.KKMMMMSSMMMMWK.',
+      'KmmmMCCCCccMMWK.',
+      'KMMMMCCCCccMMWK.',
+      'KMmMCCCCCcccKWK.',
+      'KMMMCCCCCcccKWK.',
+      'KmmmMMMMMMMMKWK.',
+      '.KKKKccccccKKWK.',
+      '....KccccccKGWGK',
+      '....KccccccKKKK.',
+      '....KccccccK....',
+      '....KkkkkkkK....'
       ]
     },
-    kobold: {
-      w: 14, h: 14, scale: 1,
-      pal: { K: '#2a1a0a', D: '#6b4a1f', B: '#a8762f', L: '#d8a24a', G: '#ffd98a', E: '#1a1006' },
+    grunt: {
+      w: 16, h: 18, scale: 1.12,
+      pal: { K: '#0f1408', S: '#6d8a3c', s: '#4d6526', H: '#1b1b18', C: '#5a3320', c: '#3a2013', M: '#7a6a4a', m: '#c8d0dc', W: '#dfe8f4', G: '#c9a94a', E: '#ffd24a', T: '#f0ecd8' },
       rows: [
-      '......KGK.....',
-      '.....KGGGK....',
-      '.....KGGGK....',
-      '.....KKKKK....',
-      '....KDDDDDK...',
-      '....KEDDEDK...',
-      '...KDDDDDDDK..',
-      '..K.KDDDDDKK..',
-      '.KDKKDDDDDKDK.',
-      '.KDKKBBBBBKDK.',
-      '.KDKBBBBBBBDK.',
-      '.KDKBBBBBBBDK.',
-      '.KDKBBBBBBBDK.',
-      '..K.KDBBBDKK..'
+      '....KHHHHHHK....',
+      '....KHHHHHHK....',
+      '....KSSSSSSK....',
+      '....KSESSESKKKKK',
+      '..KKKSSSSSSKmmmm',
+      '.KMMKKSSSSKKmmmm',
+      '.KSSSCTSSTCsmmmm',
+      '.KSSSCCCCCCsmmmm',
+      '.KSSSCCCCCCsmShm',
+      '.KSSSCCCCCCssShK',
+      '.KSSSCCCCCCssShK',
+      '..KCCMMMMMMCCKhK',
+      '..KCMMMMMMMMCKhK',
+      '...KKccccccKK.K.',
+      '....KccccccK....',
+      '....KccccccK....',
+      '....KccccccK....',
+      '....KkkkkkkK....'
       ]
     },
-    defias: {
-      w: 14, h: 16, scale: 1,
-      pal: { K: '#1a0a0a', D: '#5a1a1a', B: '#8f2f2f', L: '#c25b5b', G: '#ff9a6a', E: '#0f0606' },
+    sentinel: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#0a0d1a', S: '#b39ad0', C: '#3a4a72', c: '#232f4c', H: '#2a1f4a', M: '#a8b6d0', m: '#5a6478', W: '#cfe0ff', G: '#ffd76b', E: '#c8ffff' },
       rows: [
-      '..............',
-      '......KKK.....',
-      '.....KDDDK....',
-      '....KDDDDDK...',
-      '...KDEBBBEDK..',
-      '...KDBBBBBDK..',
-      '....KDDDDDK...',
-      '...KKLLLLLKK..',
-      '..KBBLLLLLBBK.',
-      '..KBBDDBDDBBK.',
-      '..KBBDDBDDBBK.',
-      '..KBBDDBDDBBK.',
-      '..KBBDDBDDBBK.',
-      '...KKDDDDDKK..',
-      '....KDKKKDK...',
-      '....KDK.KDK...'
+      '....KKKKKKKK....',
+      '...KHHHHHHHHK...',
+      '...KSHHHHHHSK...',
+      '..KSSHKKKKHSSK..',
+      '...KKHESSEHKK...',
+      '.K..KHSSSSHK....',
+      'KhK.KHSSSSHcK...',
+      'hhhKCHHHHHHccK..',
+      'KhKKMMMMMMMMcK..',
+      'KhKKCCCCccccK...',
+      'KhKKCCCCccccK...',
+      'KhKKCCCCccccK...',
+      'KhKKMMMMMMMMK...',
+      'hhhKKccccccK....',
+      'KhK.KccccccK....',
+      '.K..KccccccK....',
+      '....KccccccK....',
+      '....KkkkkkkK....'
       ]
     },
-    felhound: {
-      w: 16, h: 12, scale: 1,
-      pal: { K: '#10240a', D: '#2c5a12', B: '#4e9e1e', L: '#7ceb3a', G: '#ceff82', E: '#0a1a06' },
-      rows: [
-      '................',
-      '....K.K.KK......',
-      'K..KGKGKGGK.....',
-      'LK.KLKLKLLKKKK..',
-      'KLK.K.KKKKEBEBK.',
-      'KLK.KKBBBBBBBBBK',
-      '.KLKBBBBBBBBBBBK',
-      '..KKBBBBBBBBDDK.',
-      '...KBBBBBBBBBK..',
-      '...KDBDBBDBDBK..',
-      '...KDKDBBDBDK...',
-      '...KDKDKKDKDK...'
-      ]
-    },
-    infernal: {
-      w: 16, h: 16, scale: 2,
-      pal: { K: '#241008', D: '#6b2a10', B: '#b8541c', L: '#ff7a3c', G: '#ffd06b', E: '#ffcf3a' },
+    rifleman: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#120e0a', S: '#d8a882', s: '#a87c58', H: '#6a4a2a', C: '#6a4a2a', c: '#3d2a18', M: '#8a7038', m: '#5a6478', W: '#dfe8f4', G: '#c9a94a', E: '#ffd24a', B: '#e8e0c8', h: '#7a5a30' },
       rows: [
       '................',
-      '................',
-      '.......KKK......',
-      '.KK..KKDDDKK....',
-      'KDDKKDDDDDDDK...',
-      'KDDKDDBBGBBDDK..',
-      'KDDDDGBBBGBBDDK.',
-      '.KKDBBEBBLEBBDK.',
-      '..KDBBGBLBGBBDK.',
-      '..KDBBBGLBGBBDDK',
-      '..KDBBBLBBBBBDDK',
-      '..KDDBLBBBBBDDDK',
-      '...KDDBBBBBDDKK.',
-      '....KDDDDDDDK...',
-      '.....KKDDDKK....',
-      '.......KKK......'
+      '.....KKKKKK.....',
+      '....KHHHHHHK....',
+      '.....KSSSSK.....',
+      '....KSSSSSSK....',
+      '....KSEBBESK....',
+      '..KKKSBBBBSKKK..',
+      '.KCCCCBBBBcccCK.',
+      '.KCCCCCSSccccCKK',
+      '.KCCCCCCCcmmmmmm',
+      '.KCCCCCCCcchhCKK',
+      '..KCCCCCCcchhK..',
+      '..KCMMMMMMMMcK..',
+      '...KcccKKcccK...',
+      '...KcccKKcccK...',
+      '...KcccKKcccK...',
+      '...KcccKKcccK...',
+      '...KkkkKKkkkK...'
       ]
     },
-    abomination: {
-      w: 18, h: 16, scale: 2,
-      pal: { K: '#14200f', D: '#3d5c33', B: '#6f9e5f', L: '#9fd6a0', G: '#d8ffc0', E: '#c04040' },
+    druid: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#0b1408', S: '#c9a882', C: '#3d5c22', c: '#22340f', H: '#2f6a20', M: '#7a5a2a', m: '#3f2e12', B: '#5aa83a', G: '#7ceb3a', E: '#ffe066', h: '#5a4a22' },
       rows: [
-      '..................',
-      '.......KKKKK......',
-      '......KBBBBBK.....',
-      '......KBEBEBK.....',
-      '......KBBBBBK.....',
-      '..KK.KBBBBBBBK.KK.',
-      '.KDDKBGGGGGGGBKDDK',
-      '.KDDBDLLLLLLLDBDDK',
-      '.KDDBDLDLLLLLDBDDK',
-      '.KDDBDLLLLLLLDBDDK',
-      '.KDDBDLLLLLDLDBDDK',
-      '.KDDBDLLLLLLLDBDDK',
-      '..KKBDLLDLLLLDBKK.',
-      '....KBBLLLLLBBK...',
-      '.....KBBBBBBBK....',
-      '......KKBBBKK.....'
+      '..KGKKKKKKKKGK..',
+      '...KHHHHHHHHKKK.',
+      '....KKSSSSKKGGGK',
+      '....KSSSSSSKGhGK',
+      '....KSESSESKKhK.',
+      '....KSSSSSSKKhK.',
+      '....KBBBBBBKKhK.',
+      '...KCBBBBBBcKhK.',
+      '..KCCCCCccccChK.',
+      '..KCCCCCccccChK.',
+      '..KCCCCCccccChK.',
+      '..KCCCCCccccChK.',
+      '...KCGGGGGGcKhK.',
+      '...KCCCCCCCCKK..',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...'
       ]
     },
-    warlock: {
-      w: 14, h: 16, scale: 1,
-      pal: { K: '#140a24', D: '#3a2464', B: '#6b4a9e', L: '#b58bff', G: '#e0ccff', E: '#ff3f8e' },
+    kirintor: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#0c0d18', S: '#e0c0a0', C: '#4a2f7a', c: '#2a1a4a', H: '#33204f', M: '#8f7ad8', m: '#4a3a8a', O: '#b58bff', G: '#b58bff', E: '#d8b8ff', h: '#5a4a22' },
       rows: [
-      '..............',
-      '.......K......',
-      '.....KKDKK....',
-      '....KDDDDDK...',
-      '....KDEDDEKK..',
-      '...KDKKKKKDGK.',
-      '....KDDDDDKDK.',
-      '...KBBBBBBBDK.',
-      '...KGBBLBBGDK.',
-      '...KBBBLBBBDK.',
-      '...KBBBLBBBDK.',
-      '...KBBBLBBBDK.',
-      '...KBBBLBBBDK.',
-      '...KBBBLBBBDK.',
-      '...KBBBBBBBDK.',
-      '....KDKKKDKK..'
+      '....KKKKKKKK....',
+      '...KHHHHHHHHKK..',
+      '...KHHHHHHHOOOK.',
+      '...KHHKKKKHOhOK.',
+      '..K.KHESSEHKhK..',
+      '.KOKKHSSSSHKhK..',
+      'KOOOKHSSSSHKhK..',
+      '.KOKCHHHHHHchK..',
+      '..KCCCCCcccchK..',
+      '..KCCCCCcccchK..',
+      '..KCCCCCcccchK..',
+      '..KCCCCCcccchK..',
+      '...KCOOOOOOchK..',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...'
       ]
     },
-    lich: {
-      w: 14, h: 18, scale: 1,
-      pal: { K: '#0a1826', D: '#1f3c56', B: '#3f7a9e', L: '#8fd7ff', G: '#e0f6ff', E: '#7ceb3a' },
+    priest: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#12100c', S: '#f0d0b0', C: '#dbe4f2', c: '#94a2ba', H: '#d8cba4', M: '#ffd76b', m: '#a07c20', G: '#ffe89a', E: '#8fd7ff', h: '#8a7a4a' },
       rows: [
-      '...KGKGKGKGK..',
-      '...KGKGLGKGK..',
-      '....KLLLLLK...',
-      '...KLLELLELK..',
-      '...KLLLLLLLK..',
-      '....KDDDDDK...',
-      '...KBBBBBBBK..',
-      '...KGBBLBBGK..',
-      '..KDBBBLBBBDK.',
-      '..KDBBBLBBBDK.',
-      '..KDBBBLBBBDK.',
-      '..KDBBBLBBBDK.',
-      '..KDBBBLBBBDK.',
-      '..KDBBBLBBBDK.',
-      '...KBBBLBBBK..',
-      '...KBBBBBBBK..',
-      '....KKKKKKK...',
-      '..............'
+      '...KGGGGGGGGK...',
+      '....KHHHHHHKKKK.',
+      '.....KSSSSKKGGGK',
+      '....KSSSSSSKGhGK',
+      '....KSESSESKKhK.',
+      '....KSSSSSSKKhK.',
+      '....KKSSSSKKKhK.',
+      '...KCCCSScccKhK.',
+      '..KCCCCCccccChK.',
+      '..KCCCCGGcccChK.',
+      '..KCCCCGGcccChK.',
+      '..KCCCCCccccChK.',
+      '...KMMMMMMMMKhK.',
+      '...KCCCCCCCCKK..',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...',
+      '...KCCCCCCCCK...'
       ]
     },
-    boss: {
-      w: 28, h: 28, scale: 2,
-      pal: { K: '#200606', D: '#5e1010', B: '#a02020', L: '#ff4d4d', G: '#ffb0b0', E: '#ffd23f' },
+    paladin: {
+      w: 16, h: 18, scale: 1.16,
+      pal: { K: '#11100c', S: '#e6c09a', C: '#243a5e', c: '#152741', M: '#d5dce8', m: '#8a94a4', W: '#ffffff', G: '#ffd76b', E: '#ffe066', P: '#c9a94a', h: '#7a5a30' },
       rows: [
-      '......KLK..........KLK......',
-      '......KLK..........KLK......',
-      '.......KLK........KLK.......',
-      '........KLK......KLK........',
-      '........KLK......KLK........',
-      '.KK......KLK....KLK......KK.',
-      'KDDKK.....KLKKKKLK.....KKDDK',
-      'KDKDDKK....KBBBBK....KKDDKDK',
-      'KDKKDDDK..KBBBBBBK..KDDDKKDK',
-      'DKKDDDDDKKBBEBBEBBKKDDDDDKKD',
-      'DKKDDDDDKKBBBBBBBBKKDDDDDKKD',
-      'DKDDDDDDDKKBBBBBBKKDDDDDDDKD',
-      'DDDDDDDDDDKBBBBBBKDDDDDDDDDD',
-      'KKDDDDDDDDKBBBBBBKDDDDDDDDKK',
-      '..KDDDDDKLLLLLLLLLLKDDDDDK..',
-      '.KDDDDDDKKBBBDBBBBKKDDDDDDK.',
-      '.KDBBBBDKBBBBDBBBBBKDBBBBDK.',
-      '.KDBBBBKDBBBBDBBBBBDKBBBBDK.',
-      '.KDKKKKKBBBBBDBBBBBBKKKKKDK.',
-      '..K.....KBBBBDBBBBBK.....K..',
-      '........KBBBBDBBBBBK........',
-      '.........KBBBDBBBBK.........',
-      '..........KBBDBBBK..........',
-      '.........KDDDKKDDDK.........',
-      '.........KDDDKKDDDK.........',
-      '.........KDDDKKDDDK.........',
-      '.........KDDDKKDDDK.........',
-      '..........KKK..KKK..........'
+      '.....KKKKKK.....',
+      '....KMMMMMMK....',
+      '....KMMMMMMKKKK.',
+      '....KMMMMMMMMMMK',
+      '..K.KMMEEMMMMMMK',
+      '.KGKKMMKKMMMMMMK',
+      '.KMMMMMMMmmmhMMK',
+      '.KMMMMMSSmmmhMK.',
+      'KGGGMMMMMmmmhMK.',
+      'KWWWMGGGGGGmhMK.',
+      'KWGWMGGGGGGmhMK.',
+      'KWWWMMMMMmmmhMK.',
+      'KGGGGGGGGGGGhK..',
+      '.KKKKMMMMMMKK...',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KmmmmmmK....'
       ]
     },
+    huntress: {
+      w: 16, h: 18, scale: 1,
+      pal: { K: '#0a0c16', S: '#b39ad0', C: '#3c2a5a', c: '#241a38', H: '#2e2350', M: '#a8b6d0', m: '#5a6478', W: '#d8f0ff', G: '#ffd76b', E: '#bffcff' },
+      rows: [
+      '....KHHHHHHK....',
+      '...KHHHHHHHHK...',
+      '..KSHKSSSSKHSK..',
+      '.KSKHSSSSSSHKSK.',
+      '.KKKHSESSESHKKK.',
+      'KWK.KSSSSSSK.KWK',
+      'WWK.KKSSSSKK.KWW',
+      'WWKKCCCSScccKKWW',
+      'KWKCCCCCccccCKWK',
+      '.KKCCCCCccccCKK.',
+      '..KCCCCCccccCK..',
+      '..KCCCCCccccCK..',
+      '...KMMMMMMMMK...',
+      '....KccccccK....',
+      '....KccccccK....',
+      '....KccccccK....',
+      '....KccccccK....',
+      '....KkkkkkkK....'
+      ]
+    },
+    knight: {
+      w: 16, h: 18, scale: 1.12,
+      pal: { K: '#0c1018', S: '#d8b090', C: '#1d3557', c: '#0f1e33', M: '#93a2b6', m: '#566072', W: '#dfe8f4', G: '#c9a94a', P: '#c03a4a', E: '#8fd7ff' },
+      rows: [
+      '.....KKPPKK.....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '..KKKMMEEMMKKKK.',
+      '.KGGKMMKKMMKGGWK',
+      '.KMMMCMMMmCmmMWK',
+      '.KMMMCCSSCCmmMWK',
+      '.KMMMCMMMmCmmMWK',
+      '.KMMMCMGGmCmmMWK',
+      '.KMMMCMMMmCmmMWK',
+      '..KCCCMMMmCCCKWK',
+      '..KCGGGGGGGGCGWG',
+      '...KKMMMMMMKKKKK',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KMMMMMMK....',
+      '....KmmmmmmK....'
+      ]
+    },
+    treant: {
+      w: 16, h: 18, scale: 1.5,
+      pal: { K: '#0c1206', B: '#5a4030', b: '#3a2a1e', L: '#4a8a32', l: '#7ceb3a', E: '#ffe066' },
+      rows: [
+      '......KllKKlKK..',
+      '...KKKKKKKLLLLK.',
+      '..KLLLBBBBLLLLlK',
+      '.KlLLLEbbELLLLK.',
+      '..KLLLbbbbLLLLK.',
+      '...KKBbKKbBKKK..',
+      '....KBbbbbBK....',
+      '....KBBBBBBK....',
+      '...KBBBBBBBBK...',
+      '..KbBBbbbbBBbKK.',
+      '.KKbBBbbbbBBbBBK',
+      'KBBbBBbbbbBBbBBL',
+      'LBBbBBbbbbBBbBBK',
+      'KBBbBbBBBBbBbBBK',
+      'KBBbBBBBBBBBbBBK',
+      'KBBbBBbBBbBBbKK.',
+      '.KKbBBBBBBBBbK..',
+      '...KBBBBBBBBK...'
+      ]
+    },
+    elemental: {
+      w: 16, h: 18, scale: 1.28,
+      pal: { K: '#0a1420', C: '#3a7ab8', c: '#24507a', W: '#a8e8ff', w: '#6ec8ff', E: '#ffffff' },
+      rows: [
+      '.....KWKKWK.....',
+      '....KWKKKKWK....',
+      '.....KKWWKK.....',
+      '....KCCCCCCK....',
+      '....KCCWWCCK....',
+      '....KCECCECK....',
+      '...KCCWCCWCCK...',
+      '...KwCCCCCCCK...',
+      '..KCCCCCCccwcK..',
+      '..KCCCWWWWcccK..',
+      '..KCCCWWWWcccK..',
+      '..KCCCWWWWcccK..',
+      '..KCCwCCCcwccK..',
+      '..KCCCCCCccccK..',
+      '..KccCCCCCCccK..',
+      '..KccccccccccK..',
+      '...KKccccccKK...',
+      '.....KKKKKK.....'
+      ]
+    }
   };
 
   var ICON_ART = {
@@ -3005,10 +3091,13 @@
     }
     if (shownBoss) { drawChampionBar(shownBoss); }
 
-    var ico = 15;
+    var ico = 13;
     var gap = 2;
     var ix = 3;
-    var iy = AH - 32;
+    var iy = AH - 30;
+    var stripW = Math.min(AW - 6, (P.weapons.length + Object.keys(P.pass).length) * (ico + gap) + 4);
+    g2.fillStyle = 'rgba(6,9,16,0.42)';
+    g2.fillRect(1, iy - 2, stripW, ico + 5);
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
       var wic = iconCanvas(wp.evo ? 'evo_' + wp.id : wp.id);
@@ -3589,7 +3678,7 @@
     if (S.mode === 'hub') {
       ev.preventDefault();
       var hitSt = hubTapStation(ev.clientX, ev.clientY);
-      if (hitSt && HUB.near && HUB.near.id === hitSt.id) {
+      if (hitSt && HUB.near && HUB.near.id === hitSt.id && !(HUB.closedT > 0) && !(HUB.openedT > 0)) {
         openStation(hitSt.id);
         return;
       }
@@ -3761,7 +3850,7 @@
   // ===================================================================
   //  IL CROCEVIA — mappa camminabile: due vendor, fontana, uscita
   // ===================================================================
-  var HUB_W = 452, HUB_H = 828, HUB_WALL = 54, HUB_SPEED = 178;
+  var HUB_W = 600, HUB_H = 980, HUB_WALL = 54, HUB_SPEED = 182;
 
   var HUB = {
     x: 226, y: 604, face: 1, moving: false,
@@ -3773,50 +3862,61 @@
   var HUB_STATIONS = [
     { id: 'forge', icon: 'wblade', name: 'FUCINA DELLE LAME', kind: 'throne',
       sub: 'Il Re Lich siede sul Trono Gelido e vende armi: quelle che compri non si perdono.',
-      x: 100, y: 300, nx: 100, ny: 292, ax: 104, ay: 378, npc: 'lichking',
+      x: 148, y: 330, nx: 148, ny: 322, ax: 148, ay: 408, npc: 'lichking',
       talk: 'Ogni lama ha gia scelto il suo padrone.' },
     { id: 'armory', icon: 'armor', name: 'ARMERIA', kind: 'armory',
       sub: 'Garrosh vende ferro da guerra: piu vita, piu armatura, meno pieta.',
-      x: 344, y: 268, ax: 340, ay: 336, npc: 'garrosh',
+      x: 452, y: 330, ax: 452, ay: 400, npc: 'garrosh',
       talk: 'Chi non ha corazza non ha futuro.' },
     { id: 'fountain', icon: 'vitality', name: 'MOONWELL', kind: 'fountain',
       sub: 'L acqua lunare ricorda ogni caduta: qui compri i talenti che restano per sempre.',
-      x: 220, y: 470, ax: 220, ay: 528, npc: null, talk: '' },
+      x: 300, y: 620, ax: 300, ay: 678, npc: null, talk: '' },
     { id: 'codex', icon: 'shadow', name: 'CAMPIONI DI AZEROTH', kind: 'codex',
       sub: 'Il libro delle tue caccie: chi hai visto, chi hai piegato, cosa ti resta da abbattere.',
-      x: 306, y: 604, ax: 306, ay: 664, npc: null, talk: '' },
+      x: 96, y: 620, ax: 96, ay: 690, npc: null, talk: '' },
     { id: 'gate', icon: 'glaive', name: 'PORTALE DEL FEL', kind: 'gate', gate: true,
       sub: 'Oltre il varco scegli la modalita e parti per Azeroth.',
-      x: 220, y: 742, ax: 220, ay: 656, npc: null, talk: '' }
+      x: 300, y: 898, ax: 300, ay: 812, npc: null, talk: '' }
   ];
 
   var HUB_DECOR = [
-    { kind: 'statue', x: 220, y: 148 },
-    { kind: 'banner', x: 84, y: 64 }, { kind: 'banner', x: 220, y: 64 }, { kind: 'banner', x: 356, y: 64 },
-    { kind: 'torch', x: 56, y: 200 }, { kind: 'torch', x: 396, y: 200 },
-    { kind: 'torch', x: 56, y: 470 }, { kind: 'torch', x: 396, y: 470 },
-    { kind: 'torch', x: 152, y: 64 }, { kind: 'torch', x: 288, y: 64 },
-    { kind: 'brazier', x: 132, y: 754 }, { kind: 'brazier', x: 308, y: 754 },
-    { kind: 'crate', x: 66, y: 556 }, { kind: 'crate', x: 98, y: 572 },
-    { kind: 'barrel', x: 384, y: 560 }, { kind: 'barrel', x: 408, y: 542 },
-    { kind: 'crystal', x: 58, y: 396 }, { kind: 'crystal', x: 86, y: 384 },
-    { kind: 'crystal', x: 366, y: 396 }, { kind: 'crystal', x: 394, y: 384 },
-    { kind: 'trophy', x: 356, y: 176 }, { kind: 'trophy', x: 296, y: 176 },
-    { kind: 'vine', x: 56, y: 300 }, { kind: 'vine', x: 396, y: 300 },
-    { kind: 'vine', x: 56, y: 620 }, { kind: 'vine', x: 396, y: 620 },
-    { kind: 'rug', x: 220, y: 470 }
+    { kind: 'statue', x: 300, y: 168 },
+    { kind: 'banner', x: 120, y: 64 }, { kind: 'banner', x: 300, y: 64 }, { kind: 'banner', x: 480, y: 64 },
+    { kind: 'torch', x: 66, y: 220 }, { kind: 'torch', x: 534, y: 220 },
+    { kind: 'torch', x: 66, y: 520 }, { kind: 'torch', x: 534, y: 520 },
+    { kind: 'torch', x: 210, y: 64 }, { kind: 'torch', x: 390, y: 64 },
+    { kind: 'brazier', x: 190, y: 906 }, { kind: 'brazier', x: 410, y: 906 },
+    { kind: 'crate', x: 74, y: 760 }, { kind: 'crate', x: 106, y: 776 },
+    { kind: 'barrel', x: 500, y: 764 }, { kind: 'barrel', x: 528, y: 744 },
+    { kind: 'crystal', x: 68, y: 430 }, { kind: 'crystal', x: 96, y: 418 },
+    { kind: 'crystal', x: 504, y: 430 }, { kind: 'crystal', x: 532, y: 418 },
+    { kind: 'trophy', x: 480, y: 196 }, { kind: 'trophy', x: 404, y: 196 },
+    { kind: 'vine', x: 66, y: 330 }, { kind: 'vine', x: 534, y: 330 },
+    { kind: 'vine', x: 66, y: 640 }, { kind: 'vine', x: 534, y: 640 },
+    { kind: 'rug', x: 300, y: 620 },
+    { kind: 'statue', x: 196, y: 856 }, { kind: 'statue', x: 404, y: 856 },
+    { kind: 'brazier', x: 232, y: 700 }, { kind: 'brazier', x: 368, y: 700 },
+    { kind: 'brazier', x: 232, y: 470 }, { kind: 'brazier', x: 368, y: 470 },
+    { kind: 'crystal', x: 214, y: 236 }, { kind: 'crystal', x: 386, y: 236 },
+    { kind: 'crate', x: 196, y: 372 }, { kind: 'barrel', x: 196, y: 400 },
+    { kind: 'barrel', x: 404, y: 372 }, { kind: 'crate', x: 404, y: 400 },
+    { kind: 'vine', x: 74, y: 760 }, { kind: 'vine', x: 526, y: 760 },
+    { kind: 'torch', x: 148, y: 430 }, { kind: 'torch', x: 452, y: 430 },
+    { kind: 'banner', x: 76, y: 560 }, { kind: 'banner', x: 524, y: 560 }
   ];
 
   var HUB_SOLIDS = [
-    { x: 344, y: 254, w: 68, h: 32 },
-    { x: 100, y: 250, w: 62, h: 32 },
-    { x: 220, y: 454, w: 94, h: 44 },
-    { x: 220, y: 728, w: 114, h: 30 },
-    { x: 306, y: 604, w: 58, h: 28 },
-    { x: 220, y: 148, w: 50, h: 26 },
-    { x: 66, y: 564, w: 26, h: 20 }, { x: 98, y: 580, w: 24, h: 18 },
-    { x: 384, y: 568, w: 24, h: 20 }, { x: 408, y: 550, w: 24, h: 20 },
-    { x: 132, y: 760, w: 26, h: 18 }, { x: 308, y: 760, w: 26, h: 18 }
+    { x: 452, y: 322, w: 64, h: 26 },
+    { x: 148, y: 322, w: 58, h: 26 },
+    { x: 300, y: 606, w: 92, h: 40 },
+    { x: 300, y: 892, w: 112, h: 28 },
+    { x: 96, y: 610, w: 54, h: 24 },
+    { x: 300, y: 168, w: 48, h: 24 },
+    { x: 74, y: 764, w: 24, h: 18 }, { x: 106, y: 780, w: 22, h: 16 },
+    { x: 500, y: 768, w: 22, h: 18 }, { x: 528, y: 748, w: 22, h: 18 },
+    { x: 190, y: 912, w: 24, h: 16 }, { x: 410, y: 912, w: 24, h: 16 },
+    { x: 196, y: 862, w: 46, h: 22 }, { x: 404, y: 862, w: 46, h: 22 },
+    { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
 
   var HUB_NPC_ART = {
@@ -3969,8 +4069,8 @@
   }
 
   function hubRespawn() {
-    HUB.x = 226;
-    HUB.y = 604;
+    HUB.x = 300;
+    HUB.y = 768;
     HUB.face = 1;
     hubEnter();
   }
@@ -4012,21 +4112,20 @@
 
     if (HUB.moving) {
       if (Math.abs(mx) > 0.2) { HUB.face = mx > 0 ? 1 : -1; }
-      var nx = HUB.x + mx * HUB_SPEED * dt;
-      var ny = HUB.y + my * HUB_SPEED * dt;
+      var px = HUB.x, py = HUB.y;
+      var nx = px + mx * HUB_SPEED * dt;
+      var ny = py + my * HUB_SPEED * dt;
       var r = 11;
       for (var i = 0; i < HUB_SOLIDS.length; i++) {
         var s = HUB_SOLIDS[i];
-        var left = nx + r - (s.x - s.w / 2);
-        var right = (s.x + s.w / 2) - (nx - r);
-        var top = ny + r - (s.y - s.h);
-        var bottom = s.y - (ny - r);
-        if (left <= 0 || right <= 0 || top <= 0 || bottom <= 0) { continue; }
-        var minPen = Math.min(left, right, top, bottom);
-        if (minPen === left) { nx = s.x - s.w / 2 - r; }
-        else if (minPen === right) { nx = s.x + s.w / 2 + r; }
-        else if (minPen === top) { ny = s.y - s.h - r; }
-        else { ny = s.y + r; }
+        var boxL = s.x - s.w / 2, boxR = s.x + s.w / 2;
+        var boxT = s.y - s.h, boxB = s.y;
+        if (nx + r <= boxL || nx - r >= boxR || ny + r <= boxT || ny - r >= boxB) { continue; }
+        if (px + r <= boxL) { nx = boxL - r; }
+        else if (px - r >= boxR) { nx = boxR + r; }
+        else if (py + r <= boxT) { ny = boxT - r; }
+        else if (py - r >= boxB) { ny = boxB + r; }
+        else { nx = px; ny = py; }
       }
       HUB.x = hubClamp(nx, HUB_WALL + 14, HUB_W - HUB_WALL - 14);
       HUB.y = hubClamp(ny, HUB_WALL + 34, HUB_H - 46);
@@ -4034,6 +4133,11 @@
 
     HUB.near = hubNearest();
     HUB.hintT += dt;
+    if (HUB.openedT > 0) { HUB.openedT -= dt; }
+    if (HUB.closedT > 0) {
+      HUB.closedT -= dt;
+      if (!HUB.moving) { HUB.closedT = Math.max(HUB.closedT, 0.12); }
+    }
 
     if (HUB.embers.length < 30 && Math.random() < dt * 12) {
       HUB.embers.push({
@@ -4826,7 +4930,9 @@
     for (var i = 0; i < HUB_STATIONS.length; i++) {
       var st = HUB_STATIONS[i];
       var x = st.x - HUB.cx, y = st.y - HUB.cy;
-      if (Math.abs(ax - x) < 62 && ay < y + 26 && ay > y - 120) { return st; }
+      var reach = st.id === 'gate' ? 46 : 34;
+      var top = st.id === 'gate' ? 70 : 96;
+      if (Math.abs(ax - x) < reach && ay < y + 18 && ay > y - top) { return st; }
     }
     return null;
   }
@@ -5015,6 +5121,7 @@
 
   function openStation(id) {
     HUB.open = id;
+    HUB.openedT = 0.35;
     HUB.near = hubStation(id);
     renderStation(id);
     showEl($station);
@@ -5028,6 +5135,7 @@
     hideEl($station);
     S.mode = 'hub';
     HUB.open = null;
+    HUB.closedT = 0.5;
     joystick.active = false;
     joystick.id = null;
   }
@@ -5140,6 +5248,18 @@
         return { enemies: enemies.length, proj: proj.length, eproj: eproj.length, gems: gems.length, zones: zones.length };
       },
       enemies: function () { return enemies; },
+      enemyRoster: ENEMIES,
+      enemyArtKeys: function () { return Object.keys(ENEMY_ART); },
+      artRows: function (key) { return (ENEMY_ART[key] && ENEMY_ART[key].rows) || []; },
+      artInk: function (key) {
+        var c = enemyCanvas[key];
+        if (!c) { return -1; }
+        var d = c._canvas ? c._canvas.getData() : null;
+        if (!d) { return -1; }
+        var n = 0;
+        for (var i = 3; i < d.length; i += 4) { if (d[i] > 8) { n++; } }
+        return n;
+      },
       bossRoster: BOSS_ROSTER,
       bossOrder: BOSS_ORDER,
       spawnChampion: function (id) {
