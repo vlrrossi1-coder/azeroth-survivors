@@ -88,8 +88,8 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 18, Object.keys(enemyArt).join(','));
-for (const champ of ['maiev', 'tyrande', 'jaina', 'malfurion', 'thrall', 'varian']) {
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 22, Object.keys(enemyArt).join(','));
+for (const champ of ['maiev', 'tyrande', 'jaina', 'malfurion', 'thrall', 'varian', 'uther', 'anduin', 'khadgar', 'velen']) {
   const f = path.join(ROOT, 'assets/enemies', champ + '.png');
   ok('champion ' + champ + ' has forged art', fs.existsSync(f));
   if (fs.existsSync(f)) {

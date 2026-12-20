@@ -1,4 +1,4 @@
-const CACHE = 'azeroth-survivors-v35';
+const CACHE = 'azeroth-survivors-v36';
 const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', './hero.png',
   './assets/sprites/hero_illidan.png', './assets/sprites/hero_illidan_96.png',
   './assets/sprites/hero_illidan_62.png', './assets/npc/lichking.png', './assets/npc/garrosh.png',
@@ -9,6 +9,8 @@ const ASSETS = ['./', './index.html', './game.js', './assets/icons/icons.js', '.
   './assets/enemies/treant.png', './assets/enemies/elemental.png',
   './assets/enemies/knight.png', './assets/enemies/paladin.png',
   './assets/enemies/malfurion.png', './assets/enemies/thrall.png', './assets/enemies/varian.png',
+  './assets/enemies/uther.png', './assets/enemies/anduin.png', './assets/enemies/khadgar.png',
+  './assets/enemies/velen.png',
   './assets/weapons/wglaive.png', './assets/weapons/wglaive_56.png',
   './assets/weapons/wchaos.png', './assets/weapons/wchaos_56.png',
   './assets/weapons/wflame.png', './assets/weapons/wflame_56.png',

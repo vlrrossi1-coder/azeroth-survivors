@@ -5035,7 +5035,11 @@
     paladin: 'assets/enemies/paladin.png',
     malfurion: 'assets/enemies/malfurion.png',
     thrall: 'assets/enemies/thrall.png',
-    varian: 'assets/enemies/varian.png'
+    varian: 'assets/enemies/varian.png',
+    uther: 'assets/enemies/uther.png',
+    anduin: 'assets/enemies/anduin.png',
+    khadgar: 'assets/enemies/khadgar.png',
+    velen: 'assets/enemies/velen.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
