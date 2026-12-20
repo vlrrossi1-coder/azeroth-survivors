@@ -1,4 +1,4 @@
-const CACHE = 'azeroth-survivors-v41';
+const CACHE = 'azeroth-survivors-v42';
 const ASSETS = ['./', './index.html', './game.js', './assets/icons/abilities/glaive.png', './assets/icons/abilities/fireball.png', './assets/icons/abilities/whirlwind.png', './assets/icons/abilities/holynova.png', './assets/icons/abilities/chain.png', './assets/icons/abilities/shadow.png', './assets/icons/abilities/conse.png', './assets/icons/weapons/wglaive.png', './assets/icons/weapons/wchaos.png', './assets/icons/weapons/wflame.png', './assets/icons/weapons/wmoon.png', './assets/icons/weapons/wvoid.png', './assets/icons/weapons/wsoul.png', './assets/icons/weapons/wlight.png', './assets/icons/passives/might.png', './assets/icons/passives/haste.png', './assets/icons/passives/area.png', './assets/icons/passives/velocity.png', './assets/icons/passives/magnet.png', './assets/icons/passives/armor.png', './assets/icons/passives/vitality.png', './assets/icons/passives/wisdom.png', './assets/icons/passives/regen.png', './assets/icons/evolutions/evo_glaive.png', './assets/icons/evolutions/evo_fireball.png', './assets/icons/evolutions/evo_whirlwind.png', './assets/icons/evolutions/evo_holynova.png', './assets/icons/evolutions/evo_chain.png', './assets/icons/evolutions/evo_shadow.png', './assets/icons/evolutions/evo_conse.png', './assets/icons/icons.js', './hero.png',
   './assets/sprites/hero_illidan.png', './assets/sprites/hero_illidan_96.png',
   './assets/sprites/hero_illidan_62.png', './assets/npc/lichking.png', './assets/npc/garrosh.png',
@@ -18,6 +18,9 @@ const ASSETS = ['./', './index.html', './game.js', './assets/icons/abilities/gla
   './assets/weapons/wvoid.png', './assets/weapons/wvoid_56.png',
   './assets/weapons/wsoul.png', './assets/weapons/wsoul_56.png',
   './assets/weapons/wlight.png', './assets/weapons/wlight_56.png',
+  './assets/hub/fountain.png', './assets/hub/gate.png', './assets/hub/throne.png',
+  './assets/hub/armory.png', './assets/hub/statue.png', './assets/hub/brazier.png',
+  './assets/hub/torch.png', './assets/hub/codex.png',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

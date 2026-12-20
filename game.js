@@ -5141,6 +5141,46 @@
     }
   }
 
+  var HUB_PROP_SRC = {
+    fountain: { src: 'assets/hub/fountain.png', w: 112, h: 72 },
+    gate: { src: 'assets/hub/gate.png', w: 128, h: 116 },
+    throne: { src: 'assets/hub/throne.png', w: 112, h: 124 },
+    armory: { src: 'assets/hub/armory.png', w: 124, h: 112 },
+    statue: { src: 'assets/hub/statue.png', w: 92, h: 124 },
+    brazier: { src: 'assets/hub/brazier.png', w: 36, h: 50 },
+    torch: { src: 'assets/hub/torch.png', w: 26, h: 54 },
+    codex: { src: 'assets/hub/codex.png', w: 84, h: 80 }
+  };
+  var hubPropImg = {}, hubPropReady = {};
+
+  function preloadHubProps() {
+    if (typeof Image === 'undefined') { return; }
+    for (var key in HUB_PROP_SRC) {
+      (function (k) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.width || !im.height) { return; }
+          hubPropImg[k] = im;
+          hubPropReady[k] = true;
+        };
+        im.src = HUB_PROP_SRC[k].src;
+      })(key);
+    }
+  }
+
+  function hubPropDraw(key, x, y) {
+    var def = HUB_PROP_SRC[key];
+    if (!def || !hubPropReady[key]) { return false; }
+    var w = def.w, h = def.h;
+    var left = Math.round(x - w / 2), top = Math.round(y - h + 5);
+    if (left > W || left + w < 0 || top > H || top + h < 0) { return true; }
+    var smooth = g2.imageSmoothingEnabled;
+    g2.imageSmoothingEnabled = false;
+    g2.drawImage(hubPropImg[key], left, top, w, h);
+    g2.imageSmoothingEnabled = smooth;
+    return true;
+  }
+
   var npcPhotoCanvas = {};
   function npcSprite(key) {
     if (npcPhotoCanvas[key]) { return npcPhotoCanvas[key]; }
@@ -6046,6 +6086,7 @@
   function hubDrawProp(d) {
     var x = d.x - HUB.cx, y = d.y - HUB.cy;
     if (x < -140 || y < -170 || x > W + 140 || y > H + 140) { return; }
+    if (hubPropDraw(d.kind, x, y)) { return; }
     switch (d.kind) {
       case 'statue': drawHubStatue(x, y); break;
       case 'fountain': drawHubFountain(x, y); break;
@@ -6713,6 +6754,7 @@
     hubBuildArt();
     preloadIcons();
     preloadNpcArt();
+    preloadHubProps();
     preloadEnemyArt();
     preloadWeaponIcons();
     preloadHeroArt();
@@ -6843,6 +6885,15 @@
         for (var k in NPC_IMG_SRC) { out[k] = { ready: !!npcReady[k], src: NPC_IMG_SRC[k], h: NPC_IMG_H[k] }; }
         return out;
       },
+      hubPropArt: function () {
+        var out = {};
+        for (var k in HUB_PROP_SRC) {
+          out[k] = { ready: !!hubPropReady[k], src: HUB_PROP_SRC[k].src,
+            w: HUB_PROP_SRC[k].w, h: HUB_PROP_SRC[k].h };
+        }
+        return out;
+      },
+      stubHubProp: function (k, w, h) { hubPropImg[k] = { width: w, height: h }; hubPropReady[k] = true; },
       enemies: function () { return enemies; },
       enemyRoster: ENEMIES,
       enemyArtKeys: function () { return Object.keys(ENEMY_ART); },

@@ -193,5 +193,36 @@ const stubbed = dbg.npcSprite('lichking');
 ok('a dropped picture is scaled to 96 px wide', !!stubbed && stubbed.width === 96, stubbed && String(stubbed.width));
 ok('a dropped picture keeps its proportions', !!stubbed && stubbed.height === 192, stubbed && String(stubbed.height));
 
+const propArt = dbg.hubPropArt();
+const PROP_NATIVE = {
+  fountain: [224, 144], gate: [256, 232], throne: [224, 248], armory: [248, 224],
+  statue: [184, 248], brazier: [88, 124], torch: [68, 144], codex: [168, 160]
+};
+ok('every crossroads prop has a forged sprite', Object.keys(PROP_NATIVE).every((k) => !!propArt[k]),
+  Object.keys(propArt).join(','));
+for (const key of Object.keys(PROP_NATIVE)) {
+  const slot = propArt[key];
+  ok('prop ' + key + ' points inside assets/hub', !!slot && slot.src === 'assets/hub/' + key + '.png',
+    slot && slot.src);
+  const file = path.join(__dirname, '..', 'assets/hub', key + '.png');
+  ok('prop ' + key + ' file is in the repo', fs.existsSync(file));
+  if (!fs.existsSync(file)) { continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hgt = buf.readUInt32BE(20);
+  ok('prop ' + key + ' is a png with alpha', buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && buf[25] === 6);
+  ok('prop ' + key + ' is refined at ' + PROP_NATIVE[key][0] + 'x' + PROP_NATIVE[key][1],
+    w === PROP_NATIVE[key][0] && hgt === PROP_NATIVE[key][1], w + 'x' + hgt);
+  const ratio = (slot.w / slot.h) / (w / hgt);
+  ok('prop ' + key + ' keeps its proportions on screen', ratio > 0.75 && ratio < 1.25, ratio.toFixed(2));
+}
+const stationKinds = dbg.stations.map((st) => st.kind).filter((k) => PROP_NATIVE[k]);
+ok('every station draws a forged prop', stationKinds.length === dbg.stations.length,
+  stationKinds.join(','));
+dbg.stubHubProp('gate', 256, 232);
+for (let i = 0; i < 3; i++) { h.step(1000 / 60); }
+ok('the crossroads renders with the forged props', !dbg.renderFault(), String(dbg.renderFault()));
+ok('the forged props keep the hub free of draw errors', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
 console.log(fails === 0 ? '\nALL HUB TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
