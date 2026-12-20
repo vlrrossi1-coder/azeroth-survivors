@@ -170,5 +170,15 @@ ok('shards grew from the run', dbg.meta.shards > 0, dbg.meta.shards);
 const saved = h.win.localStorage.getItem('azeroth.meta.v1');
 ok('meta persisted', !!saved && JSON.parse(saved).shards === dbg.meta.shards);
 
+const npcArt = dbg.npcArt();
+ok('both vendors have a picture slot', !!npcArt.lichking && !!npcArt.garrosh);
+ok('the picture slot points inside assets/npc', /^assets\/npc\/lichking\.png$/.test(npcArt.lichking.src) && /^assets\/npc\/garrosh\.png$/.test(npcArt.garrosh.src));
+ok('the picture slot is big enough to show detail', npcArt.lichking.h >= 120 && npcArt.garrosh.h >= 120, JSON.stringify(npcArt));
+ok('without a picture the hand drawn vendor is used', dbg.npcSprite('lichking') === null);
+dbg.stubNpc('lichking', 256, 512);
+const stubbed = dbg.npcSprite('lichking');
+ok('a dropped picture is scaled to 96 px wide', !!stubbed && stubbed.width === 96, stubbed && String(stubbed.width));
+ok('a dropped picture keeps its proportions', !!stubbed && stubbed.height === 192, stubbed && String(stubbed.height));
+
 console.log(fails === 0 ? '\nALL HUB TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);

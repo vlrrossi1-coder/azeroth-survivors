@@ -149,6 +149,13 @@ Ogni abilita', passiva, evoluzione, arma e talento ha la sua icona: 30 jpg local
 piu' un set di icone in pixel art disegnate a mano per tutto quello che manca (frammenti, lama della fucina,
 proiettili), quindi non esiste un buco visivo.
 
+### Ritratti degli NPC
+
+Il Crocevia disegna Lich King e Garrosh con sprite in pixel art, ma ha gia' uno slot per ritratti
+illustrati: se compare `assets/npc/lichking.png` o `assets/npc/garrosh.png` il gioco lo usa da solo,
+nel Crocevia (alto 128/132 px) e come ritratto nell'intestazione del banco. Specifiche in
+`assets/npc/README.md` (PNG trasparente, figura intera, piedi sul bordo inferiore, 512-1024 px).
+
 ### Feel e comandi
 
 - **Pausa** e **mute** con i due pulsanti in basso a destra; pausa automatica quando esci dall'app.
