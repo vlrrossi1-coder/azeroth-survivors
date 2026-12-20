@@ -1355,28 +1355,28 @@
 
   var STAGES = [
     {
-      name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#33241b', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: 'rgba(226,180,110,0.045)',
-      tileDim: 'rgba(190,140,80,0.022)', accent: 'rgba(255,170,80,0.55)',
+      name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#3b2a1e', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: '#4b3626',
+      tileDim: '#33251a', accent: 'rgba(255,170,80,0.55)',
       pool: ['footman', 'footman', 'rifleman']
     },
     {
-      name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#1c2a17', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: 'rgba(150,240,120,0.045)',
-      tileDim: 'rgba(110,200,90,0.022)', accent: 'rgba(124,235,58,0.55)',
+      name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#22321b', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: '#2f4523',
+      tileDim: '#1e2e17', accent: 'rgba(124,235,58,0.55)',
       pool: ['grunt', 'sentinel', 'huntress', 'knight']
     },
     {
-      name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#1a2431', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: 'rgba(150,210,255,0.05)',
-      tileDim: 'rgba(110,170,230,0.024)', accent: 'rgba(160,220,255,0.55)',
+      name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#22303f', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: '#2f4152',
+      tileDim: '#1f2c3a', accent: 'rgba(160,220,255,0.55)',
       pool: ['huntress', 'elemental', 'kirintor', 'treant']
     },
     {
-      name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#1f1629', 'propDark': '#332347', 'propLight': '#4a3266', tile: 'rgba(180,130,255,0.05)',
-      tileDim: 'rgba(140,100,220,0.024)', accent: 'rgba(190,130,255,0.55)',
+      name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#271c33', 'propDark': '#332347', 'propLight': '#4a3266', tile: '#362646',
+      tileDim: '#241a30', accent: 'rgba(190,130,255,0.55)',
       pool: ['knight', 'paladin', 'elemental', 'kirintor', 'treant']
     },
     {
-      name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#12252a', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: 'rgba(120,220,210,0.045)',
-      tileDim: 'rgba(90,180,175,0.022)', accent: 'rgba(120,230,210,0.55)',
+      name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#172d33', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: '#22424a',
+      tileDim: '#142b31', accent: 'rgba(120,230,210,0.55)',
       pool: ['druid', 'kirintor', 'priest', 'paladin', 'elemental']
     }
   ];
@@ -1503,6 +1503,7 @@
   var enemies = [], proj = [], eproj = [], rings = [], zones = [], pulses = [];
   var bolts = [], gems = [], parts = [], dmgNumbers = [];
   var telegraphs = [];
+  var sparks = [];
   var joystick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
   var keys = {};
 
@@ -1874,7 +1875,7 @@
     S.stageBanner = 2.6;
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = [];
-    pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = [];
+    pulses = []; bolts = []; gems = []; parts = []; dmgNumbers = []; telegraphs = []; sparks = [];
     hideEl($station);
     hideEl($over);
     hideEl($levelup);
@@ -1934,6 +1935,7 @@
 
   function addDeathFx(e) {
     deaths.push({ x: e.x, y: e.y, r: e.r, art: e.art, col: e.col, life: e.boss ? 0.6 : 0.34, max: e.boss ? 0.6 : 0.34 });
+    addParticle(e.x, e.y, e.dark || '#1a1226', e.boss ? 190 : 110, e.boss ? 14 : 5);
     if (deaths.length > 40) { deaths.shift(); }
   }
 
@@ -1972,8 +1974,14 @@
     }
     e.hp -= dmg;
     e.flash = crit ? 0.16 : 0.09;
-    if (element) {
-      addParticle(e.x, e.y, element, crit ? 130 : 80, crit ? 6 : 3);
+    var hitCol = element || e.col || '#ffd76b';
+    addParticle(e.x, e.y, hitCol, crit ? 150 : 95, crit ? 7 : 4);
+    addParticle(e.x, e.y, '#ffffff', crit ? 120 : 70, crit ? 3 : 1);
+    sparks.push({ x: e.x, y: e.y, r: e.r, life: crit ? 0.18 : 0.1, max: crit ? 0.18 : 0.1, col: hitCol, crit: !!crit });
+    if (sparks.length > 40) { sparks.shift(); }
+    if (crit) {
+      rings.push({ x: e.x, y: e.y, r: 4, grow: 210, maxR: 22 + e.r, dmg: 0, hit: [], col: '#ffe066', thin: true });
+      if (!S.shakeOff) { S.shake = Math.max(S.shake, 2.5); }
     }
     if (sx !== undefined && !e.boss) {
       var kx = e.x - sx, ky = e.y - sy;
@@ -2288,7 +2296,7 @@
   function updateSpawn(dt) {
     S.spawnCd -= dt;
     if (S.spawnCd <= 0) {
-      var count = 1 + Math.floor(S.t / 95);
+      var count = 1 + Math.floor(S.t / 70);
       var hpMul = 1 + (S.t / 60) * 0.5;
       for (var i = 0; i < count && enemies.length < 260; i++) {
         var p = spawnPoint();
@@ -2303,7 +2311,7 @@
         }
         spawnEnemyAt(p.x, p.y, kind, hpMul);
       }
-      S.spawnCd = Math.max(0.14, 0.85 - S.t * 0.0011) * rand(0.75, 1.3);
+      S.spawnCd = Math.max(0.2, 0.62 - S.t * 0.0009) * rand(0.75, 1.25);
     }
     if (S.t >= S.nextBossAt) {
       var bp = spawnPoint();
@@ -2589,7 +2597,7 @@
         var rr = r.r + e.r;
         if (len2(e.x - r.x, e.y - r.y) <= rr * rr) {
           r.hit.push(e);
-          damageEnemy(e, r.dmg, r.x, r.y, r.col || WEAPONS.holynova.col);
+          if (r.dmg > 0) { damageEnemy(e, r.dmg, r.x, r.y, r.col || WEAPONS.holynova.col); }
         }
       }
     }
@@ -2652,6 +2660,10 @@
 
   function updateFx(dt) {
     updateDeaths(dt);
+    for (var skI = sparks.length - 1; skI >= 0; skI--) {
+      sparks[skI].life -= dt;
+      if (sparks[skI].life <= 0) { sparks.splice(skI, 1); }
+    }
     for (var tgI = telegraphs.length - 1; tgI >= 0; tgI--) {
       var tg = telegraphs[tgI];
       tg.life -= dt;
@@ -2945,6 +2957,44 @@
     return str.length * 4 * scale - scale;
   }
 
+  function tileCrack(gx, gy, sx, sy, col) {
+    var h = hash2(gx * 3 + 1, gy * 5 + 2);
+    var x = sx + 6 + Math.floor(h * 52);
+    var y = sy + 8 + Math.floor(hash2(gx + 4, gy + 9) * 44);
+    g2.fillStyle = col;
+    g2.fillRect(x, y, 1, 1);
+    g2.fillRect(x + 1, y + 1, 2, 1);
+    g2.fillRect(x + 3, y + 2, 1, 2);
+    g2.fillRect(x + 4, y + 4, 3, 1);
+  }
+
+  function tilePebbles(gx, gy, sx, sy, col, col2) {
+    var n = 3 + Math.floor(hash2(gx * 9, gy * 7) * 4);
+    for (var i = 0; i < n; i++) {
+      var h1 = hash2(gx * 13 + i, gy * 17 + i * 3);
+      var h2 = hash2(gx * 29 + i * 5, gy * 31 + i);
+      var x = sx + 4 + Math.floor(h1 * (TILE - 12));
+      var y = sy + 4 + Math.floor(h2 * (TILE - 12));
+      g2.fillStyle = i % 3 ? col : col2;
+      g2.fillRect(x, y, (i % 2) + 1, 1);
+      if (h1 > 0.6) { g2.fillRect(x, y + 1, 1, 1); }
+    }
+  }
+
+  function tileGrass(cl, sx, sy, gx, gy) {
+    var n = 2 + Math.floor(hash2(gx * 7 + 2, gy * 11 + 5) * 3);
+    for (var i = 0; i < n; i++) {
+      var h1 = hash2(gx * 19 + i * 7, gy * 23 + i);
+      var h2 = hash2(gx * 37 + i, gy * 41 + i * 3);
+      var x = sx + 5 + Math.floor(h1 * (TILE - 14));
+      var y = sy + 8 + Math.floor(h2 * (TILE - 16));
+      g2.fillStyle = cl;
+      g2.fillRect(x, y, 1, 3);
+      g2.fillRect(x + 2, y + 1, 1, 2);
+      g2.fillRect(x + 4, y, 1, 3);
+    }
+  }
+
   function drawTiles() {
     var st = STAGES[S.stage];
     g2.fillStyle = st.floor;
@@ -2953,34 +3003,68 @@
     var y0 = Math.floor(cam.y / TILE) - 1;
     var cols = Math.ceil(W / TILE) + 3;
     var rows = Math.ceil(H / TILE) + 3;
+    var world = S.runMode === 'endless' ? (S.stage % STAGES.length) : S.stage;
     for (var ty = 0; ty < rows; ty++) {
       for (var tx = 0; tx < cols; tx++) {
         var gx = x0 + tx, gy = y0 + ty;
         var h = hash2(gx, gy);
-        var sx = gx * TILE - cam.x;
-        var sy = gy * TILE - cam.y;
-        g2.fillStyle = h > 0.55 ? st.tile : st.tileDim;
-        g2.fillRect(sx, sy, TILE - 2, TILE - 2);
-        if (h > 0.9) {
-          g2.fillStyle = st.accent;
-          g2.globalAlpha = 0.07;
-          g2.fillRect(sx + 14, sy + 14, TILE - 30, TILE - 30);
-          g2.globalAlpha = 1;
+        var sx = Math.round(gx * TILE - cam.x);
+        var sy = Math.round(gy * TILE - cam.y);
+
+        g2.fillStyle = h > 0.5 ? st.tile : st.tileDim;
+        g2.fillRect(sx, sy, TILE, TILE);
+        if (h > 0.78) {
+          g2.fillStyle = st.tileDim;
+          g2.fillRect(sx + 3, sy + 5, TILE - 16, 6);
+          g2.fillRect(sx + 9, sy + 30, TILE - 22, 5);
+        } else if (h < 0.22) {
+          g2.fillStyle = st.tile;
+          g2.fillRect(sx + 6, sy + 18, TILE - 20, 5);
         }
+        g2.fillStyle = 'rgba(0,0,0,0.16)';
+        g2.fillRect(sx, sy + TILE - 1, TILE, 1);
+        g2.fillRect(sx + TILE - 1, sy, 1, TILE);
 
         var d = hash2(gx * 7 + 11, gy * 13 + 5);
-        if (d > 0.84) {
-          var rx = sx + 8 + Math.floor(d * 42);
-          var ry = sy + 10 + Math.floor(hash2(gy + 3, gx + 7) * 42);
-          g2.fillStyle = st.propDark;
-          g2.fillRect(rx, ry, 12, 7);
-          g2.fillStyle = st.propLight;
-          g2.fillRect(rx + 3, ry - 3, 6, 4);
-        } else if (d < 0.09) {
-          g2.fillStyle = st.propLight;
-          g2.fillRect(sx + 22, sy + 34, 3, 3);
-          g2.fillRect(sx + 28, sy + 39, 2, 2);
-          g2.fillRect(sx + 18, sy + 41, 2, 2);
+        if (world === 0) {
+          if (d > 0.62) { tileCrack(gx, gy, sx, sy, 'rgba(0,0,0,0.30)'); }
+          tilePebbles(gx, gy, sx, sy, st.propDark, st.propLight);
+          if (d < 0.16) { tileGrass('rgba(150,170,70,0.35)', sx, sy, gx, gy); }
+        } else if (world === 1) {
+          if (d > 0.7) { tileCrack(gx, gy, sx, sy, 'rgba(0,0,0,0.4)'); }
+          tilePebbles(gx, gy, sx, sy, st.propDark, st.propLight);
+          if (d < 0.2) {
+            g2.fillStyle = 'rgba(124,235,58,0.22)';
+            g2.fillRect(sx + 20 + Math.floor(d * 120), sy + 18, 2, 4);
+            g2.fillStyle = 'rgba(124,235,58,0.10)';
+            g2.fillRect(sx + 16, sy + 12, 12, 12);
+          }
+        } else if (world === 2) {
+          g2.fillStyle = 'rgba(200,235,255,0.05)';
+          g2.fillRect(sx + 2, sy + 2, TILE - 6, TILE - 6);
+          if (d > 0.6) { tileCrack(gx, gy, sx, sy, 'rgba(150,220,255,0.22)'); }
+          if (d < 0.2) {
+            g2.fillStyle = 'rgba(230,246,255,0.55)';
+            g2.fillRect(sx + 26, sy + 22, 3, 3);
+            g2.fillRect(sx + 30, sy + 25, 2, 2);
+          }
+        } else if (world === 3) {
+          if (d > 0.55) { tileCrack(gx, gy, sx, sy, 'rgba(0,0,0,0.36)'); }
+          if (d < 0.22) {
+            g2.fillStyle = 'rgba(181,139,255,0.20)';
+            g2.fillRect(sx + 18, sy + 20, 6, 2);
+            g2.fillRect(sx + 24, sy + 22, 3, 2);
+          }
+          tilePebbles(gx, gy, sx, sy, st.propDark, 'rgba(181,139,255,0.25)');
+        } else {
+          if (d > 0.6) { tileCrack(gx, gy, sx, sy, 'rgba(0,0,0,0.35)'); }
+          if (d < 0.26) {
+            g2.fillStyle = 'rgba(60,150,150,0.28)';
+            g2.fillRect(sx + 12, sy + 26, 20, 6);
+            g2.fillStyle = 'rgba(120,220,210,0.20)';
+            g2.fillRect(sx + 15, sy + 27, 12, 2);
+          }
+          if (d > 0.86) { tileGrass('rgba(120,220,210,0.30)', sx, sy, gx, gy); }
         }
       }
     }
@@ -3507,6 +3591,19 @@
       for (var k = 1; k < b.pts.length; k++) {
         g2.lineTo(b.pts[k].x - cam.x, b.pts[k].y - cam.y);
       }
+      g2.stroke();
+      g2.globalAlpha = 1;
+    }
+
+    for (i = 0; i < sparks.length; i++) {
+      var sk = sparks[i];
+      var ka = Math.max(0, sk.life / sk.max);
+      var kr = sk.r * (1 + (1 - ka) * 1.5);
+      g2.globalAlpha = ka * 0.85;
+      g2.strokeStyle = sk.crit ? '#ffe066' : sk.col;
+      g2.lineWidth = sk.crit ? 2 : 1;
+      g2.beginPath();
+      g2.arc(sk.x - cam.x, sk.y - cam.y, kr, 0, TAU);
       g2.stroke();
       g2.globalAlpha = 1;
     }
