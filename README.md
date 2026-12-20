@@ -149,6 +149,22 @@ Ogni abilita', passiva, evoluzione, arma e talento ha la sua icona: 30 jpg local
 piu' un set di icone in pixel art disegnate a mano per tutto quello che manca (frammenti, lama della fucina,
 proiettili), quindi non esiste un buco visivo.
 
+### Forgia degli sprite
+
+Le immagini dei personaggi non sono piu' matrici ASCII dentro `game.js`: c'e' una pipeline Python
+(`tools/forge/`) che costruisce la figura a 4x con ombreggiature continue, la riduce alla griglia
+nativa, poi applica contorno, rim light e riduzione di palette a 54 colori.
+
+- `tools/forge/artkit.py` — kit di costruzione: capsule con ombreggiatura cilindrica, ellissi,
+  poligoni con bulge, strisce per lame e vestiti, glow, contorni, despeckle, quantizzazione.
+- `tools/forge/illidan.py` — protagonista 128x128: anatomia, capelli, armatura, tatuaggi fel,
+  benda e due Warglaive. Rigenera con `python3 tools/forge/illidan.py assets/sprites/hero_illidan.png`.
+- `tools/forge/bench.py` — foglio di confronto: sprite vecchio, nuovo al nativo, zoom 400%,
+  dimensione reale in partita. Esempio versionato in `docs/art/bench-illidan.png`.
+
+La dimensione nativa e quella a schermo restano indipendenti: collisioni invariate, disegno
+nearest-neighbor, e se un PNG manca il gioco ricade sulla sprite disegnata a mano.
+
 ### Ritratti degli NPC
 
 Il Crocevia disegna Lich King e Garrosh con sprite in pixel art, ma ha gia' uno slot per ritratti
