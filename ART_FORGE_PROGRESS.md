@@ -760,3 +760,10 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Effetti che si vedono**: esplosioni sui critici, veleno che continua a rodere, vortici che tirano i nemici, gelo sui cadaveri, scia di braci mentre corri, colpi respinti, scudi di catene, un forziere ogni trenta secondi.
 - **HUD**: riga di icone dedicate sopra la barra delle abilita, con la stessa cornice del codex.
 - **Codex**: sezione RELIQUIE con il conteggio delle trovate, nome e regola per quelle scoperte, sagoma nera per le altre. Le scoperte restano nel profilo.
+
+## W28 — Primo minuto, arene buie, fine partita (v82)
+
+- **Intro in tre passi** al posto della scritta singola: muoviti, raccogli tre gemme, scegli il tuo primo talento. Ogni passo si chiude da solo quando il giocatore fa la cosa giusta, ha tre pallini di stato, si salta con un tocco e sparisce dopo 26 secondi se non viene seguito. Il profilo ricorda di averla vista; nel menu di pausa c'e **RIGIOCA INTRO**.
+- **LUCE: ALTA** nel menu di pausa: una lampada calda attorno a Illidan e un alone sotto ogni nemico, perche nelle arene scure (Tempio Nero, Corona) i modelli si perdevano nel pavimento. Preferenza salvata.
+- **Schermata di fine partita completa**: tempo, uccisioni, livello, frammenti, **mondo raggiunto**, **chi ti ha ucciso** (nome del nemico), campioni abbattuti, le **reliquie** che portavi con le loro icone, e il sigillo **NUOVO RECORD** quando batti il tuo tempo.
+- La modalita debug non fa partire l intro, cosi i test restano deterministici; `dbg.forceTutorial()` la riaccende.
