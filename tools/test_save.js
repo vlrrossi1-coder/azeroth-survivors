@@ -11,7 +11,7 @@ function ok(name, cond, extra) {
 console.log('legacy v1 save');
 {
   const legacy = { shards: 340, weapon: 3, armor: 2, talents: { vigor: 2, force: 1 } };
-  const h = bootGame({ storage: { 'azeroth.meta.v1': JSON.stringify(legacy) } });
+  const h = bootGame({ seed: 7, storage: { 'azeroth.meta.v1': JSON.stringify(legacy) } });
   const m = h.dbg.meta;
   ok('shards survive', m.shards === 340, m.shards);
   ok('weapon and armour survive', m.weapon === 3 && m.armor === 2, m.weapon + '/' + m.armor);
@@ -25,7 +25,7 @@ console.log('legacy v1 save');
 
 console.log('corrupted save');
 {
-  const h = bootGame({ storage: { 'azeroth.meta.v1': '{"shards": 999, "weapon":' } });
+  const h = bootGame({ seed: 7, storage: { 'azeroth.meta.v1': '{"shards": 999, "weapon":' } });
   ok('boot survives a broken save', !!h.dbg && h.dbg.S.mode === 'hub', h.dbg && h.dbg.S.mode);
   ok('starts from a clean profile', h.dbg.meta.shards === 0, h.dbg.meta.shards);
   ok('raw data is kept for recovery',
@@ -34,12 +34,10 @@ console.log('corrupted save');
 
 console.log('untrusted values are clamped');
 {
-  const h = bootGame({
-    storage: {
+  const h = bootGame({ seed: 7, storage: {
       'azeroth.meta.v1': JSON.stringify({
         v: 2, shards: -50, weapon: 999, armor: -3,
-        talents: { vigor: 99, nope: 4 }, unlocked: { soul: 1, fake: 1 }, pick: 'fake'
-      })
+        talents: { vigor: 99, nope: 4 }, unlocked: { soul: 1, fake: 1 }, pick: 'fake' })
     }
   });
   const m = h.dbg.meta;
@@ -55,9 +53,7 @@ console.log('untrusted values are clamped');
 
 console.log('export / import');
 {
-  const h = bootGame({
-    meta: { shards: 780, weapon: 4, armor: 5, talents: { greed: 3 }, unlocked: { glaive: 1, chaos: 1, soul: 1 }, pick: 'soul' }
-  });
+  const h = bootGame({ seed: 7, meta: { shards: 780, weapon: 4, armor: 5, talents: { greed: 3 }, unlocked: { glaive: 1, chaos: 1, soul: 1 }, pick: 'soul' } });
   const code = h.dbg.exportSave();
   ok('export is a save code', typeof code === 'string' && /^AZ[01]:/.test(code), code.slice(0, 6));
   h.dbg.meta.shards = 0;

@@ -67,11 +67,25 @@ function makeEl(tag) {
   return el;
 }
 
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function bootGame(opts) {
   opts = opts || {};
   const W = opts.width || 390;
   const H = opts.height || 780;
   const ids = {};
+  if (opts.seed !== undefined && opts.seed !== null) {
+    Math.random = mulberry32(opts.seed);
+  }
   const classButtons = ['story', 'endless'].map((m) => {
     const b = makeEl('button');
     b.setAttribute('data-cls', 'illidan');
@@ -171,4 +185,4 @@ function bootGame(opts) {
   };
 }
 
-module.exports = { bootGame, makeEl };
+module.exports = { bootGame, makeEl, mulberry32 };

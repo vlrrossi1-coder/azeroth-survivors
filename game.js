@@ -3152,16 +3152,21 @@
 
   function xpForLevel(lvl) {
     var l = Math.min(Math.max(1, lvl), MAX_LEVEL);
-    return Math.round(4 + l + 0.3 * l * l);
+    return Math.round(14 + 3.6 * l + 0.34 * l * l);
   }
 
   function ascendCost() {
     return Math.round(xpForLevel(MAX_LEVEL) * 2 * (1 + 0.5 * (P.ascend || 0)));
   }
 
+  function stageXpMul() {
+    return 1 + 0.32 * (S.stage || 0);
+  }
+
   function addXp(v) {
-    S.xpEarned = (S.xpEarned || 0) + v * P.xpMul;
-    P.xp += v * P.xpMul;
+    var gained = v * P.xpMul * stageXpMul();
+    S.xpEarned = (S.xpEarned || 0) + gained;
+    P.xp += gained;
     var guard = 0;
     while (P.xp >= P.xpNext && guard++ < 40) {
       P.xp -= P.xpNext;
@@ -3447,7 +3452,7 @@
     if (duel) { return; }
     S.spawnCd -= dt;
     if (S.spawnCd <= 0) {
-      var count = 1 + Math.floor(S.t / 28);
+      var count = 1 + Math.floor(S.t / (S.runMode === 'boss' ? 44 : 28));
       var hpMul = (1 + (S.t / 60) * 0.5) * (1 + S.t / 260);
       for (var i = 0; i < count && enemies.length < 260; i++) {
         var p = spawnPoint();
@@ -3462,7 +3467,8 @@
         }
         spawnEnemyAt(p.x, p.y, kind, hpMul);
       }
-      S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25) * (siege ? 0.55 : 1);
+      S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25) * (siege ? 0.55 : 1) *
+        (S.runMode === 'boss' ? 1.9 : 1);
     }
     if (S.runMode === 'boss') {
       if (!S.championAlive && S.t >= S.nextBossAt) {
@@ -7636,7 +7642,10 @@
     }
 
     if (S.debug) {
-      pxText('FPS ' + Math.round(S.fps), 4, AH - 34, S.fps < 45 ? '#ff5c7a' : '#7ceb3a');
+      var fpsCol = S.fps < 45 ? '#ff7a90' : '#7ceb3a';
+      pxText('FPS ' + Math.round(S.fps), 4, AH - 46, fpsCol);
+      pxText('NEM ' + dbgEnemyCount() + '  PRT ' + parts.length, 4, AH - 38, '#9fdcff');
+      pxText('ANI ' + rings.length + '  GEM ' + gems.length, 4, AH - 30, '#9fdcff');
     }
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -10995,6 +11004,17 @@
       },
       telegraphs: function () { return telegraphs; },
       elementFx: function () { return ELEMENT_FX; },
+      stateDump: function () {
+        return JSON.stringify({
+          v: 75, mode: S.mode, runMode: S.runMode, t: Math.round(S.t), stage: S.stage,
+          hp: Math.round(P.hp), maxHp: Math.round(P.maxHp), lvl: P.lvl,
+          weapons: P.weapons.map(function (w) { return w.id + ':' + w.lvl; }),
+          passives: P.pass, kills: S.kills, enemies: dbgEnemyCount(),
+          parts: parts.length, rings: rings.length, zones: zones.length, gems: gems.length,
+          fps: Math.round(S.fps), w: W, h: H, dpr: DPR,
+          ua: (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : 'mock'
+        });
+      },
       tracks: function () { return TRACKS; },
       stageTheme: function (i) { musicStage(i); return MUSIC.id; },
       elementOf: function (col, fb) { return elementOf(col, fb); },

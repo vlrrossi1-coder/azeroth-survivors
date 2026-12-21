@@ -7,7 +7,7 @@ function ok(name, cond, extra) {
   if (cond) { console.log('  ok   ' + name); } else { fails++; console.log('  FAIL ' + name + (extra ? ' -> ' + extra : '')); }
 }
 
-const h = bootGame({});
+const h = bootGame({ seed: 7 });
 const dbg = h.dbg;
 
 const roster = Object.keys(dbg.enemyRoster);

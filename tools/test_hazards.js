@@ -14,7 +14,7 @@ function ok(name, cond, extra) {
   else { fails++; console.log('  FAIL ' + name + (extra !== undefined ? ' -> ' + extra : '')); }
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug', seed: 7, seed: 7 });
 const dbg = h.dbg;
 
 console.log('each of the five worlds owns one hazard');

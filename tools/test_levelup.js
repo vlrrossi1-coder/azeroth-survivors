@@ -13,7 +13,7 @@ function ok(name, cond, extra) {
   if (cond) { console.log('  ok   ' + name); } else { fails++; console.log('  FAIL ' + name + (extra !== undefined ? ' -> ' + extra : '')); }
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 const panel = () => h.ids['levelup'];
 const cards = () => h.ids['cards'];

@@ -78,7 +78,7 @@ ok('the engine preloads the interface art', /preloadUiArt\(\)/.test(fs.readFileS
 
 
 const { bootGame } = require('./harness');
-const h = bootGame({});
+const h = bootGame({ seed: 7 });
 const crash = h.document.getElementById('crash');
 const crashMsg = h.document.getElementById('crash-msg');
 crash.classList.add('hidden');

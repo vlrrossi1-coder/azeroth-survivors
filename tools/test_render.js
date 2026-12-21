@@ -16,7 +16,7 @@ function run(name, fn) {
   }
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 2, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 2, search: '?debug' });
 const dbg = h.dbg;
 
 function pixels() {
@@ -81,7 +81,7 @@ ok('the run survived strict canvas rendering', dbg.S.mode === 'play' || dbg.S.mo
 
 for (const size of [[402, 690], [320, 560], [430, 932]]) {
   run('the crossroads at ' + size[0] + 'x' + size[1], () => {
-    const h2 = bootGame({ width: size[0], height: size[1], dpr: 2, search: '?debug' });
+    const h2 = bootGame({ seed: 7, width: size[0], height: size[1], dpr: 2, search: '?debug' });
     for (let i = 0; i < 60; i++) {
       h2.pd(60, size[1] - 60, 1);
       h2.pm(60 + Math.cos(i * 0.2) * 40, size[1] - 60 + Math.sin(i * 0.2) * 40, 1);
@@ -98,7 +98,7 @@ for (const size of [[402, 690], [320, 560], [430, 932]]) {
 }
 
 console.log('the hud wears the forged rail');
-const h3 = bootGame({ width: 402, height: 690, dpr: 2, search: '?debug' });
+const h3 = bootGame({ seed: 7, width: 402, height: 690, dpr: 2, search: '?debug' });
 const d3 = h3.dbg;
 d3.stubUiArt('railHud', 24, 14);
 d3.stubUiArt('plate', 128, 128);

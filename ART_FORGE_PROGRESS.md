@@ -714,3 +714,12 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - Il gioco legge `prefers-reduced-motion`: se il sistema chiede meno movimento, al primo avvio effetti dimezzati e scossa spenta, senza toccare le scelte gia salvate.
 - Anche il lampo si calma (`k *= 0.6`) e la pioggia della tempesta scende da 26 a 12 gocce: meno lavoro per il telefono proprio quando costa.
 - Scossa ed effetti restano due interruttori nel menu di pausa.
+
+## W22 — Bilanciamento con i numeri (v76)
+
+- Nuovo `tools/bench.js`: quattro stili (corridore, tank, area, vetro) x tre modi, semi fissi, tabella ripetibile. Documentato in `docs/BALANCE.md`.
+- **Curva XP** piu ripida: `14 + 3.6L + 0.34L²`. A 120 s si arriva al livello 19 invece di 23, e il tetto e lontano.
+- **XP per mondo** `+32%` per mondo: il livello massimo arriva giocando in profondita, non nella prima mappa.
+- **Assedio** respira: la folla di contorno cresce piu lenta e il picco nemici scende da 260 (tetto) a ~150, cosi il campione resta il fight.
+- **Test deterministici**: `bootGame({ seed })` semina `Math.random`, quindi tutta la suite (32 file) e il banco danno gli stessi numeri a ogni giro.
+- Pannello `?debug` piu utile: fps, nemici, particelle, anelli, gemme, e `stateDump()` per copiare lo stato in un bug report.
