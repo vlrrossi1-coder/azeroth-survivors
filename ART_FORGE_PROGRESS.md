@@ -767,3 +767,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **LUCE: ALTA** nel menu di pausa: una lampada calda attorno a Illidan e un alone sotto ogni nemico, perche nelle arene scure (Tempio Nero, Corona) i modelli si perdevano nel pavimento. Preferenza salvata.
 - **Schermata di fine partita completa**: tempo, uccisioni, livello, frammenti, **mondo raggiunto**, **chi ti ha ucciso** (nome del nemico), campioni abbattuti, le **reliquie** che portavi con le loro icone, e il sigillo **NUOVO RECORD** quando batti il tuo tempo.
 - La modalita debug non fa partire l intro, cosi i test restano deterministici; `dbg.forceTutorial()` la riaccende.
+
+## W29 — Patto del Traditore (v83)
+
+- **Dodici patti combinabili** scelti al Portale del Fel prima di partire, ognuno col suo peso dichiarato (+16 per cento di ricompensa per punto): Furia, Folla, Fretta, Ferro, Buio, Digiuno, Sciame, Lente, Ossa, Mira, Sangue, Campione.
+- **Moltiplicatore onesto**: la ricompensa finale e `base x (1 + 0,16 x peso)`, scritto in cima al tabellone e ripetuto nella schermata di fine corsa. Con tutti e dodici attivi si arriva a x3,56.
+- **Effetti veri nel gioco**: danno nemico, numero di nemici per ondata, velocita, vita, gemme che svaniscono, cure dimezzate, elite in piu, ricariche piu lente, vita di partenza ridotta, tiratori piu rapidi, sanguinamento ogni 45 s, campioni piu grossi.
+- **La sfida del giorno ignora i patti**, cosi resta uguale per tutti; Storia, Endless e Assedio li accettano.
+- Tabellone nel Portale con icone, regola e stato per ogni patto, e preferenze salvate nel profilo.

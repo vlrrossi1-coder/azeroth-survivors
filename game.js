@@ -1711,7 +1711,8 @@
     shadow: { a: '#e2c8ff', b: '#b58bff', c: '#4a2a7a', ring: '#b58bff', shape: 'wisp', spin: 0.0 },
     nature: { a: '#e8ffc8', b: '#7cc948', c: '#2f5a1e', ring: '#a8ff62', shape: 'leaf', spin: 0.0 },
     arcane: { a: '#eef8ff', b: '#7cc6ff', c: '#2f5a8a', ring: '#9fd6ff', shape: 'shard', spin: 0.1 },
-    physical: { a: '#ffffff', b: '#d8e0f0', c: '#6a7488', ring: '#e0e8f8', shape: 'spark', spin: 0.0 }
+    physical: { a: '#ffffff', b: '#d8e0f0', c: '#6a7488', ring: '#e0e8f8', shape: 'spark', spin: 0.0 },
+    blood: { a: '#ffd0d0', b: '#e0392b', c: '#5a1010', ring: '#ff6b6b', shape: 'wisp', spin: 0.0 }
   };
   var ELEMENT_OF_COL = {};
   var ELEMENT_SHAPE_GEO = {
@@ -2884,6 +2885,14 @@
     var c = { hp: rk.hp, speed: rk.speed, start: rk.ability };
     P.cls = clsKey;
     P.baseHp = c.hp + metaMods().hp;
+    S.pacts = {};
+    if (runMode !== 'daily' && meta.pacts) {
+      for (var pk in meta.pacts) { if (meta.pacts[pk]) { S.pacts[pk] = 1; } }
+    }
+    S.pactMul = pactMulOf(S.pacts);
+    S.pactBlood = 45;
+    S.pactElite = 20;
+    if (pactOn('possa')) { P.baseHp = Math.max(20, Math.round(P.baseHp * 0.75)); }
     P.baseSpeed = c.speed;
     P.maxHp = P.baseHp;
     P.hp = P.baseHp;
@@ -3048,7 +3057,7 @@
 
   function runReward(kills, seconds, win, stage) {
     var base = kills / 6 + seconds / 5 + (stage || 0) * 25 + (win ? 80 : 0);
-    return Math.max(1, Math.round(base * metaMods().greed));
+    return Math.max(1, Math.round(base * metaMods().greed * (S.pactMul || 1)));
   }
 
   function endRun(win) {
@@ -3075,6 +3084,7 @@
       if (fromTime) { parts.push(fromTime + ' da tempo'); }
       if (fromDepth) { parts.push(fromDepth + ' da profondita'); }
       if (win) { parts.push('80 per la vittoria'); }
+      if ((S.pactMul || 1) > 1) { parts.push('patto x' + S.pactMul.toFixed(2)); }
       $ovShardsNote.textContent = parts.join(' \u00b7 ');
     }
     if (S.runMode === 'daily') { saveDailyBest(survived); noteDaily(survived); }
@@ -3587,7 +3597,8 @@
     if (!def) { return null; }
     MUSIC.boss = true;
     MUSIC.champion = id;
-    var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.05) * 2.0;
+    var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.05) * 2.0 *
+      (pactOn('pcampione') ? 1.35 : 1);
     var e = {
       type: 'champion', champion: id, def: def, art: def.art,
       x: x, y: y, r: def.r, artMul: 1.6, hp: def.hp * hpMul, maxHp: def.hp * hpMul,
@@ -3779,8 +3790,9 @@
     var e = {
       type: typeKey,
       x: x, y: y, r: tdef.r,
-      hp: tdef.hp * hpMul, maxHp: tdef.hp * hpMul,
-      spd: tdef.spd, dmg: Math.round(tdef.dmg * MOB_DMG), xp: tdef.xp,
+      hp: tdef.hp * hpMul * (pactOn('pferro') ? 1.35 : 1),
+      maxHp: tdef.hp * hpMul * (pactOn('pferro') ? 1.35 : 1),
+      spd: tdef.spd * (pactOn('pfretta') ? 1.15 : 1), dmg: Math.round(tdef.dmg * MOB_DMG), xp: tdef.xp,
       col: tdef.col, dark: tdef.dark,
       ranged: !!tdef.ranged, boss: !!tdef.boss,
       art: typeKey === 'dragon' ? 'boss' : typeKey,
@@ -3841,6 +3853,7 @@
     S.spawnCd -= dt;
     if (S.spawnCd <= 0) {
       var count = 1 + Math.floor(S.t / (S.runMode === 'boss' ? 44 : 28));
+      if (pactOn('pfolla')) { count = Math.max(count + 1, Math.round(count * 1.4)); }
       var hpMul = (1 + (S.t / 60) * 0.5) * (1 + S.t / 260);
       for (var i = 0; i < count && enemies.length < 260; i++) {
         var p = spawnPoint();
@@ -4088,6 +4101,60 @@
 
   var hazardTimer = 10;
 
+  var PACTS = [
+    { id: 'pfuria', name: 'FURIA', icon: 'might', w: 1,
+      line: 'i nemici fanno il 25 per cento di danno in piu' },
+    { id: 'pfolla', name: 'FOLLA', icon: 'whirlwind', w: 2,
+      line: 'il 40 per cento di nemici in piu a ogni ondata' },
+    { id: 'pfretta', name: 'FRETTA', icon: 'velocity', w: 1,
+      line: 'i nemici corrono il 15 per cento piu veloci' },
+    { id: 'pferro', name: 'FERRO', icon: 'armor', w: 1,
+      line: 'i nemici hanno il 35 per cento di vita in piu' },
+    { id: 'pcieco', name: 'BUIO', icon: 'shadow', w: 1,
+      line: 'le gemme svaniscono dopo sei secondi' },
+    { id: 'pdigiuno', name: 'DIGIUNO', icon: 'vitality', w: 1,
+      line: 'le gemme curano la meta' },
+    { id: 'psciame', name: 'SCIAME', icon: 'holynova', w: 2,
+      line: 'una elite in piu ogni venti secondi' },
+    { id: 'plente', name: 'LENTE', icon: 'haste', w: 2,
+      line: 'le tue abilita ricaricano il 25 per cento piu lente' },
+    { id: 'possa', name: 'OSSA', icon: 'vitality', w: 2,
+      line: 'parti con il 25 per cento di vita in meno' },
+    { id: 'pmira', name: 'MIRA', icon: 'fireball', w: 1,
+      line: 'i tiratori sparano il 40 per cento piu spesso' },
+    { id: 'psangue', name: 'SANGUE', icon: 'shadow', w: 1,
+      line: 'ogni 45 secondi perdi il 4 per cento della vita' },
+    { id: 'pcampione', name: 'CAMPIONE', icon: 'glaive', w: 2,
+      line: 'i campioni hanno il 35 per cento di vita in piu' }
+  ];
+
+  function pactDef(id) {
+    for (var i = 0; i < PACTS.length; i++) {
+      if (PACTS[i].id === id) { return PACTS[i]; }
+    }
+    return null;
+  }
+
+  function pactOn(id) {
+    return !!(S.pacts && S.pacts[id]);
+  }
+
+  function pactWeight(map) {
+    var w = 0;
+    for (var i = 0; i < PACTS.length; i++) {
+      if (map && map[PACTS[i].id]) { w += PACTS[i].w; }
+    }
+    return w;
+  }
+
+  function pactMulOf(map) {
+    return 1 + 0.16 * pactWeight(map);
+  }
+
+  function pactCount() { return pactWeight(S.pacts); }
+
+  function pactMul() { return pactMulOf(S.pacts); }
+
   var RELIC_MAX = 8;
   var RELICS = [
     { id: 'r_occhio', name: 'OCCHIO DI SARGERAS', col: '#7cf03a',
@@ -4280,6 +4347,39 @@
         popText(cx2, cy2 - 10, 'FORZIERE', '#ffd76b');
         rings.push({ x: cx2, y: cy2, r: 4, grow: 200, maxR: 40, dmg: 0, hit: [],
           col: '#ffd76b', thin: true });
+      }
+    }
+  }
+
+  function updatePacts(dt) {
+    if (!S.pacts) { return; }
+    if (pactOn('psciame')) {
+      S.pactElite -= dt;
+      if (S.pactElite <= 0 && !duel) {
+        S.pactElite = 20;
+        var sp = spawnPoint();
+        var foe = spawnEnemyAt(sp.x, sp.y, pickEnemyType(), 1.6 + S.t / 200);
+        if (foe) {
+          foe.elite = true;
+          foe.hp *= 3;
+          foe.maxHp = foe.hp;
+          foe.dmg = Math.round(foe.dmg * 1.2);
+          foe.xp *= 3;
+          rings.push({ x: foe.x, y: foe.y, r: 6, grow: 300, maxR: 60, dmg: 0, hit: [],
+            col: '#ff5c7a' });
+        }
+      }
+    }
+    if (pactOn('psangue')) {
+      S.pactBlood -= dt;
+      if (S.pactBlood <= 0) {
+        S.pactBlood = 45;
+        var bleed = Math.max(1, Math.round(P.maxHp * 0.04));
+        if (P.hp > bleed + 1) {
+          P.hp -= bleed;
+          popText(P.x, P.y - 28, '-' + bleed, '#ff5c7a');
+          burstParts(P.x, P.y, 'blood', 1);
+        }
       }
     }
   }
@@ -5596,7 +5696,7 @@
       var w = P.weapons[i];
       w.cd -= dt;
       if (w.cd <= 0) {
-        w.cd = weaponCd(w);
+        w.cd = weaponCd(w) * (pactOn('plente') ? 1.25 : 1);
         fireWeapon(w);
       }
     }
@@ -5640,7 +5740,9 @@
     }
   }
 
-  function enemyDamageMul() { return 1 + 0.25 * (S.curse || 0); }
+  function enemyDamageMul() {
+    return (1 + 0.25 * (S.curse || 0)) * (pactOn('pfuria') ? 1.25 : 1);
+  }
 
   function updateEnemies(dt) {
     var px = P.x, py = P.y;
@@ -5700,7 +5802,7 @@
         else { e.x += (-dy / d) * e.spd * 0.6 * dt; e.y += (dx / d) * e.spd * 0.6 * dt; }
         e.shootCd -= dt;
         if (e.shootCd <= 0 && d < 560) {
-          e.shootCd = rand(4.4, 5.6);
+          e.shootCd = rand(4.4, 5.6) * (pactOn('pmira') ? 0.6 : 1);
           e.atk = ENEMY_ATK.hold;
           eproj.push({ x: e.x, y: e.y, vx: (dx / d) * 128, vy: (dy / d) * 128, r: 6, dmg: e.dmg, life: 4 });
         }
@@ -5884,6 +5986,10 @@
       var dx = P.x - g.x, dy = P.y - g.y;
       var d2 = dx * dx + dy * dy;
       var d = Math.sqrt(d2) || 1;
+      if (pactOn('pcieco') && !g.chest && !g.heal && g.t > 6) {
+        gems.splice(i, 1);
+        continue;
+      }
       if (d < magR || g.t > 12) {
         var pull = 340 + (magR - Math.min(d, magR)) * 5;
         g.x += (dx / d) * pull * dt;
@@ -5912,7 +6018,7 @@
           addParticle(g.x, g.y, '#ffd76b', 120, 10);
           sfx.pick();
         } else if (g.heal) {
-          P.hp = Math.min(P.maxHp, P.hp + g.heal);
+          P.hp = Math.min(P.maxHp, P.hp + g.heal * (pactOn('pdigiuno') ? 0.5 : 1));
           addParticle(g.x, g.y, '#6cf48f', 90, 5);
         } else {
           rings.push({ x: g.x, y: g.y, r: 2, grow: 150, maxR: 9, dmg: 0, hit: [],
@@ -6026,6 +6132,7 @@
     updateAmbient(dt);
     updateRelics(dt);
     updateRelicDrops(dt);
+    updatePacts(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -11049,6 +11156,18 @@
       $stBody.appendChild(stNote(endlessUnlocked
         ? 'ASSEDIO: cinque campioni di fila, senza respiro. SFIDA DEL GIORNO: ordine dei campioni deciso dalla data, uguale per tutti.'
         : 'Vinci la storia una volta per sbloccare Endless e Assedio. La sfida del giorno e sempre aperta.'));
+      if (!meta.pacts) { meta.pacts = {}; }
+      var pmul = pactMulOf(meta.pacts);
+      $stBody.appendChild(stSection('PATTO DEL TRADITORE · x' +
+        pmul.toFixed(2).replace('.', ',')));
+      var pactGrid = document.createElement('div');
+      pactGrid.className = 'grid2';
+      for (var pi = 0; pi < PACTS.length; pi++) { pactGrid.appendChild(pactRow(PACTS[pi])); }
+      $stBody.appendChild(pactGrid);
+      $stBody.appendChild(stNote('Ogni patto rende la corsa piu dura e alza i frammenti che ' +
+        'porti a casa: il moltiplicatore qui sopra si applica alla ricompensa finale. ' +
+        'La sfida del giorno ignora i patti, perche deve restare uguale per tutti.'));
+
       var rk2 = RACK[meta.pick] || RACK.glaive;
       $stBody.appendChild(stSection('PARTI CON'));
       $stBody.appendChild(stStat('Arma', rk2.name));
@@ -11056,6 +11175,32 @@
       $stBody.appendChild(stStat('Frammenti', String(meta.shards)));
     }
     restoreStationInfo();
+  }
+
+  function pactRow(def) {
+    var on = !!(meta.pacts && meta.pacts[def.id]);
+    var row = document.createElement('div');
+    row.className = 'tile pact-row' + (on ? ' on' : '');
+    var ic = iconEl(def.icon);
+    if (ic) { ic.className = 'shop-ico pact-ico'; row.appendChild(ic); }
+    var b = document.createElement('b');
+    b.textContent = def.name;
+    row.appendChild(b);
+    var em = document.createElement('em');
+    em.textContent = def.line;
+    row.appendChild(em);
+    var tag = document.createElement('span');
+    tag.className = 'pact-tag';
+    tag.textContent = on ? 'ATTIVO' : '+' + (def.w * 16) + '%';
+    row.appendChild(tag);
+    row.addEventListener('click', function () {
+      if (!meta.pacts) { meta.pacts = {}; }
+      if (meta.pacts[def.id]) { delete meta.pacts[def.id]; }
+      else { meta.pacts[def.id] = 1; }
+      saveMeta();
+      renderStation('gate');
+    });
+    return row;
   }
 
   function relicRow(def) {
@@ -11737,6 +11882,21 @@
           return { name: st.name, pool: st.pool.slice(), accent: st.accent, amb: st.amb };
         });
       },
+      pactTable: function () {
+        return PACTS.map(function (p) {
+          return { id: p.id, name: p.name, line: p.line, w: p.w };
+        });
+      },
+      pacts: function () { return S.pacts || {}; },
+      pactMul: function () { return S.pactMul || 1; },
+      pactOn: function (id) { return pactOn(id); },
+      setPact: function (id, on) {
+        if (!meta.pacts) { meta.pacts = {}; }
+        if (on) { meta.pacts[id] = 1; } else { delete meta.pacts[id]; }
+        saveMeta();
+        return !!(meta.pacts[id]);
+      },
+      pactWeight: function () { return pactWeight(meta.pacts); },
       setLowLight: function (v) {
         S.lowLight = !!v;
         try { localStorage.setItem('azeroth.lowlight', S.lowLight ? '1' : '0'); } catch (e) {}
