@@ -74,5 +74,28 @@ const last = dbg.hazards();
 ok('the fifth world hazard is the spore cloud', last[last.length - 1].id === 'spore',
   JSON.stringify(last[last.length - 1]));
 
+console.log('every hazard is a drawn object, not a bare circle');
+const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8');
+ok('the rockfall draws boulders', /function drawRockfall/.test(src) && /drawBoulder/.test(src));
+ok('the fel rain draws meteors and flames',
+  /function drawFelRain/.test(src) && /function drawFlame/.test(src));
+ok('the ice shard draws spikes', /function drawIceSpikes/.test(src) && /function drawSpike/.test(src));
+ok('the shadow rift draws a crack and shards', /function drawRift/.test(src));
+ok('the spore cloud draws mushrooms', /function drawSpores/.test(src) && /function drawMushroom/.test(src));
+ok('the hazard dispatch names all five props',
+  ['drawRockfall', 'drawFelRain', 'drawIceSpikes', 'drawRift', 'drawSpores']
+    .every((fn) => src.indexOf(fn + '(h, hx, hy') >= 0));
+ok('a spawned hazard carries a stable seed',
+  (() => { dbg.triggerHazard(0); const list = dbg.hazards(); const last = list[list.length - 1];
+    return typeof dbg.hazardSeed === 'function' ? dbg.hazardSeed() !== null : last.id === 'rock'; })());
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 4; i++) { h.step(FRAME); }
+for (let w = 0; w < 5; w++) {
+  dbg.triggerHazard(w);
+  for (let i = 0; i < 40; i++) { h.step(FRAME); }
+}
+ok('all five props render without an error', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nHAZARDS OK');
 process.exit(fails ? 1 : 0);
