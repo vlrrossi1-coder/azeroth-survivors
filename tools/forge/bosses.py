@@ -118,16 +118,28 @@ def tyrande(a, k):
            light=(-0.7, -0.9))
     a.ellipse((cx, 13), 2.2, 2.0, MOON, base=0.84, light=(-0.7, -0.8))
     a.glow(cx, 13, 7, '#bcd8ff', strength=0.30, falloff=2.0)
-    # bow of Elune, drawn tall on the left
+    # quiver on the back, white fletchings over the shoulder
+    a.poly([(cx + 16, 40), (cx + 24, 36), (cx + 27, 62), (cx + 19, 66)], WOOD, base=0.36,
+           light=(0.7, -0.9))
+    for i2 in range(3):
+        a.line([(cx + 18.4 + i2 * 2.4, 40 - i2), (cx + 17.4 + i2 * 2.4, 30)], 1.6, WHITE[6])
+        a.poly([(cx + 17.4 + i2 * 2.4, 30), (cx + 19.6 + i2 * 2.4, 25.4),
+                (cx + 20.6 + i2 * 2.4, 31)], WHITE[4], base=0.70)
+    # bow of Elune: heavy silver limbs, bright string, nocked moon arrow
     bx = cx - 22
-    limb_pts = [(bx - 2, 24), (bx - 12, 44), (bx - 13, 62), (bx - 9, 82), (bx - 1, 102)]
-    a.line(limb_pts, 4.4, WOOD[3])
-    a.line(limb_pts, 3.2, SILVER[6])
-    a.line([(p[0] - 0.6, p[1]) for p in limb_pts], 1.2, rgb('#f0f8ff'))
-    a.line([(bx - 2, 26), (bx - 1, 100)], 1.1, rgb('#e8f4ff'))
-    a.line([(bx - 9, 62), (bx + 6, 62)], 1.6, MOON[6])
-    a.poly([(bx + 6, 62), (bx + 12, 59), (bx + 12, 65)], MOON_HOT, base=0.95)
-    a.glow(bx - 4, 62, 20, '#bcd8ff', strength=0.26, falloff=2.2)
+    limb_pts = [(bx - 1, 18), (bx - 13, 40), (bx - 15, 62), (bx - 10, 84), (bx, 106)]
+    a.line(limb_pts, 7.0, WOOD[2])
+    a.line(limb_pts, 5.4, SILVER[4])
+    a.line(limb_pts, 3.4, SILVER[7])
+    a.line([(p[0] - 1.2, p[1]) for p in limb_pts], 1.6, rgb('#f6fbff'))
+    for s2 in (-1, 1):
+        a.ellipse((bx - 2 + s2 * 1.4, 18 if s2 < 0 else 106), 2.6, 2.2, MOON, base=0.80)
+    a.line([(bx - 1, 20), (bx, 104)], 1.9, rgb('#eef8ff'))
+    a.line([(bx - 9, 62), (bx + 10, 62)], 2.4, rgb('#f4e9c0'))
+    a.poly([(bx + 10, 62), (bx + 20, 58), (bx + 20, 66)], MOON_HOT, base=0.98)
+    a.line([(bx + 4, 62), (bx + 16, 62)], 1.0, rgb('#ffffff'))
+    a.glow(bx - 4, 62, 26, '#bcd8ff', strength=0.30, falloff=2.2)
+    a.glow(bx + 12, 62, 14, '#e8f4ff', strength=0.26, falloff=2.0)
 
 
 def jaina(a, k):
@@ -135,6 +147,22 @@ def jaina(a, k):
     shadow(a, 28, 5.4)
     # frost aura behind
     a.glow(cx, 60, 58, '#8fe4ff', strength=0.10, falloff=3.0)
+    # wide arcane mantle: a broad silhouette that no other caster shares
+    a.poly([(cx - 30, 44), (cx - 16, 30), (cx + 16, 30), (cx + 30, 44), (cx + 26, 74),
+            (cx + 14, 88), (cx - 14, 88), (cx - 26, 74)], BLUE, base=0.34,
+           light=(-0.7, -0.9), bulge=0.16, center=(cx, 58))
+    for s2 in (-1, 1):
+        a.line([(cx + 27 * s2, 50), (cx + 22 * s2, 84)], 1.4, BLUE_D[2])
+        a.line([(cx + 20 * s2, 38), (cx + 15 * s2, 86)], 1.0, BLUE_D[1])
+    # three frost shards circling the caster
+    import math as _m
+    for i2 in range(3):
+        ang = -0.9 + i2 * 1.15
+        ox = cx + _m.cos(ang) * 30
+        oy = 52 + _m.sin(ang) * 12
+        a.poly([(ox, oy - 7), (ox + 3.6, oy), (ox, oy + 7), (ox - 3.6, oy)], FROST, base=0.78,
+               light=(-0.7, -0.9))
+        a.glow(ox, oy, 9, '#8fe4ff', strength=0.22, falloff=2.2)
     # long coat with a blue tabard
     a.poly([(cx - 12, 38), (cx - 21, 62), (cx - 26, 96), (cx - 18, 122), (cx, 124),
             (cx + 18, 122), (cx + 26, 96), (cx + 21, 62), (cx + 12, 38)], WHITE, base=0.44,

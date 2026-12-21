@@ -148,10 +148,12 @@ def build(native=192, ss=None, colors=64):
     chains(a, P(cx + 22, 50)[0], P(cx + 22, 50)[1], P(cx + 22, 74)[1], 1)
     chains(a, P(cx - 22, 50)[0], P(cx - 22, 50)[1], P(cx - 22, 70)[1], -1)
 
-    # Umbra Crescent on the right hand
+    # Umbra Crescent on the right hand: heavy ring blade with a bright edge
     cxp, cyp = P(cx + 26, 74)
-    crescent(a, cxp, cyp, R(20), R(3.4), 1)
-    a.glow(cxp, cyp, R(30), '#9ff0ff', strength=0.10, falloff=3.0)
+    crescent(a, cxp, cyp, R(22), R(5.2), 1)
+    crescent(a, cxp, cyp, R(22), R(3.0), 1)
+    a.glow(cxp, cyp, R(34), '#9ff0ff', strength=0.18, falloff=2.6)
+    a.line([(cxp - R(22), cyp - R(1)), (cxp + R(22), cyp - R(1))], R(1.6), rgb('#c8f2ff'))
 
     a.rim('#b4a6e0', dx=-1 * k, dy=0, mix=0.42)
     a.rim('#161430', dx=1 * k, dy=0, mix=0.42)
