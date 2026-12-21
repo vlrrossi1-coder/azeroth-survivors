@@ -2683,6 +2683,7 @@
     MUSIC.boss = false;
     preloadPortalArt();
     if (S.runMode === 'story') { spawnWorldPortal(0, 0, true); }
+    briefArena();
     musicStage(S.stage);
   }
 
@@ -3518,6 +3519,13 @@
     return arena;
   }
 
+  function briefArena() {
+    if (!arena) { return null; }
+    S.announce = { text: arena.name, sub: arena.def.note.toUpperCase(),
+      col: (ZONE_COL[arena.feature.kind] || '#ffd76b'), t: 3.6, max: 3.6 };
+    return S.announce;
+  }
+
   function clampCam() {
     if (!arena) { return; }
     var minX = arena.x0 - (W - arena.w) > 0 ? arena.x0 : arena.x0;
@@ -4065,6 +4073,7 @@
     S.spawnCd = 1.4;
     S.nextBossAt = S.t + BOSS_DELAY;
     useArena(next);
+    briefArena();
     musicStage(next);
     spawnWorldPortal(0, 0, true);
   }
@@ -9148,6 +9157,7 @@
         S.worldStart = S.t;
         S.nextBossAt = S.t + 0.2;
         useArena(S.stage);
+        briefArena();
         return S.stage;
       },
       enemyList: function () {
