@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W33 — Fucina con scelta (FATTO in v87: tre pezzi a terra, prendi quello che vuoi)
+- La Fucina non potenzia piu da sola l arma piu debole: posa tre pezzi (abilita, talento, evoluzione) e li scegli camminandoci sopra.
+- Quattordici secondi per decidere, nessuna pausa: la scelta resta dentro il combattimento.
+
 ### W32 — Ottavo mondo Lordaeron (FATTO in v86: Sylvanas, pozza di peste, miasma)
 - Campagna a otto mondi costruiti, sette giocabili; Sylvanas con arco, faretra e seconda fase in banshee.
 - Arena con pozza di peste che rode te e i nemici; nebbia verdastra come aria del mondo.

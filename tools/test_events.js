@@ -147,13 +147,23 @@ const forgeMark = dbg.eventMarker();
 ok('the forge is signposted', !!forgeMark, JSON.stringify(forgeMark));
 dbg.moveToEvent();
 for (let i = 0; i < 6; i++) { h.step(FRAME); }
+const laid = dbg.forgeOrbs();
+ok('the forge lays its pieces on the ground', laid.length === 3, JSON.stringify(laid));
+ok('the forge asks the player to choose', (() => {
+  const a = dbg.eventAnnounce();
+  return !!a && /FUCINA/.test(a.text);
+})(), JSON.stringify(dbg.eventAnnounce()));
+const pick = laid[0];
+dbg.setPos(pick.x, pick.y);
+for (let i = 0; i < 4; i++) { h.step(FRAME); }
 const afterForge = dbg.weaponLevels();
 const forgeEnd = Object.values(afterForge).reduce((a, b) => a + b, 0);
-ok('the forge raised a weapon level', forgeEnd === forgeStart + 1,
+const passiveGain = Object.values(dbg.P.pass).reduce((a, b) => a + b, 0) > 0;
+ok('walking onto a piece changes the build', forgeEnd > forgeStart || passiveGain,
   JSON.stringify(beforeForge) + ' -> ' + JSON.stringify(afterForge));
-ok('the forge announced the upgrade', (() => {
+ok('the piece announced itself', (() => {
   const a = dbg.eventAnnounce();
-  return !!a && /POTENZIATA/.test(a.text);
+  return !!a && /FORGIATA|EVOLUZIONE|POTENZIATA/.test(a.sub) === true;
 })(), JSON.stringify(dbg.eventAnnounce()));
 
 console.log('the elite pack brings tough foes');

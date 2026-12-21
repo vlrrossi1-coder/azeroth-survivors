@@ -3058,6 +3058,7 @@
     S.bossIntro = null;
     S.bossKill = null;
     S.bossQueue = [];
+    forgeOrbs.length = 0;
     var bpool = BOSS_ORDER.slice();
     if (S.runMode === 'daily') {
       bpool = dailyOrder(bpool);
@@ -4758,6 +4759,138 @@
     return { weapon: null, lvl: 0 };
   }
 
+  var forgeOrbs = [];
+
+  function forgeColOf(opt) {
+    if (opt.kind === 'evo' || opt.kind === 'w') { return (WEAPONS[opt.id] || {}).col || '#ffb347'; }
+    return (PASSIVES[opt.id] || {}).col || '#ffd76b';
+  }
+
+  function forgeIconOf(opt) {
+    if (opt.kind === 'evo') { return 'evo_' + opt.id; }
+    return opt.id;
+  }
+
+  function spawnForgeChoice(x, y) {
+    var opts = levelUpOptions() || [];
+    var cand = [];
+    for (var i = 0; i < opts.length && cand.length < 3; i++) {
+      var o = opts[i];
+      if (o.kind === 'w' || o.kind === 'p' || o.kind === 'evo') { cand.push(o); }
+    }
+    if (!cand.length) { return forgeUpgrade(); }
+    forgeOrbs.length = 0;
+    for (var j = 0; j < cand.length; j++) {
+      var a = (j / cand.length) * TAU + 0.5;
+      var co = cand[j];
+      var label = (co.kind === 'p' ? (PASSIVES[co.id] || {}).name : (WEAPONS[co.id] || {}).name) || co.id;
+      forgeOrbs.push({
+        x: x + Math.cos(a) * 74, y: y + Math.sin(a) * 74, opt: co, label: label,
+        col: forgeColOf(co), ico: forgeIconOf(co),
+        t: 14, max: 14, ph: j * 2.1
+      });
+    }
+    S.announce = { text: 'FUCINA', sub: 'SCEGLI UN PEZZO E CAMMINACI SOPRA',
+      col: '#ffb347', t: 2.8, max: 2.8 };
+    return { choices: forgeOrbs.length };
+  }
+
+  function forgeTake(orb) {
+    var o = orb.opt;
+    var name = '';
+    var col = orb.col;
+    if (o.kind === 'w' || o.kind === 'evo') {
+      var def = WEAPONS[o.id] || { name: o.id, col: col };
+      name = def.name;
+      var found = null, k;
+      for (k = 0; k < P.weapons.length; k++) {
+        if (P.weapons[k].id === o.id) { found = P.weapons[k]; }
+      }
+      if (o.kind === 'evo') {
+        if (found) { found.evo = true; found.lvl = 7; }
+        else { P.weapons.push({ id: o.id, lvl: 7, cd: 0.2, evo: true }); }
+      } else if (found) { found.lvl++; }
+      else { P.weapons.push({ id: o.id, lvl: 1, cd: 0.2 }); }
+    } else {
+      var pd = PASSIVES[o.id] || { name: o.id, col: col };
+      name = pd.name;
+      P.pass[o.id] = (P.pass[o.id] || 0) + 1;
+      recalc();
+    }
+    popText(orb.x, orb.y - 20, (name || '').toUpperCase(), col);
+    S.announce = { text: (name || '').toUpperCase(), sub: o.kind === 'evo' ? 'EVOLUZIONE' : 'FORGIATA',
+      col: col, t: 2.2, max: 2.2 };
+    rings.push({ x: orb.x, y: orb.y, r: 8, grow: 260, maxR: 96, dmg: 0, hit: [], col: col });
+    burstParts(orb.x, orb.y, 'fire', 1.6);
+    if (sfx && sfx.buy) { sfx.buy(); }
+    return { id: o.id, kind: o.kind };
+  }
+
+  function updateForgeChoice(dt) {
+    for (var i = forgeOrbs.length - 1; i >= 0; i--) {
+      var orb = forgeOrbs[i];
+      orb.t -= dt;
+      if (orb.t <= 0) {
+        popText(orb.x, orb.y - 10, 'SVANITA', '#8a8a96');
+        forgeOrbs.splice(i, 1);
+        continue;
+      }
+      var dx = P.x - orb.x, dy = P.y - orb.y;
+      if (dx * dx + dy * dy < 26 * 26) {
+        forgeTake(orb);
+        forgeOrbs.splice(i, 1);
+      }
+    }
+  }
+
+  function drawForgeChoice() {
+    for (var i = 0; i < forgeOrbs.length; i++) {
+      var orb = forgeOrbs[i];
+      var x = orb.x - cam.x;
+      var y = orb.y - cam.y + Math.sin(S.t * 2.2 + orb.ph) * 3;
+      if (x < -60 || y < -60 || x > W + 60 || y > H + 60) { continue; }
+      var pulse = 0.5 + 0.5 * Math.sin(S.t * 3.6 + orb.ph);
+      var fade = Math.min(1, orb.t / 2.5);
+      g2.globalAlpha = (0.18 + 0.16 * pulse) * fade;
+      g2.fillStyle = orb.col;
+      g2.fillRect(Math.round(x - 20), Math.round(orb.y - cam.y) - 4, 40, 9);
+      g2.globalAlpha = (0.45 + 0.3 * pulse) * fade;
+      g2.fillRect(Math.round(x - 15), Math.round(orb.y - cam.y) - 2, 30, 5);
+      g2.globalAlpha = fade;
+      var img = iconReady[orb.ico] ? iconImg[orb.ico] : null;
+      var sz = 24;
+      var bx = Math.round(x - sz / 2), by = Math.round(y - sz / 2);
+      g2.fillStyle = 'rgba(10,7,16,0.86)';
+      g2.fillRect(bx - ART, by - ART, sz + ART * 2, sz + ART * 2);
+      if (img) {
+        g2.drawImage(img, bx, by, sz, sz);
+      } else {
+        g2.fillStyle = orb.col;
+        g2.fillRect(bx + 4, by + 4, sz - 8, sz - 8);
+        g2.fillStyle = '#0b0714';
+        g2.fillRect(bx + 8, by + 8, sz - 16, sz - 16);
+      }
+      g2.fillStyle = orb.col;
+      g2.fillRect(bx - ART, by - ART, sz + ART * 2, ART);
+      g2.fillRect(bx - ART, by + sz, sz + ART * 2, ART);
+      g2.fillRect(bx - ART, by - ART, ART, sz + ART * 2);
+      g2.fillRect(bx + sz, by - ART, ART, sz + ART * 2);
+      g2.globalAlpha = 1;
+      for (var sp = 0; sp < 3; sp++) {
+        var sa = S.t * 2.6 + sp * 2.1 + orb.ph;
+        g2.globalAlpha = (0.5 + 0.5 * Math.sin(S.t * 5 + sp * 1.7)) * fade;
+        g2.fillStyle = '#ffffff';
+        g2.fillRect(Math.round(x + Math.cos(sa) * 15), Math.round(y + Math.sin(sa) * 15), ART, ART);
+      }
+      g2.globalAlpha = 1;
+      var lw = textW(orb.label || '') * 2;
+      g2.fillStyle = 'rgba(8,6,14,0.80)';
+      g2.fillRect(Math.round(x - lw / 2) - 3, Math.round(y + sz / 2) + 2, lw + 6, 12);
+      pxText((orb.label || '').toUpperCase(), Math.round(x - lw / 2), Math.round(y + sz / 2) + 5,
+        orb.col, 2);
+    }
+  }
+
   function updateWorldEvents(dt) {
     if (worldEvent) {
       worldEvent.age += dt;
@@ -4819,7 +4952,7 @@
             burstParts(wx, wy, 'shadow', 2);
             if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
           } else if (worldEvent.id === 'forge') {
-            forgeUpgrade();
+            spawnForgeChoice(wx, wy);
             burstParts(wx, wy, 'fire', 2);
             sfx.buy();
           } else {
@@ -6300,6 +6433,7 @@
     updateAmbient(dt);
     updateRelics(dt);
     updateRelicDrops(dt);
+    updateForgeChoice(dt);
     updatePacts(dt);
     sweepDead();
 
@@ -8497,6 +8631,7 @@
     drawHazards();
     drawWorldEvent();
     drawRelicDrops();
+    drawForgeChoice();
     drawPortal();
 
     for (i = 0; i < gems.length; i++) {
@@ -12242,6 +12377,12 @@
         return hazards.length;
       },
       spawnAt: function (type, dx, dy) { return spawnEnemyAt(P.x + dx, P.y + dy, type, 1); },
+      forgeOrbs: function () {
+        return forgeOrbs.map(function (o) {
+          return { x: o.x, y: o.y, id: o.opt.id, kind: o.opt.kind, label: o.label, t: o.t };
+        });
+      },
+      forgeOpen: function (x, y) { return spawnForgeChoice(x || P.x, y || P.y); },
       hazardTable: function () {
         return HAZARDS.map(function (h) { return { id: h.id, warn: h.warn, r: h.r }; });
       },
