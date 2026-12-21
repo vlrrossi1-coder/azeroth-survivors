@@ -801,3 +801,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **CORTILE DEI LAMENTI**: la pozza di peste rode chiunque ci stia dentro — 2,4 PV al secondo a te, il 9 per cento della vita al secondo ai nemici. Bolli verdi, spore che salgono, cerchio scuro al centro: si capisce che e veleno prima di entrarci.
 - **Miasma** come aria del mondo: banchi di nebbia verdastra che scorrono bassi, disegnati a strati larghi invece che a puntini.
 - **Bug trovato e chiuso**: lo sprite di Xavius era disegnato in unita 128 su una tela da 192, quindi il corpo restava sospeso nei due terzi alti con una fascia vuota prima dell ombra. Ora e a 128 nativo come Sylvanas, e un nuovo test (`no champion floats above its shadow`, con un lettore PNG vero) impedisce che ricapiti.
+
+## W33 — La Fucina smette di decidere per te (v87)
+
+- **Tre pezzi a terra, scegli tu**: quando entri nel cerchio della Fucina non ricevi piu un potenziamento automatico all arma piu debole. Vengono posati tre pezzi su un anello attorno al centro, ognuno con la sua icona, il suo colore e il suo nome scritto sotto; camminarci sopra prende quello e lascia gli altri.
+- **Cosa puo uscire**: potenziamenti delle abilita che hai, talenti passivi e, se la condizione e soddisfatta, un pezzo di **evoluzione**. La scelta e quindi tattica: la Fucina non e piu una tassa, e una decisione.
+- **Non ferma il gioco**: nessuna schermata modale, nessuna pausa. I pezzi restano quattordici secondi, poi svaniscono con la scritta SVANITA, quindi non puoi accumularli per il boss.
+- **Si legge**: cornice nel colore del pezzo, scintille che orbitano, disco di luce a terra, etichetta a due pixel. Quando lo prendi: anello di luce, scintille di fuoco, annuncio con il nome e la scritta FORGIATA o EVOLUZIONE.
+- **Test nuovo `test_forge.js`**: tre pezzi distinti con nome, lontani dal centro, annuncio FUCINA; prenderne uno lo consuma e cambia davvero la build; gli altri due restano; se non li prendi svaniscono; nessun frame rotto.
