@@ -660,3 +660,11 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 2. AF06: fogli di attacco anche per i campioni (oggi hanno solo l'idle).
 3. P2.3: audio per mondo (una traccia per ciascuno dei cinque).
 4. P2.4: Boss Rush e Daily con seed.
+
+## W22 — Il banco che si spiega (v70)
+
+- Le icone non si rubano piu il posto: ogni riquadro disegna la sua tela, quindi il primo pezzo dell'armeria (e ogni doppione) ha di nuovo la sua icona.
+- Le descrizioni restano anche quando il pannello si compatta: prima la modalita `tight` le spegneva, ora si rimpiccioliscono soltanto.
+- Nuova barra di lettura sotto il pannello: toccando un oggetto si legge nome, livello `x / y`, descrizione e prezzo (`COSTO n · HAI m`), e resta aggiornata dopo l'acquisto.
+- ForgIa e armeria salgono a **20 gradi** con traccia numerica `LIV. n / 20` al posto della fila di pallini.
+- I perk del Paragon mostrano `PRENDI` invece del prezzo `-1`.

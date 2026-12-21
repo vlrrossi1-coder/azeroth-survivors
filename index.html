@@ -200,13 +200,26 @@
   #st-body.tight .shop-txt span{display:none}
   #st-body.tight .shop-row{padding:2px 0}
   #st-body.tight .sec{padding:2px 0 7px;margin-top:1px}
-  #st-body.tight .tile em{display:none}
+  #st-body.tight .tile em{font-size:6.8px;line-height:1.06;display:block}
   #st-body.tight .statline{padding:1px 0}
   #st-body.tight .note{font-size:8.5px}
   #st-body.tighter .note{display:none}
+  #st-body.tighter .tile em{font-size:6.2px}
   #st-body.tighter .sec{padding:1px 0 6px}
   #st-body.tighter .shop-row{padding:1px 0}
   #st-body.tighter .shop-txt b{font-size:10px}
+  #st-info{width:100%;max-width:400px;flex:0 0 auto;padding:6px 8px 7px;text-align:left;
+    background:linear-gradient(180deg,rgba(18,24,40,.97),rgba(8,12,22,.99));
+    border:1px solid rgba(201,169,74,.42);border-top-color:rgba(255,215,107,.55);
+    display:flex;flex-direction:column;gap:2px}
+  #st-info:empty{display:none}
+  #st-info .si-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  #st-info b{font-size:11px;letter-spacing:.05em;color:#ffd76b}
+  #st-info .si-lv{font-size:8.5px;font-weight:800;letter-spacing:.08em;color:#7fd3ff}
+  #st-info em{font-style:normal;font-size:10px;line-height:1.3;color:#c3d2ee}
+  #st-info .si-idle{color:#7f8dab;font-size:9.5px;line-height:1.3}
+  #st-info .si-foot{font-size:9px;font-weight:800;letter-spacing:.08em;color:#7ceb3a}
+  #st-info .si-foot.off{color:#ff9a5c}
   #st-close{max-width:400px;margin-top:0;padding:9px 10px;font-size:11px;letter-spacing:.14em}
 
   #pause{justify-content:flex-start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);
@@ -269,6 +282,7 @@
   </div>
   <p class="sub" id="st-sub"></p>
   <section class="panel" id="st-body"></section>
+  <div id="st-info" aria-live="polite"></div>
   <button class="play ghost" id="st-close">TORNA AL CROCEVIA</button>
 </div>
 
@@ -327,6 +341,6 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js?v=69"></script>
+<script src="game.js?v=70"></script>
 </body>
 </html>

@@ -89,5 +89,41 @@ const armRows = (() => {
 })();
 ok('the armory panel is populated', armRows >= 4, String(armRows));
 
+console.log('every shop tile explains itself');
+ok('the panel carries an info bar', /id="st-info"/.test(html));
+ok('the info bar has a readable style', /#st-info b\{[^}]*color:#ffd76b/.test(html));
+ok('the compact mode keeps the descriptions', !/#st-body\.tight \.tile em\{display:none\}/.test(html));
+
+const rich = {
+  shards: 9000, weapon: 0, armor: 0, talents: {}, gear: {},
+  paragon: { grade: 0, perks: {}, pending: 0 },
+  unlocked: { glaive: 1 }, pick: 'glaive', bestiary: {}, boons: {}
+};
+const h2 = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug',
+  meta: JSON.parse(JSON.stringify(rich)) });
+const dbg2 = h2.dbg;
+
+ok('the forge and the armory climb twenty levels now', dbg2.armMax() === 20, String(dbg2.armMax()));
+ok('a wide track prints numbers, not a wall of dots',
+  /LIV\./.test(gameSrc) && dbg2.pickStationTile && true);
+
+dbg2.openStation('armory');
+const tiles = dbg2.stationTiles();
+ok('the armory registers its tiles', tiles.length >= 10, String(tiles.length));
+ok('every tile carries a name', tiles.every((t) => t && t.name), tiles.map((t) => t.name).join('|'));
+ok('every tile carries a description', tiles.every((t) => t && typeof t.desc === 'string' && t.desc.length > 2),
+  tiles.filter((t) => !t.desc).map((t) => t.name).join('|'));
+const idx = tiles.findIndex((t) => t.name === 'Corazza di Garrosh');
+ok('the armour upgrade is on the shelf', idx >= 0, String(idx));
+const shownHtml = dbg2.pickStationTile(idx);
+ok('tapping a tile fills the info bar', !!shownHtml && shownHtml.indexOf('Corazza di Garrosh') >= 0,
+  String(shownHtml).slice(0, 80));
+ok('the info bar names the level', /LIV\. 0 \/ 20/.test(String(shownHtml)), String(shownHtml));
+ok('the info bar names the price', /COSTO /.test(String(shownHtml)), String(shownHtml));
+const boughtHtml = dbg2.buyStationTile(idx);
+ok('a purchase keeps the reading, updated', /LIV\. 1 \/ 20/.test(String(boughtHtml)),
+  String(boughtHtml).slice(0, 90));
+ok('the forge icons are separate canvases', dbg2.iconDistinct() === true);
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nSTATION OK');
 process.exit(fails ? 1 : 0);

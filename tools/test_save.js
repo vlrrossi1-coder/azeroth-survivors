@@ -44,7 +44,7 @@ console.log('untrusted values are clamped');
   });
   const m = h.dbg.meta;
   ok('negative shards clamped', m.shards === 0, m.shards);
-  ok('weapon capped', m.weapon === 10, m.weapon);
+  ok('weapon capped', m.weapon === h.dbg.armMax(), m.weapon);
   ok('armour clamped', m.armor === 0, m.armor);
   ok('talent capped at max', m.talents.vigor === 8, m.talents.vigor);
   ok('unknown talent dropped', m.talents.nope === undefined);
