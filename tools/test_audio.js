@@ -45,7 +45,7 @@ function fakeAudio() {
 }
 
 const audio = fakeAudio();
-const h = bootGame({ audio: audio.Ctx });
+const h = bootGame({ seed: 7, audio: audio.Ctx });
 const dbg = h.dbg;
 const ctx = audio.stats.ctx;
 

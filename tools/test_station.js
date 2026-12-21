@@ -18,7 +18,7 @@ function ok(name, cond, extra) {
   else { fails++; console.log('  FAIL ' + name + (extra !== undefined ? ' -> ' + extra : '')); }
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 
 console.log('the crossroads signs its shops by name, not by a stray hint');
@@ -99,7 +99,7 @@ const rich = {
   paragon: { grade: 0, perks: {}, pending: 0 },
   unlocked: { glaive: 1 }, pick: 'glaive', bestiary: {}, boons: {}
 };
-const h2 = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug',
+const h2 = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug',
   meta: JSON.parse(JSON.stringify(rich)) });
 const dbg2 = h2.dbg;
 

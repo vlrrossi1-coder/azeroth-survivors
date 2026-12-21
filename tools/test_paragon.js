@@ -17,7 +17,7 @@ const rich = {
   paragon: { grade: 0, perks: {}, pending: 0 },
   unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {}
 };
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug', meta: JSON.parse(JSON.stringify(rich)) });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug', meta: JSON.parse(JSON.stringify(rich)) });
 const dbg = h.dbg;
 
 console.log('the paragon is infinite and its price climbs');

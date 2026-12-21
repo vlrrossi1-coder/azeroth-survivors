@@ -11,7 +11,7 @@ function ok(name, cond, extra) {
 }
 
 const ROOT = path.join(__dirname, '..');
-const h = bootGame({ meta: { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1 }, pick: 'glaive' } });
+const h = bootGame({ seed: 7, meta: { shards: 0, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1 }, pick: 'glaive' } });
 const dbg = h.dbg;
 
 console.log('element library');
@@ -187,7 +187,7 @@ ok('a walker renders from its strip without throwing', dbg.frameStats().errors =
 ok('the walkers reached the field', walkers === 4, String(walkers));
 
 console.log('every evolution has its own signature on screen');
-const evoRun = bootGame({ width: 402, height: 690, dpr: 2, search: '?debug' });
+const evoRun = bootGame({ seed: 7, width: 402, height: 690, dpr: 2, search: '?debug' });
 const ed = evoRun.dbg;
 ed.startRun();
 for (const id of ['glaive', 'fireball', 'whirlwind', 'holynova', 'chain', 'shadow', 'conse']) {

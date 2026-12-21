@@ -22,7 +22,7 @@ function walkTo(h, tx, ty, maxFrames) {
   h.step(1000 / 60);
 }
 
-const h = bootGame({ meta: { shards: 400, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' } });
+const h = bootGame({ seed: 7, meta: { shards: 400, weapon: 0, armor: 0, talents: {}, unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive' } });
 const dbg = h.dbg;
 
 console.log('hub boot');

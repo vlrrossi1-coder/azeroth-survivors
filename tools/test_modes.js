@@ -21,7 +21,7 @@ const rich = {
   paragon: { grade: 0, perks: {}, pending: 0 },
   unlocked: { glaive: 1 }, pick: 'glaive', bestiary: {}, boons: {}
 };
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug', endless: true,
+const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug', seed: 7, endless: true,
   meta: JSON.parse(JSON.stringify(rich)) });
 const dbg = h.dbg;
 

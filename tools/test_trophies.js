@@ -11,7 +11,7 @@ function ok(name, cond, extra) {
   else { fails++; console.log('  FAIL ' + name + (extra !== undefined ? ' -> ' + extra : '')); }
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 
 console.log('a fresh profile has no trophies');

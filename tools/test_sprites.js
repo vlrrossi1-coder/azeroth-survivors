@@ -43,7 +43,7 @@ for (const [size, name] of [[96, 'hero_illidan_96.png'], [62, 'hero_illidan_62.p
 const spec = fs.readFileSync(path.join(ROOT, 'assets/sprites/README.md'), 'utf8');
 ok('the sprite folder documents its resolution rules', /128/.test(spec) && /trasparent|transparent/i.test(spec));
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 
 ok('the game points at the sprite file', /assets\/sprites\/hero_illidan\.png/.test(dbg.heroArt().src), dbg.heroArt().src);

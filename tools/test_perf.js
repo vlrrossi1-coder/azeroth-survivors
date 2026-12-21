@@ -25,7 +25,7 @@ function meanMs(h, frames) {
   return total / frames;
 }
 
-const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const h = bootGame({ seed: 7, width: 390, height: 780, dpr: 1, search: '?debug' });
 const dbg = h.dbg;
 dbg.startRun('illidan', 'endless');
 for (let i = 0; i < 90; i++) { h.step(FRAME); }
