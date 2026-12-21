@@ -751,3 +751,12 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Vento**: la corrente cambia nel tempo (due sinusoidi) e le raffiche cambiano la cadenza della caduta, cosi la scena non e mai un loop perfetto.
 - **Costo**: 130-210 rettangoli per fotogramma, nessuna allocazione per frame; con EFFETTI RIDOTTI la quantita scende al 38 per cento.
 - Ogni mondo dichiara la sua aria nei dati di tappa (`amb`), quindi aggiungere un mondo nuovo vuol dire una riga.
+
+## W27 — Reliquie: venti regole, non venti percentuali (v81)
+
+- **Venti reliquie**, ognuna con la sua icona forgiata a 64 px e cornice viola (`tools/forge/relics.py`): Occhio di Sargeras, Vena del Pozzo, Scheggia di Ghiaccio, Moneta del Traditore, Specchio di VanCleef, Piuma di Grifone, Calice di Veleno, Teschio di Ghiaccio, Campana di Roccavento, Cuore di Fuoco, Zoccolo di Kodo, Lama del Patto, Polvere di Stella, Braciere Antico, Ago di Maiev, Seme di Teldrassil, Catene di Arthas, Zanna di Loatheb, Corona di Ferro, Fiala del Pozzo.
+- **Si trovano nel mondo, non in un menu**: una per Rovina, e una addosso alle elite con una probabilita su tre. Si raccolgono camminandoci sopra, con cornice, scintille, alone a terra e nome scritto sopra.
+- **Otto per partita**, e mai due volte la stessa: la reliquia in piu diventa esperienza invece di un doppione inutile.
+- **Effetti che si vedono**: esplosioni sui critici, veleno che continua a rodere, vortici che tirano i nemici, gelo sui cadaveri, scia di braci mentre corri, colpi respinti, scudi di catene, un forziere ogni trenta secondi.
+- **HUD**: riga di icone dedicate sopra la barra delle abilita, con la stessa cornice del codex.
+- **Codex**: sezione RELIQUIE con il conteggio delle trovate, nome e regola per quelle scoperte, sagoma nera per le altre. Le scoperte restano nel profilo.
