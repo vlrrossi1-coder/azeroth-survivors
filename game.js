@@ -3716,6 +3716,7 @@
   }
 
   function fireBossAttack(e, atk) {
+    e.atk = CHAMP_ATK.hold;
     var dx = P.x - e.x, dy = P.y - e.y;
     var d = Math.sqrt(dx * dx + dy * dy) || 1;
     var ang = Math.atan2(dy, dx);
@@ -7465,8 +7466,15 @@
       var anim = (!flat && e.boss && champAnimReady[e.champion]) ? champAnimImg[e.champion] : null;
       if (anim) {
         var cframe = CHAMP_ANIM.frame[e.champion] || 192;
-        var ccol = Math.floor(S.t * CHAMP_ANIM.fps + (e.wob || 0)) % CHAMP_ANIM.cols;
-        g2.drawImage(anim, ccol * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+        if (e.atk > 0 && champAtkReady[e.champion]) {
+          var amax = CHAMP_ATK.cols - 1;
+          var ap = clamp((CHAMP_ATK.hold - e.atk) / CHAMP_ATK.hold, 0, 0.999);
+          var acol2 = Math.min(amax, Math.floor(ap * CHAMP_ATK.cols));
+          g2.drawImage(champAtkImg[e.champion], acol2 * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+        } else {
+          var ccol = Math.floor(S.t * CHAMP_ANIM.fps + (e.wob || 0)) % CHAMP_ANIM.cols;
+          g2.drawImage(anim, ccol * cframe, 0, cframe, cframe, pox, poy, pw, ph);
+        }
       } else if (!flat && !e.boss && e.atk > 0 && atkReady[e.art]) {
         var acol = Math.min(ENEMY_ATK.cols - 1,
           Math.floor((ENEMY_ATK.hold - e.atk) / ENEMY_ATK.hold * ENEMY_ATK.cols));
@@ -9429,6 +9437,28 @@
       };
       im.onerror = function () { next(i + 1); };
       im.src = 'assets/enemies/' + k + '_anim.png';
+    };
+    next(0);
+  }
+
+  var CHAMP_ATK = { cols: 4, hold: 0.55 };
+  var champAtkImg = {}, champAtkReady = {};
+
+  function preloadChampAtk() {
+    if (typeof Image === 'undefined') { return; }
+    var keys = Object.keys(CHAMP_ANIM.frame);
+    var next = function (i) {
+      if (i >= keys.length) { return; }
+      var k = keys[i];
+      var im = new Image();
+      im.onload = function () {
+        if (!im.width || !im.height) { return next(i + 1); }
+        champAtkImg[k] = im;
+        champAtkReady[k] = true;
+        next(i + 1);
+      };
+      im.onerror = function () { next(i + 1); };
+      im.src = 'assets/enemies/' + k + '_atk.png';
     };
     next(0);
   }
@@ -11623,6 +11653,7 @@
     preloadHubTiles();
     preloadEnemyArt();
     preloadChampAnim();
+    preloadChampAtk();
     preloadWalkArt();
     preloadAtkArt();
     preloadUiArt();
@@ -12115,6 +12146,25 @@
         return out;
       },
       stubChampAnim: function (k, w, h) { champAnimImg[k] = { width: w, height: h }; champAnimReady[k] = true; },
+      champAtkArt: function () {
+        var out = {};
+        for (var k in CHAMP_ANIM.frame) {
+          out[k] = { file: 'assets/enemies/' + k + '_atk.png', frame: CHAMP_ANIM.frame[k],
+            cols: CHAMP_ATK.cols, hold: CHAMP_ATK.hold, ready: !!champAtkReady[k] };
+        }
+        return out;
+      },
+      stubChampAtk: function (k, w, h) { champAtkImg[k] = { width: w, height: h }; champAtkReady[k] = true; },
+      bossStrike: function () {
+        for (var i = 0; i < enemies.length; i++) {
+          var e = enemies[i];
+          if (e.boss && !e.dead && e.def && e.def.attacks && e.def.attacks.length) {
+            fireBossAttack(e, e.def.attacks[0]);
+            return { champion: e.champion, atk: e.atk, animated: !!champAtkReady[e.champion] };
+          }
+        }
+        return null;
+      },
       atkArt: function () {
         var out = {};
         for (var k in ENEMY_WALK.keys) {

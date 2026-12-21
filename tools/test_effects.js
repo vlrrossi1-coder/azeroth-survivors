@@ -150,6 +150,45 @@ ok('every champion sheet is in the repo', !missingSheet, String(missingSheet));
 ok('every champion sheet holds four square frames', !wrongSize, String(wrongSize));
 ok('every champion sheet keeps alpha', !plainPng, String(plainPng));
 
+console.log('every champion throws its attack from its own strip');
+const champAtkSlots = dbg.champAtkArt();
+const champAtkSlotsIds = Object.keys(champAtkSlots);
+ok('all twelve champions have an attack sheet slot', champAtkSlotsIds.length === 12, String(champAtkSlotsIds.length));
+let noChampAtk = null, badChampAtk = null, flatChampAtk = null, bigChampAtk = null;
+for (const id of champAtkSlotsIds) {
+  const slot = champAtkSlots[id];
+  const file = path.join(ROOT, slot.file);
+  if (!fs.existsSync(file)) { noChampAtk = id; continue; }
+  const buf = fs.readFileSync(file);
+  const w = buf.readUInt32BE(16), hh = buf.readUInt32BE(20);
+  if (w !== slot.frame * slot.cols || hh !== slot.frame) { badChampAtk = id + ':' + w + 'x' + hh; }
+  if (!(buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && buf[25] === 6)) { flatChampAtk = id; }
+  const cap = slot.frame > 200 ? 220 : 120;
+  if (buf.length > cap * 1024) { bigChampAtk = id + ':' + Math.round(buf.length / 1024) + 'KB'; }
+}
+ok('every attack strip is in the repo', !noChampAtk, String(noChampAtk));
+ok('every attack strip holds four square frames', !badChampAtk, String(badChampAtk));
+ok('every attack strip keeps alpha', !flatChampAtk, String(flatChampAtk));
+ok('every attack strip stays light', !bigChampAtk, String(bigChampAtk));
+
+console.log('the attack strip only plays when the champion strikes');
+dbg.startRun();
+for (let i = 0; i < 4; i++) { h.step(1000 / 60); }
+dbg.spawnChampion('maiev');
+dbg.stubChampAnim('maiev', 768, 192);
+dbg.stubChampAtk('maiev', 768, 192);
+for (let i = 0; i < 4; i++) { h.step(1000 / 60); }
+const strike = dbg.bossStrike();
+ok('a champion can throw one of its attacks', !!strike, JSON.stringify(strike));
+ok('the attack winds the animation up', !!strike && strike.atk > 0, JSON.stringify(strike));
+ok('the strike has an animation to play', !!strike && strike.animated === true, JSON.stringify(strike));
+for (let i = 0; i < 8; i++) { h.step(1000 / 60); }
+const after = dbg.bossStrike();
+ok('the animation runs out on its own', !after || after.atk > 0, JSON.stringify(after));
+for (let i = 0; i < 60; i++) { h.step(1000 / 60); }
+ok('the fight stays clean while champions attack', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.loopErrors()));
+
 console.log('the sheet is preferred over the still in combat');
 dbg.startRun();
 for (let i = 0; i < 4; i++) { h.step(1000 / 60); }

@@ -784,3 +784,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **RADURA DEL POZZO**, la sua arena: una pozza di luna che cura chi ci resta dentro (2 PV al secondo) e accorcia le ricariche dell'11 per cento, con croce di luce, sette scintille orbitanti e una luna crescente che galleggia sopra il cerchio.
 - **Petalo di notte** come aria del mondo: petali lilla che scendono ondeggiando, due strati, stessa fisica del vento degli altri mondi.
 - **Campagna**: la storia arriva a Teldrassil dopo Antorus, e il Portale si apre solo quando Xavius cade. La sfida del giorno ed Endless ruotano su sette mondi.
+
+## W31 — I campioni attaccano davvero (v85)
+
+- **Dodici strisce d'attacco a quattro fotogrammi** (`tools/forge/champ_atk.py`), una per campione, costruite dallo sprite approvato: piega, carica indietro, affondo in avanti, ritorno. Ogni fotogramma e uno spostamento di pixel interi, quindi la griglia non viene mai ricampionata e il contorno resta netto.
+- **Inchino a shear, non a bande**: spostare la testa di lato avrebbe aperto una cucitura sul collo, quindi e l intera silhouette a piegarsi riga per riga con i piedi piantati a terra. Il fotogramma di affondo sposta la testa di 19 px su 192, il 10 per cento dell altezza: si legge anche a 88 px di gioco.
+- **Aura a cornici, non sfocatura**: tre anelli di dilatazione sulla sagoma nel colore del campione (viola per Maiev, oro per Uther, verde Fel per Xavius...). Una sfocatura avrebbe bande visibili e cinquanta kilobyte di PNG in piu; le cornici costano poco e sembrano disegnate a mano.
+- **Un solo innesco**: `fireBossAttack` alza il timer `e.atk`, il disegno sceglie la striscia d'attacco finche il timer e vivo e poi torna al respiro. I nemici comuni usavano gia lo stesso meccanismo da v48, quindi il codice e lo stesso ramo.
+- **Peso**: 551 KB per dodici strisce, in precache. Aman, a 384 px per fotogramma, e l unico sopra i 120 KB.
