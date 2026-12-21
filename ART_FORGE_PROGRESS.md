@@ -668,3 +668,11 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuova barra di lettura sotto il pannello: toccando un oggetto si legge nome, livello `x / y`, descrizione e prezzo (`COSTO n · HAI m`), e resta aggiornata dopo l'acquisto.
 - ForgIa e armeria salgono a **20 gradi** con traccia numerica `LIV. n / 20` al posto della fila di pallini.
 - I perk del Paragon mostrano `PRENDI` invece del prezzo `-1`.
+
+## W23 — Il pericolo si vede (v71)
+
+- **Ogni pericolo ambientale e un oggetto disegnato**, non un cerchio: la frana fa cadere tre massi con ombra e polvere, la pioggia Fel mostra meteore con scia e fiamme verdi a terra, la scheggia di ghiaccio erompe in dieci spuntoni, la fessura d ombra apre una crepa con schegge sospese e zanne, le spore fanno crescere funghi che poi sbuffano.
+- **Il lampo non acceca piu**: non e piu un velo su tutto lo schermo ma una cornice a gradini sui bordi, con un velo minimo al centro. Il campo resta leggibile sotto gli effetti.
+- **I colpi non sbiancano i nemici**: il flash e una tinta al 42% sopra la posa normale, non la sagoma bianca che la sostituiva.
+- **Nova ed esplosioni**: l anello ora e un onda a piu strati con denti perimetrali e nucleo luminoso; la Consacrazione brucia sul bordo con fiammelle e braci che salgono.
+- **Nemici dentro l arena**: spinti dai colpi non escono piu dai muri, e l ondata speciale non genera piu orchi fuori dalla mappa.

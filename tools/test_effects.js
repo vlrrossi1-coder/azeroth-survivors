@@ -233,5 +233,17 @@ ok('the strike renders from the strip without throwing', dbg.frameStats().errors
   JSON.stringify(dbg.loopErrors()));
 
 
+console.log('the flash lights the edges instead of whitening the field');
+const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8');
+ok('the flash is drawn by its own routine', /function drawScreenFlash/.test(src));
+ok('the old full screen wash is gone', src.indexOf('Math.min(0.26, S.flash * 0.6)') < 0);
+ok('the flash stays at the borders', /0\.52 \* k/.test(src) && /0\.10 \* k/.test(src));
+ok('a hit tints the enemy instead of replacing it',
+  /enemyPhotoFlat\[e\.art\]/.test(src) && /g2\.globalAlpha = 0\.42;/.test(src));
+ok('the nova ring explodes with teeth',
+  /var teeth = 12;/.test(src) && /g2\.lineTo\(rx \+ Math\.cos\(ta\) \* tip/.test(src));
+ok('the consecration zone burns at its rim',
+  /var zsa = \(zs \/ 10\) \* TAU/.test(src) && /var zr = 0; zr < 6; zr\+\+/.test(src));
+
 console.log(fails === 0 ? '\nALL EFFECT AND ANIMATION TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);

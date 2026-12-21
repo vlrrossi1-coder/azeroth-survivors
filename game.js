@@ -3647,7 +3647,8 @@
       for (var i = 0; i < 10; i++) {
         var ang = (i / 10) * TAU;
         var rad = 180 + (i % 3) * 30;
-        var e = spawnEnemyAt(P.x + Math.cos(ang) * rad, P.y + Math.sin(ang) * rad,
+        var wsp = clampToArena(P.x + Math.cos(ang) * rad, P.y + Math.sin(ang) * rad, 40);
+        var e = spawnEnemyAt(wsp.x, wsp.y,
           STAGES[S.stage].pool[i % STAGES[S.stage].pool.length], 1.7 + S.t / 220);
         if (e) { e.xp = (e.xp || 1) * 2; }
       }
@@ -4273,7 +4274,7 @@
     var power = 1 + S.t / 150;
     var hspot = clampToArena(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, def.r + 30);
     hazards.push({
-      def: def, x: hspot.x, y: hspot.y,
+      def: def, x: hspot.x, y: hspot.y, seed: Math.random() * 97.3,
       t: def.warn, warn: def.warn, r: def.r, fired: 0, dmg: 120 * power
     });
     if (hazards.length > 6) { hazards.splice(0, hazards.length - 6); }
@@ -4312,39 +4313,261 @@
     }
   }
 
+  function pxRect(x, y, w, h, col) {
+    g2.fillStyle = col;
+    g2.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  }
+
+  function seedAt(h, i) {
+    var base = (typeof h.seed === 'number' && isFinite(h.seed)) ? h.seed : (h.x * 0.013 + h.y * 0.007);
+    var v = Math.sin((base + i * 13.77) * 127.1) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  // Il masso: tre toni, bordo scuro, faccia illuminata in alto a sinistra.
+  function drawBoulder(cx, cy, r, seed, tone) {
+    var dark = tone === 'deep' ? '#2a1d12' : '#3a2a1a';
+    var mid = '#6b4d2c';
+    var lite = '#9a7448';
+    var edge = '#241a10';
+    pxRect(cx - r + 1, cy - r + 2, r * 2 - 2, r * 2 - 3, edge);
+    pxRect(cx - r + 2, cy - r + 3, r * 2 - 4, r * 2 - 5, mid);
+    pxRect(cx - r + 3, cy - r + 3, Math.max(2, r - 1), Math.max(2, r - 1), lite);
+    pxRect(cx - r + 2, cy + r - 4, r * 2 - 4, 2, dark);
+    var chip = Math.floor(seed * 3);
+    pxRect(cx - r + 3 + chip, cy - 1, 2, 2, dark);
+    pxRect(cx + 1, cy - r + 4, 2, 3, dark);
+    pxRect(cx - 2, cy + 2, 3, 2, lite);
+  }
+
+  function drawDust(cx, cy, r, k, col) {
+    g2.globalAlpha = 0.5 * (1 - k);
+    for (var i = 0; i < 7; i++) {
+      var a = (i / 7) * TAU + i;
+      var rr = r * (0.4 + k * 0.9);
+      pxRect(cx + Math.cos(a) * rr - 2, cy + Math.sin(a) * rr * 0.5 - 2, 5, 4, col);
+    }
+    g2.globalAlpha = 1;
+  }
+
+  function drawRockfall(h, hx, hy, prog, live) {
+    var r = Math.round(h.r * 0.30);
+    if (!live) {
+      g2.globalAlpha = 0.16 + prog * 0.22;
+      g2.fillStyle = '#000000';
+      g2.beginPath();
+      g2.ellipse(hx, hy + 2, h.r * (0.5 + prog * 0.35), h.r * 0.26, 0, 0, TAU);
+      g2.fill();
+      g2.globalAlpha = 1;
+      for (var b = 0; b < 3; b++) {
+        var sx = (seedAt(h, b) - 0.5) * h.r * 1.1;
+        var fall = 1 - prog;
+        var by = hy - 30 - fall * (170 + b * 40) + Math.sin(S.t * 6 + b) * 2;
+        var br = r - b;
+        if (by > hy - 8) { by = hy - 6; }
+        drawBoulder(hx + sx, by, br, seedAt(h, b + 9), 'mid');
+        g2.globalAlpha = 0.20;
+        pxRect(hx + sx - br, by + br + 2, br * 2, 2, '#000000');
+        g2.globalAlpha = 1;
+      }
+    } else {
+      var k = 1 - live;
+      for (var i = 0; i < 5; i++) {
+        var ox = (seedAt(h, i + 3) - 0.5) * h.r * 1.2;
+        var oy = (seedAt(h, i + 7) - 0.5) * h.r * 0.4;
+        drawBoulder(hx + ox, hy + oy + 2, r - (i % 2), seedAt(h, i), 'deep');
+      }
+      drawDust(hx, hy, h.r * (1 + k), '#8a6a44');
+      g2.globalAlpha = 0.5 * live;
+      pxRect(hx - h.r * 0.7, hy + 4, h.r * 1.4, 2, '#241a10');
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function drawFlame(x, y, w, hgt, ph) {
+    var f = 0.6 + 0.4 * Math.sin(S.t * 9 + ph);
+    pxRect(x - w, y - hgt * f, w * 2, hgt * f, '#2f6d12');
+    pxRect(x - w + 1, y - hgt * f * 0.8, w * 2 - 2, hgt * f * 0.8, '#7ceb3a');
+    pxRect(x - 1, y - hgt * f * 0.55, 2, hgt * f * 0.55, '#eaffd0');
+  }
+
+  function drawFelRain(h, hx, hy, prog, live) {
+    var r = Math.round(h.r * 0.28);
+    if (!live) {
+      for (var m = 0; m < 3; m++) {
+        var mx = hx + (seedAt(h, m) - 0.5) * h.r * 0.9;
+        var fall = 1 - prog;
+        var my = hy - fall * (200 + m * 50);
+        if (my > hy) { my = hy; }
+        pxRect(mx - 1, my - 26, 3, 22, 'rgba(124,235,58,0.35)');
+        pxRect(mx - 2, my - 16, 5, 10, 'rgba(124,235,58,0.5)');
+        pxRect(mx - 3, my - 5, 7, 7, '#eaffd0');
+        pxRect(mx - 2, my - 4, 5, 5, '#7ceb3a');
+      }
+      g2.globalAlpha = 0.5;
+      g2.strokeStyle = '#7ceb3a';
+      g2.lineWidth = 1;
+      g2.beginPath();
+      g2.ellipse(hx, hy, h.r * 0.6, h.r * 0.28, 0, 0, TAU);
+      g2.stroke();
+      g2.globalAlpha = 1;
+    } else {
+      var k = 1 - live;
+      g2.globalAlpha = 0.6 * live;
+      g2.fillStyle = '#241a0a';
+      g2.beginPath();
+      g2.ellipse(hx, hy, h.r * 0.72, h.r * 0.34, 0, 0, TAU);
+      g2.fill();
+      g2.globalAlpha = 1;
+      for (var f = 0; f < 6; f++) {
+        var fx = hx + (seedAt(h, f + 2) - 0.5) * h.r * 1.1;
+        drawFlame(fx, hy + 2, 3, 16 + seedAt(h, f) * 12, f);
+      }
+      for (var e = 0; e < 4; e++) {
+        var ea = seedAt(h, e + 11) * TAU + S.t * (0.6 + e * 0.2);
+        pxRect(hx + Math.cos(ea) * h.r * (0.3 + k), hy - 10 - k * 26 + Math.sin(ea * 1.7) * 8,
+          2, 2, '#eaffd0');
+      }
+    }
+  }
+
+  function drawSpike(x, hy, wd, hgt, deep, lite, tip) {
+    for (var y = 0; y < hgt; y++) {
+      var t = y / hgt;
+      var ww = Math.max(1, Math.round(wd * (1 - t)));
+      pxRect(x - ww / 2, hy - y, ww, 1, t < 0.5 ? deep : lite);
+    }
+    pxRect(x - 1, hy - hgt, 2, 2, tip);
+  }
+
+  function drawIceSpikes(h, hx, hy, prog, live) {
+    var n = 7;
+    if (!live) {
+      g2.globalAlpha = 0.25 + prog * 0.45;
+      for (var c = 0; c < n; c++) {
+        var a = seedAt(h, c) * TAU;
+        var rr = h.r * (0.25 + seedAt(h, c + 5) * 0.7);
+        g2.fillStyle = '#bfe4ff';
+        pxRect(hx + Math.cos(a) * rr, hy + Math.sin(a) * rr * 0.6, 2, 1, '#bfe4ff');
+        pxRect(hx + Math.cos(a) * rr * 0.7, hy + Math.sin(a) * rr * 0.4, 1, 1, '#e8f6ff');
+      }
+      g2.globalAlpha = 1;
+    } else {
+      var k = live < 0.55 ? 1 : (1 - live) / 0.45;
+      for (var i = 0; i < n + 2; i++) {
+        var ang = (i / (n + 2)) * TAU + h.seed;
+        var dist = h.r * (0.18 + 0.55 * seedAt(h, i + 1));
+        var sx = hx + Math.cos(ang) * dist;
+        var sy = hy + Math.sin(ang) * dist * 0.55;
+        var hgt = (0.42 + seedAt(h, i + 3) * 0.55) * h.r * Math.max(0.18, k);
+        drawSpike(sx, sy, 7 + seedAt(h, i) * 5, hgt, '#2f4c66', '#bfe4ff', '#ffffff');
+        pxRect(sx - 3, sy - 2, 7, 2, '#e8f6ff');
+      }
+      g2.globalAlpha = 0.5 * k;
+      g2.strokeStyle = '#e8f6ff';
+      g2.lineWidth = 1;
+      g2.beginPath();
+      g2.ellipse(hx, hy, h.r * 0.66, h.r * 0.3, 0, 0, TAU);
+      g2.stroke();
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function drawRift(h, hx, hy, prog, live) {
+    var wob = live ? 1 : 0.35 + prog * 0.5;
+    var pts = [[-0.9, 0.1], [-0.5, -0.2], [-0.2, 0.15], [0.15, -0.18], [0.5, 0.12], [0.9, -0.05]];
+    g2.globalAlpha = 0.45 + 0.45 * wob;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var ax = hx + pts[i][0] * h.r * 0.8, ay = hy + pts[i][1] * h.r * 0.3;
+      var bx = hx + pts[i + 1][0] * h.r * 0.8, by = hy + pts[i + 1][1] * h.r * 0.3;
+      var steps = 6;
+      for (var s = 0; s < steps; s++) {
+        var t = s / steps;
+        pxRect(ax + (bx - ax) * t, ay + (by - ay) * t, 3, 3, '#0a0614');
+        pxRect(ax + (bx - ax) * t, ay + (by - ay) * t - 1, 2, 2, '#b58bff');
+      }
+    }
+    g2.globalAlpha = 1;
+    for (var s2 = 0; s2 < 4; s2++) {
+      var t2 = live ? Math.min(1, (0.42 - live) / 0.4) : prog;
+      var sh = 8 + seedAt(h, s2) * 16;
+      var sxp = hx + (seedAt(h, s2 + 4) - 0.5) * h.r * 1.2;
+      var syp = hy - 6 - t2 * sh - Math.sin(S.t * 2 + s2) * 3;
+      pxRect(sxp - 2, syp - 4, 5, 8, '#1a1030');
+      pxRect(sxp - 1, syp - 3, 3, 6, '#b58bff');
+    }
+    if (live) {
+      g2.globalAlpha = 0.4 * live;
+      g2.fillStyle = '#b58bff';
+      g2.beginPath();
+      g2.ellipse(hx, hy, h.r * 0.6, h.r * 0.26, 0, 0, TAU);
+      g2.fill();
+      g2.globalAlpha = 1;
+      for (var sp = 0; sp < 5; sp++) {
+        var sa = (sp / 5) * TAU + h.seed;
+        drawSpike(hx + Math.cos(sa) * h.r * 0.45, hy + Math.sin(sa) * h.r * 0.2,
+          4, 12 + seedAt(h, sp) * 14, '#2a1a44', '#8f6ae0', '#e0c8ff');
+      }
+    }
+  }
+
+  function drawMushroom(x, y, size, capCol, stemCol) {
+    pxRect(x - size * 0.5, y - size * 1.5, size, size * 1.5, stemCol);
+    pxRect(x - size * 1.1, y - size * 2.1, size * 2.2, size * 0.7, capCol);
+    pxRect(x - size * 0.8, y - size * 2.4, size * 1.6, size * 0.5, capCol);
+    pxRect(x - size * 0.3, y - size * 2.3, size * 0.4, size * 0.3, '#d8fff6');
+  }
+
+  function drawSpores(h, hx, hy, prog, live) {
+    var n = 7;
+    g2.globalAlpha = 0.28 + prog * 0.3;
+    g2.fillStyle = '#2f6a52';
+    g2.beginPath();
+    g2.ellipse(hx, hy, h.r * 0.7, h.r * 0.32, 0, 0, TAU);
+    g2.fill();
+    g2.globalAlpha = 1;
+    for (var i = 0; i < n; i++) {
+      var mx = hx + (seedAt(h, i) - 0.5) * h.r * 1.3;
+      var my = hy + (seedAt(h, i + 3) - 0.5) * h.r * 0.5 + 4;
+      var size = h.r * (0.075 + seedAt(h, i + 6) * 0.05);
+      if (!live) { size *= 0.60 + prog * 0.40; }
+      drawMushroom(mx, my, size, live ? '#78e6d2' : '#4a9a86', '#dffcf4');
+    }
+    if (live) {
+      var k = 1 - live;
+      g2.globalAlpha = 0.42 * live;
+      for (var p = 0; p < 9; p++) {
+        var pa = seedAt(h, p + 2) * TAU;
+        var pr = h.r * (0.25 + k * 0.85) * (0.4 + seedAt(h, p) * 0.8);
+        pxRect(hx + Math.cos(pa) * pr, hy + Math.sin(pa) * pr * 0.6 - k * 8,
+          4, 3, '#a8f5e4');
+      }
+      g2.globalAlpha = 1;
+    }
+  }
+
   function drawHazards() {
     for (var i = 0; i < hazards.length; i++) {
       var h = hazards[i];
       var hx = h.x - cam.x, hy = h.y - cam.y;
-      if (hx < -140 || hy < -140 || hx > W + 140 || hy > H + 140) { continue; }
+      if (hx < -200 || hy < -220 || hx > W + 200 || hy > H + 200) { continue; }
       var d = h.def;
+      var prog = h.fired ? 1 : 1 - clamp(h.t / h.warn, 0, 1);
+      var live = clamp(h.fired / 0.42, 0, 1);
       if (!h.fired) {
-        var prog = 1 - clamp(h.t / h.warn, 0, 1);
+        g2.globalAlpha = 0.16 + prog * 0.30;
         g2.strokeStyle = d.col;
-        g2.globalAlpha = 0.35 + prog * 0.5;
-        g2.lineWidth = 2;
-        g2.beginPath(); g2.arc(hx, hy, h.r, 0, TAU); g2.stroke();
-        g2.globalAlpha = 0.18 + prog * 0.3;
-        g2.fillStyle = d.col;
-        g2.beginPath(); g2.arc(hx, hy, h.r * prog, 0, TAU); g2.fill();
-        g2.globalAlpha = 0.9;
-        g2.fillStyle = d.col;
-        for (var k = 0; k < 3; k++) {
-          var ka = (S.t * 2.4) + (k / 3) * TAU;
-          g2.fillRect(hx + Math.cos(ka) * h.r - 1, hy + Math.sin(ka) * h.r - 1, 2, 2);
-        }
-        g2.globalAlpha = 1;
-      } else {
-        var f = clamp(h.fired / 0.42, 0, 1);
-        g2.globalAlpha = f;
-        g2.strokeStyle = d.col;
-        g2.lineWidth = 4;
-        g2.beginPath(); g2.arc(hx, hy, h.r * (1.1 + (1 - f) * 0.5), 0, TAU); g2.stroke();
-        g2.fillStyle = d.deep;
-        g2.globalAlpha = f * 0.5;
-        g2.beginPath(); g2.arc(hx, hy, h.r * 0.7, 0, TAU); g2.fill();
+        g2.lineWidth = 1;
+        g2.beginPath();
+        g2.ellipse(hx, hy, h.r * 0.86, h.r * 0.42, 0, 0, TAU);
+        g2.stroke();
         g2.globalAlpha = 1;
       }
+      if (d.id === 'rock') { drawRockfall(h, hx, hy, prog, h.fired ? live : 0); }
+      else if (d.id === 'meteor') { drawFelRain(h, hx, hy, prog, h.fired ? live : 0); }
+      else if (d.id === 'ice') { drawIceSpikes(h, hx, hy, prog, h.fired ? live : 0); }
+      else if (d.id === 'rift') { drawRift(h, hx, hy, prog, h.fired ? live : 0); }
+      else { drawSpores(h, hx, hy, prog, h.fired ? live : 0); }
     }
   }
 
@@ -4476,6 +4699,13 @@
             spawnEnemyAt(e.x + Math.cos(ang) * 40, e.y + Math.sin(ang) * 40, 'huntress', 1 + S.t / 200);
           }
         }
+      }
+
+      if (arena) {
+        if (e.x < arena.x0 + 18) { e.x = arena.x0 + 18; }
+        else if (e.x > arena.x1 - 18) { e.x = arena.x1 - 18; }
+        if (e.y < arena.y0 + 18) { e.y = arena.y0 + 18; }
+        else if (e.y > arena.y1 - 18) { e.y = arena.y1 - 18; }
       }
 
       if (d < e.r + P.r && P.invuln <= 0) {
@@ -5934,7 +6164,7 @@
       var pw = ph * (photo.width / photo.height);
       var pox = Math.round((sx - pw / 2) / ART) * ART;
       var poy = Math.round((sy - ph / 2 + e.r * 0.5) / ART) * ART;
-      var flat = e.flash > 0 ? enemyPhotoFlat[e.art] : null;
+      var flat = null;
       var anim = (!flat && e.boss && champAnimReady[e.champion]) ? champAnimImg[e.champion] : null;
       if (anim) {
         var cframe = CHAMP_ANIM.frame[e.champion] || 192;
@@ -5950,13 +6180,24 @@
         g2.drawImage(walkImg[e.art], wcol * photo.width, 0, photo.width, photo.height,
           pox, poy, pw, ph);
       } else {
-        g2.drawImage(flat || photo, pox, poy, pw, ph);
+        g2.drawImage(photo, pox, poy, pw, ph);
+      }
+      if (e.flash > 0 && enemyPhotoFlat[e.art]) {
+        g2.globalAlpha = 0.45;
+        g2.drawImage(enemyPhotoFlat[e.art], pox, poy, pw, ph);
+        g2.globalAlpha = 1;
       }
     } else {
-      var img;
-      if (e.flash > 0) { img = (stride && enemyWhiteB[e.art]) || enemyWhite[e.art]; }
-      else { img = (stride && enemyCanvasB[e.art]) || enemyCanvas[e.art]; }
+      var img = (stride && enemyCanvasB[e.art]) || enemyCanvas[e.art];
       if (img) { g2.drawImage(img, ox, oy, w, h); }
+      if (e.flash > 0) {
+        var wht = (stride && enemyWhiteB[e.art]) || enemyWhite[e.art];
+        if (wht) {
+          g2.globalAlpha = 0.42;
+          g2.drawImage(wht, ox, oy, w, h);
+          g2.globalAlpha = 1;
+        }
+      }
     }
 
     if (e.elite) {
@@ -6138,6 +6379,31 @@
     g2.fillRect(x - 1, y - 1, w + 2, h + 2);
     g2.fillStyle = fill || 'rgba(8,12,20,0.78)';
     g2.fillRect(x, y, w, h);
+  }
+
+  // Il lampo non copre piu il campo: si accende sui bordi dello schermo, cosi
+  // l'onda di luce resta visibile ma Illidan e la mischia no.
+  function drawScreenFlash() {
+    if (!(S.flash > 0.01)) { return; }
+    var k = Math.min(1, S.flash * 1.45);
+    var col = S.flashCol || '#ffffff';
+    var steps = 5;
+    var band = Math.max(30, Math.round(Math.min(AW, AH) * 0.20));
+    for (var i = 0; i < steps; i++) {
+      var t = i / steps;
+      var th = Math.max(2, Math.round(band / steps));
+      var alpha = 0.52 * k * (1 - t);
+      g2.globalAlpha = alpha;
+      g2.fillStyle = col;
+      g2.fillRect(0, i * th, AW, th);
+      g2.fillRect(0, AH - (i + 1) * th, AW, th);
+      g2.fillRect(i * th, 0, th, AH);
+      g2.fillRect(AW - (i + 1) * th, 0, th, AH);
+    }
+    g2.globalAlpha = 0.10 * k;
+    g2.fillStyle = col;
+    g2.fillRect(0, 0, AW, AH);
+    g2.globalAlpha = 1;
   }
 
   function drawHud() {
@@ -6701,6 +6967,34 @@
           g2.fillRect(zx + Math.cos(ra) * rr - 1, zy + Math.sin(ra) * rr - 2, 2, 4);
         }
       }
+      var zk = clamp(z.life / Math.max(0.01, z.maxLife || 4), 0, 1);
+      var glow = 0.5 + 0.5 * Math.sin(S.t * 5 + z.x * 0.01);
+      g2.globalAlpha = 0.30 * zk * (0.6 + glow * 0.4);
+      g2.strokeStyle = '#fff2c0';
+      g2.lineWidth = 1;
+      for (var zr = 0; zr < 6; zr++) {
+        var zrr = z.r * (0.30 + zr * 0.13);
+        g2.beginPath();
+        g2.arc(zx, zy, zrr, 0, TAU);
+        g2.stroke();
+      }
+      g2.globalAlpha = 1;
+      g2.fillStyle = z.rune ? '#fff0b8' : 'rgba(255,235,150,0.8)';
+      for (var zs = 0; zs < 10; zs++) {
+        var zsa = (zs / 10) * TAU + S.t * 0.25;
+        var zsx = zx + Math.cos(zsa) * z.r;
+        var zsy = zy + Math.sin(zsa) * z.r;
+        var fl = 2 + Math.round(2 * (0.5 + 0.5 * Math.sin(S.t * 7 + zs)));
+        g2.fillRect(zsx - 1, zsy - fl, 2, fl);
+      }
+      for (var zm = 0; zm < 5; zm++) {
+        var zma = (S.t * 0.8 + zm * 1.31) % TAU;
+        var zmr = z.r * (0.25 + ((zm * 37) % 60) / 100);
+        var zmy = zy - ((S.t * 26 + zm * 21) % (z.r * 0.9));
+        g2.globalAlpha = 0.55 * zk;
+        g2.fillRect(zx + Math.cos(zma) * zmr - 1, zmy, 2, 3);
+        g2.globalAlpha = 1;
+      }
     }
 
     drawHazards();
@@ -6836,9 +7130,41 @@
       var r = rings[i];
       var rx = r.x - cam.x, ry = r.y - cam.y;
       var fade = clamp(0.9 * (1 - r.r / r.maxR) + 0.1, 0, 1);
-      g2.strokeStyle = 'rgba(255,232,154,' + fade.toFixed(2) + ')';
-      g2.lineWidth = 4;
+      var rcol = r.col || '#ffe89a';
+      var lead = clamp(r.r / Math.max(1, r.maxR), 0, 1);
+      g2.globalAlpha = fade * 0.16;
+      g2.fillStyle = rcol;
+      g2.beginPath(); g2.arc(rx, ry, r.r * 0.98, 0, TAU); g2.fill();
+      g2.globalAlpha = fade * 0.20;
+      g2.strokeStyle = rcol;
+      g2.lineWidth = 12;
       g2.beginPath(); g2.arc(rx, ry, r.r, 0, TAU); g2.stroke();
+      g2.globalAlpha = fade * 0.55;
+      g2.lineWidth = 5;
+      g2.beginPath(); g2.arc(rx, ry, r.r, 0, TAU); g2.stroke();
+      g2.globalAlpha = fade;
+      g2.strokeStyle = '#fffdf0';
+      g2.lineWidth = 2;
+      g2.beginPath(); g2.arc(rx, ry, r.r, 0, TAU); g2.stroke();
+      var teeth = 12;
+      g2.fillStyle = rcol;
+      for (var tt = 0; tt < teeth; tt++) {
+        var ta = (tt / teeth) * TAU + r.r * 0.004;
+        var tw = 0.10 + 0.06 * Math.sin(tt * 2.3 + S.t * 6);
+        var tip = r.r * (1.10 + lead * 0.10);
+        var bx1 = rx + Math.cos(ta - tw) * r.r;
+        var by1 = ry + Math.sin(ta - tw) * r.r;
+        var bx2 = rx + Math.cos(ta + tw) * r.r;
+        var by2 = ry + Math.sin(ta + tw) * r.r;
+        g2.globalAlpha = fade * 0.75;
+        g2.beginPath();
+        g2.moveTo(bx1, by1);
+        g2.lineTo(rx + Math.cos(ta) * tip, ry + Math.sin(ta) * tip);
+        g2.lineTo(bx2, by2);
+        g2.closePath();
+        g2.fill();
+      }
+      g2.globalAlpha = 1;
       if (r.evo) {
         g2.strokeStyle = 'rgba(255,255,235,' + (fade * 0.85).toFixed(2) + ')';
         g2.lineWidth = 2;
@@ -6961,12 +7287,7 @@
       g2.fillRect(AW - 3, 0, 3, AH);
       g2.globalAlpha = 1;
     }
-    if (S.flash > 0.01) {
-      g2.globalAlpha = Math.min(0.26, S.flash * 0.6);
-      g2.fillStyle = S.flashCol;
-      g2.fillRect(0, 0, AW, AH);
-      g2.globalAlpha = 1;
-    }
+    drawScreenFlash();
     drawRoomFxOver();
     drawNumbers();
     drawStormSky();
@@ -10112,7 +10433,8 @@
       triggerHazard: function (world) { spawnHazard(world); return hazards.length; },
       triggerHazardAt: function (world, x, y) {
         var def = hazardFor(world);
-        hazards.push({ def: def, x: x, y: y, t: def.warn, warn: def.warn, r: def.r,
+        hazards.push({ def: def, x: x, y: y, seed: Math.random() * 97.3,
+          t: def.warn, warn: def.warn, r: def.r,
           fired: 0, dmg: 120 * (1 + S.t / 150) });
         return hazards.length;
       },
