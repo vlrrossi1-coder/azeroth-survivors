@@ -19,7 +19,7 @@ const cats = sandbox.window.AZ_ICON_CATEGORY || {};
 const keys = Object.keys(icons);
 
 console.log('icon registry');
-ok('30 icons registered', keys.length === 30, keys.length);
+ok('50 icons registered', keys.length === 50, keys.length);
 ok('every icon has a category', keys.every((k) => cats[k]), keys.filter((k) => !cats[k]).join(','));
 ok('no CDN url at runtime', !/https?:\/\//.test(iconsJs.replace(/^\s*\/\/.*$/gm, '')));
 
@@ -29,6 +29,7 @@ ok('7 abilities', byCat.ability === 7, byCat.ability);
 ok('7 weapons', byCat.weapon === 7, byCat.weapon);
 ok('9 passives', byCat.passive === 9, byCat.passive);
 ok('7 evolutions', byCat.evolution === 7, byCat.evolution);
+ok('20 relics', byCat.relic === 20, byCat.relic);
 
 console.log('files on disk');
 let badFile = null, totalBytes = 0;

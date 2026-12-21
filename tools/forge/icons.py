@@ -31,6 +31,8 @@ WOOD = hue_ramp('#7a5230', steps=12, light=(0.26, 1.18))
 BLOOD = hue_ramp('#c0392b', steps=12, light=(0.30, 1.24))
 VOID = hue_ramp('#c070e8', steps=12, light=(0.36, 1.24))
 
+RELIC_RIM = hue_ramp('#b48ad8', steps=10, light=(0.30, 1.26))
+
 WHITE = [rgb('#f0f4ff'), rgb('#ffffff')]
 
 SCHOOL_HEX = {
@@ -44,7 +46,8 @@ def plate(a, school, cat):
     body = [(9, 4), (55, 4), (60, 9), (60, 55), (55, 60), (9, 60), (4, 55), (4, 9)]
     a.poly(body, STEEL_D, base=0.26)
     inner = [(12, 7), (52, 7), (57, 12), (57, 52), (52, 57), (12, 57), (7, 52), (7, 12)]
-    rim = BRONZE if cat == 'passive' else (GOLD if cat == 'evolution' else STEEL)
+    rim = BRONZE if cat == 'passive' else (GOLD if cat == 'evolution' else
+                                            (RELIC_RIM if cat == 'relic' else STEEL))
     a.poly(inner, rim, base=0.34, bulge=0.10, center=(32, 32))
     a.poly([(13, 9), (51, 9), (54, 13), (54, 51), (51, 54), (13, 54), (10, 51), (10, 13)],
            STEEL, base=0.30, bulge=0.14, center=(32, 32))

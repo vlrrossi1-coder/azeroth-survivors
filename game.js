@@ -2072,7 +2072,7 @@
     hp: 100, maxHp: 100, baseHp: 100, baseSpeed: 160, speed: 160,
     lvl: 1, xp: 0, xpNext: 5, invuln: 0,
     might: 1, haste: 1, area: 1, magnet: 1, armor: 0, xpMul: 1, regen: 0,
-    weapons: [], pass: {}, cls: 'mage',
+    weapons: [], pass: {}, cls: 'mage', relics: [],
     moving: false, mvx: 0, mvy: 0
   };
 
@@ -2083,6 +2083,8 @@
   var bolts = [], gems = [], parts = [], dmgNumbers = [];
   var telegraphs = [];
   var sparks = [];
+  var relicDrops = [];
+  var vortexes = [];
   var joystick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
   var keys = {};
 
@@ -2884,6 +2886,10 @@
     P.lvl = 1; P.xp = 0; P.xpNext = xpForLevel(1); P.invuln = 0;
     P.weapons = [{ id: c.start, lvl: 1, cd: 0.35 }];
     P.pass = {};
+    P.relics = [];
+    P.rage = 0;
+    relicDrops.length = 0;
+    vortexes.length = 0;
     P.moving = false; P.mvx = 0; P.mvy = 0;
     recalc();
     var sig = rk.sig || {};
@@ -3236,7 +3242,21 @@
       var cap = Math.max(1, e.maxHp * 0.03);
       if (dmg > cap) { dmg = cap; }
     }
+    if (hasRelic('r_ago') && !e.ago) { e.ago = true; dmg *= 1.8; }
+    if (P.rage > 0 && hasRelic('r_lama')) { dmg *= 1 + Math.min(0.6, P.rage * 0.01); }
     e.hp -= dmg;
+    if (hasRelic('r_calice') && !e.boss) {
+      e.dot = e.dot || { t: 0, tick: 0.4, dmg: 1 };
+      e.dot.t = 3.2;
+      e.dot.dmg = Math.max(1, Math.round(dmg * 0.10));
+    }
+    if (crit && hasRelic('r_occhio') && !e.boss && !S.relicBoom) {
+      S.relicBoom = true;
+      hitRadius(e.x, e.y, 54, Math.max(4, dmg * 0.45), '#ff8a3c');
+      S.relicBoom = false;
+      rings.push({ x: e.x, y: e.y, r: 6, grow: 420, maxR: 58, dmg: 0, hit: [], col: '#ff8a3c' });
+      burstParts(e.x, e.y, 'fire', 1);
+    }
     e.flash = crit ? 0.16 : 0.09;
     var hitCol = element || e.col || '#ffd76b';
     var hitEl = elementOf(hitCol, elementOf(e.col, 'physical'));
@@ -3309,6 +3329,39 @@
     pushGem({ x: e.x, y: e.y, val: e.xp, vx: rand(-40, 40), vy: rand(-40, 40), t: 0 });
     if (e.elite) {
       gems.push({ x: e.x, y: e.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
+      if (Math.random() < 0.34) { spawnRelicDrop(e.x + rand(-10, 10), e.y + rand(-10, 10)); }
+      if (hasRelic('r_zanna') && !e.boss) {
+        P.maxHp += 15;
+        P.hp = Math.min(P.maxHp, P.hp + 15);
+        popText(e.x, e.y - 20, '+15 VITA', '#e04a3a');
+        rings.push({ x: e.x, y: e.y, r: 6, grow: 220, maxR: 56, dmg: 0, hit: [],
+          col: '#e04a3a', thin: true });
+      }
+    }
+    if (hasRelic('r_lama')) { P.rage = Math.min(60, (P.rage || 0) + 1); }
+    if (hasRelic('r_moneta')) {
+      S.coinKills = (S.coinKills || 0) + 1;
+      if (S.coinKills % 25 === 0) {
+        meta.shards += 8;
+        saveMeta();
+        popText(e.x, e.y - 16, '+8 FRAMMENTI', '#ffd76b');
+      }
+    }
+    if (hasRelic('r_teschio') && Math.random() < 0.22) {
+      for (var ti = 0; ti < enemies.length; ti++) {
+        var near = enemies[ti];
+        if (near.dead || near === e) { continue; }
+        if (len2(near.x - e.x, near.y - e.y) < 110 * 110) { slowEnemy(near, 2.4, 0.45); }
+      }
+      rings.push({ x: e.x, y: e.y, r: 8, grow: 340, maxR: 110, dmg: 0, hit: [],
+        col: '#8fe4ff' });
+      burstParts(e.x, e.y, 'frost', 1);
+    }
+    if (hasRelic('r_pozzo') && Math.random() < 0.12) {
+      vortexes.push({ x: e.x, y: e.y, r: 96, t: 2.6 });
+      rings.push({ x: e.x, y: e.y, r: 90, grow: -180, maxR: 10, dmg: 0, hit: [],
+        col: '#c070e8', thin: true });
+      burstParts(e.x, e.y, 'shadow', 1);
     }
     if (!e.boss && e.r >= 18 && Math.random() < 0.16) {
       gems.push({ x: e.x, y: e.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
@@ -3377,6 +3430,40 @@
 
   function hurtPlayer(dmg, src) {
     if (P.invuln > 0 || S.mode !== 'play') { return; }
+    if (hasRelic('r_piuma') && Math.random() < 0.14) {
+      P.invuln = 0.22;
+      popText(P.x, P.y - 26, 'SCHIVATO', '#dff0ff');
+      addParticle(P.x, P.y, '#dff0ff', 80, 6);
+      return;
+    }
+    if (hasRelic('r_specchio') && (S.mirrorCd || 0) <= 0) {
+      S.mirrorCd = 9;
+      if (src && !src.dead) {
+        damageEnemy(src, Math.max(6, dmg * 2), P.x, P.y, 'arcane');
+        burstParts(src.x, src.y, 'arcane', 2);
+      }
+      popText(P.x, P.y - 26, 'RIFLESSO', '#cfe4ff');
+      rings.push({ x: P.x, y: P.y, r: 6, grow: 260, maxR: 74, dmg: 0, hit: [],
+        col: '#cfe4ff', thin: true });
+      return;
+    }
+    if (hasRelic('r_scheggia') && src && !src.dead) { slowEnemy(src, 2, 0.55); }
+    if (hasRelic('r_catene')) {
+      for (var ci = 0; ci < enemies.length; ci++) {
+        var ce = enemies[ci];
+        if (ce.dead || ce.boss) { continue; }
+        var cdx = ce.x - P.x, cdy = ce.y - P.y;
+        var cd = Math.sqrt(cdx * cdx + cdy * cdy) || 1;
+        if (cd < 110) {
+          ce.x += (cdx / cd) * 46;
+          ce.y += (cdy / cd) * 46;
+          slowEnemy(ce, 1.2, 0.6);
+        }
+      }
+      rings.push({ x: P.x, y: P.y, r: 10, grow: 360, maxR: 112, dmg: 0, hit: [],
+        col: '#c8d4e4', thin: true });
+    }
+    if (hasRelic('r_lama')) { P.rage = 0; }
     var thorns = (meta.talents && meta.talents.thorns) || 0;
     if (thorns > 0 && src && !src.dead) {
       damageEnemy(src, 8 * thorns, P.x, P.y, 'physical');
@@ -3958,6 +4045,276 @@
 
   var hazardTimer = 10;
 
+  var RELIC_MAX = 8;
+  var RELICS = [
+    { id: 'r_occhio', name: 'OCCHIO DI SARGERAS', col: '#7cf03a',
+      line: 'i critici esplodono', tip: 'ESPLOSIONE AD AREA SUI CRITICI' },
+    { id: 'r_vena', name: 'VENA DEL POZZO', col: '#5fe0c0',
+      line: 'le gemme curano 2 PV', tip: 'OGNI GEMMA RIDARA 2 PV' },
+    { id: 'r_scheggia', name: 'SCHEGGIA DI GHIACCIO', col: '#8fe4ff',
+      line: 'chi ti colpisce resta rallentato', tip: 'IL NEMICO CHE TI COLPISCE RALLENTA 2 SECONDI' },
+    { id: 'r_moneta', name: 'MONETA DEL TRADITORE', col: '#ffd76b',
+      line: 'ogni 25 uccisioni paga teschi', tip: 'OGNI 25 UCCISIONI GUADAGNI 8 FRAMMENTI' },
+    { id: 'r_specchio', name: 'SPECCHIO DI VANCLEEF', col: '#cfe4ff',
+      line: 'rifletti il primo colpo ogni 9 s', tip: 'IL PRIMO COLPO SUBITO TORNA INDIETRO DOPPIO' },
+    { id: 'r_piuma', name: 'PIUMA DI GRIFONE', col: '#dff0ff',
+      line: 'un colpo su sette lo schivi', tip: 'IL 14 PER CENTO DEI COLPI NON TI PRENDE' },
+    { id: 'r_calice', name: 'CALICE DI VELENO', col: '#8ff05a',
+      line: 'i tuoi colpi avvelenano', tip: 'CHI COLPISCI CONTINUA A PERDERE VITA' },
+    { id: 'r_teschio', name: 'TESCHIO DI GHIACCIO', col: '#8fe4ff',
+      line: 'i morti gelano il terreno attorno', tip: 'IL 22 PER CENTO DEI MORTI GELA CHI STA VICINO' },
+    { id: 'r_campana', name: 'CAMPANA DI ROCCAVENTO', col: '#ffd76b',
+      line: 'un onda stordisce i vicini ogni 9 s', tip: 'OGNI 9 SECONDI STORDISCE CHI TI STA ADDOSSO' },
+    { id: 'r_cuore', name: 'CUORE DI FUOCO', col: '#ff8a3c',
+      line: 'a vita bassa esplodi', tip: 'SOTTO IL 35 PER CENTO DI VITA ESPLODI OGNI 4 SECONDI' },
+    { id: 'r_scia', name: 'ZOCCOLO DI KODO', col: '#ff8a3c',
+      line: 'lasci una scia di fuoco quando corri', tip: 'CORRENDO LASCI BRACI CHE BRUCIANO' },
+    { id: 'r_lama', name: 'LAMA DEL PATTO', col: '#cfe4ff',
+      line: 'ogni uccisione alza il danno, un colpo lo azzera', tip: 'PIU 1 PER CENTO DI DANNO PER UCCISIONE, FINO A 60' },
+    { id: 'r_polvere', name: 'POLVERE DI STELLA', col: '#a888f0',
+      line: 'le gemme arrivano da molto piu lontano', tip: 'RAGGIO CALAMITA PIU CHE DOPPIO' },
+    { id: 'r_braciere', name: 'BRACIERE ANTICO', col: '#ff8a3c',
+      line: 'le tue zone di danno bruciano piu forte', tip: 'LE ZONE A TERRA FANNO IL 35 PER CENTO IN PIU' },
+    { id: 'r_ago', name: 'AGO DI MAIEV', col: '#b070e0',
+      line: 'il primo colpo su ogni nemico fa quasi il doppio', tip: 'PRIMO COLPO SU OGNI NEMICO PIU 80 PER CENTO' },
+    { id: 'r_seme', name: 'SEME DI TELDRESSIL', col: '#8ff05a',
+      line: 'sotto il 70 per cento di vita germogli e ti curi', tip: 'OGNI 10 SECONDI RECUPERI 8 PV' },
+    { id: 'r_catene', name: 'CATENE DI ARTHAS', col: '#c8d4e4',
+      line: 'quando ti colpiscono respingi chi ti sta addosso', tip: 'IL COLPO SUBITO ALLONTANA I NEMICI VICINI' },
+    { id: 'r_zanna', name: 'ZANNA DI LOATHEB', col: '#e04a3a',
+      line: 'le elite uccise ti danno vita massima', tip: 'OGNI ELITE UCCISA PIU 15 VITA MASSIMA' },
+    { id: 'r_corona', name: 'CORONA DI FERRO', col: '#ffd76b',
+      line: 'ogni 30 s cade un forziere accanto a te', tip: 'UN FORZIERE OGNI 30 SECONDI' },
+    { id: 'r_pozzo', name: 'FIALA DEL POZZO', col: '#c070e8',
+      line: 'i morti aprono un pozzo che tira i nemici', tip: 'IL 12 PER CENTO DEI MORTI APRE UN VORTICE' }
+  ];
+
+  function relicDef(id) {
+    for (var i = 0; i < RELICS.length; i++) {
+      if (RELICS[i].id === id) { return RELICS[i]; }
+    }
+    return null;
+  }
+
+  function hasRelic(id) {
+    for (var i = 0; i < P.relics.length; i++) {
+      if (P.relics[i] === id) { return true; }
+    }
+    return false;
+  }
+
+  function relicPool() {
+    var out = [];
+    for (var i = 0; i < RELICS.length; i++) {
+      if (!hasRelic(RELICS[i].id)) { out.push(RELICS[i].id); }
+    }
+    return out;
+  }
+
+  function spawnRelicDrop(x, y, forceId) {
+    if (P.relics.length >= RELIC_MAX) { return null; }
+    var id = forceId;
+    if (!id) {
+      var pool = relicPool();
+      if (!pool.length) { return null; }
+      id = pool[Math.floor(Math.random() * pool.length)];
+    } else if (hasRelic(id)) {
+      return null;
+    }
+    var drop = { x: x, y: y, id: id, t: 0, ph: rand(0, TAU) };
+    relicDrops.push(drop);
+    rings.push({ x: x, y: y, r: 4, grow: 180, maxR: 52, dmg: 0, hit: [], col: relicDef(id).col });
+    return drop;
+  }
+
+  function slowEnemy(e, secs, factor) {
+    if (!e || e.dead) { return; }
+    if (!e.slowRestore) { e.slowRestore = e.spd; }
+    e.spd = e.slowRestore * factor;
+    e.slowT = Math.max(e.slowT || 0, secs);
+  }
+
+  function acquireRelic(id) {
+    var def = relicDef(id);
+    if (!def || hasRelic(id)) { return null; }
+    if (P.relics.length >= RELIC_MAX) {
+      addXp(Math.max(10, Math.round(P.xpNext * 0.25)));
+      popText(P.x, P.y - 26, 'RELIQUIE PIENE', '#c8d2e8');
+      return null;
+    }
+    P.relics.push(id);
+    if (!meta.relics) { meta.relics = {}; }
+    meta.relics[id] = (meta.relics[id] || 0) + 1;
+    saveMeta();
+    S.announce = { text: def.name, sub: def.tip, col: def.col, t: 3.4, max: 3.4 };
+    S.flash = Math.max(S.flash, 0.26);
+    S.flashCol = def.col;
+    if (!S.shakeOff) { S.shake = Math.max(S.shake, 6); }
+    rings.push({ x: P.x, y: P.y, r: 6, grow: 320, maxR: 150, dmg: 0, hit: [], col: def.col });
+    rings.push({ x: P.x, y: P.y, r: 3, grow: 200, maxR: 90, dmg: 0, hit: [],
+      col: '#ffffff', thin: true });
+    burstParts(P.x, P.y, 'holy', 2);
+    sfx.level();
+    return def;
+  }
+
+  function updateRelicDrops(dt) {
+    for (var i = relicDrops.length - 1; i >= 0; i--) {
+      var d = relicDrops[i];
+      d.t += dt;
+      var dx = P.x - d.x, dy = P.y - d.y;
+      if (dx * dx + dy * dy < 32 * 32) {
+        relicDrops.splice(i, 1);
+        acquireRelic(d.id);
+      }
+    }
+    for (var v = vortexes.length - 1; v >= 0; v--) {
+      var vz = vortexes[v];
+      vz.t -= dt;
+      if (vz.t <= 0) { vortexes.splice(v, 1); }
+    }
+  }
+
+  function updateRelics(dt) {
+    if ((S.mirrorCd || 0) > 0) { S.mirrorCd -= dt; }
+    if (!P.relics.length) { return; }
+    var i, e;
+    if (hasRelic('r_campana')) {
+      S.bellT = (S.bellT === undefined ? 9 : S.bellT) - dt;
+      if (S.bellT <= 0) {
+        S.bellT = 9;
+        var stun = 0;
+        for (i = 0; i < enemies.length; i++) {
+          e = enemies[i];
+          if (e.dead) { continue; }
+          if (len2(e.x - P.x, e.y - P.y) < 130 * 130) {
+            e.stunT = Math.max(e.stunT || 0, 0.9);
+            stun++;
+          }
+        }
+        rings.push({ x: P.x, y: P.y, r: 12, grow: 420, maxR: 132, dmg: 0, hit: [], col: '#ffd76b' });
+        rings.push({ x: P.x, y: P.y, r: 6, grow: 260, maxR: 90, dmg: 0, hit: [],
+          col: '#fff6d0', thin: true });
+        if (stun > 0) { popText(P.x, P.y - 30, 'CAMPANA', '#ffd76b'); }
+        sfx.level();
+      }
+    }
+    if (hasRelic('r_cuore') && P.hp / P.maxHp < 0.35) {
+      S.heartT = (S.heartT === undefined ? 4 : S.heartT) - dt;
+      if (S.heartT <= 0) {
+        S.heartT = 4;
+        hitRadius(P.x, P.y, 108, 20 + P.lvl * 0.6, '#ff8a3c');
+        rings.push({ x: P.x, y: P.y, r: 10, grow: 520, maxR: 108, dmg: 0, hit: [], col: '#ff8a3c' });
+        burstParts(P.x, P.y, 'fire', 2);
+        if (!S.shakeOff) { S.shake = Math.max(S.shake, 5); }
+      }
+    }
+    if (hasRelic('r_scia') && P.moving) {
+      S.trailT = (S.trailT === undefined ? 0.34 : S.trailT) - dt;
+      if (S.trailT <= 0) {
+        S.trailT = 0.34;
+        zones.push({ x: P.x, y: P.y, r: 26, life: 2.0, maxLife: 2.0, tick: 0,
+          dmg: 6 + P.lvl * 0.3, col: '#ff8a3c', playerZone: true });
+        if (zones.length > 46) { zones.shift(); }
+      }
+    }
+    if (hasRelic('r_seme') && P.hp / P.maxHp < 0.70) {
+      S.seedT = (S.seedT === undefined ? 10 : S.seedT) - dt;
+      if (S.seedT <= 0) {
+        S.seedT = 10;
+        P.hp = Math.min(P.maxHp, P.hp + 8);
+        popText(P.x, P.y - 26, '+8 PV', '#8ff05a');
+        burstParts(P.x, P.y, 'nature', 2);
+        rings.push({ x: P.x, y: P.y, r: 6, grow: 220, maxR: 52, dmg: 0, hit: [], col: '#8ff05a' });
+      }
+    }
+    if (hasRelic('r_corona')) {
+      S.chestT = (S.chestT === undefined ? 30 : S.chestT) - dt;
+      if (S.chestT <= 0) {
+        S.chestT = 30;
+        var cx2 = P.x + rand(-34, 34), cy2 = P.y + rand(-34, 34);
+        gems.push({ x: cx2, y: cy2, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
+        popText(cx2, cy2 - 10, 'FORZIERE', '#ffd76b');
+        rings.push({ x: cx2, y: cy2, r: 4, grow: 200, maxR: 40, dmg: 0, hit: [],
+          col: '#ffd76b', thin: true });
+      }
+    }
+  }
+
+  function drawRelicDrops() {
+    var i, d, def, x, y, dpulse, img, sz;
+    for (i = 0; i < vortexes.length; i++) {
+      var vz = vortexes[i];
+      var vx = vz.x - cam.x, vy = vz.y - cam.y;
+      var vk = Math.min(1, vz.t / 2.6);
+      g2.globalAlpha = 0.55 * vk;
+      g2.fillStyle = '#1a0f28';
+      g2.fillRect(Math.round(vx - vz.r * 0.5), Math.round(vy - vz.r * 0.5),
+        Math.round(vz.r), Math.round(vz.r));
+      g2.globalAlpha = 0.8 * vk;
+      g2.fillStyle = '#c070e8';
+      for (var vr = 0; vr < 5; vr++) {
+        var va = S.t * (2.2 + vr * 0.5) + vr * 1.3;
+        var vrr = vz.r * (0.16 + vr * 0.13);
+        g2.fillRect(Math.round(vx + Math.cos(va) * vrr), Math.round(vy + Math.sin(va) * vrr), 4, 4);
+      }
+      g2.globalAlpha = 1;
+    }
+    for (i = 0; i < relicDrops.length; i++) {
+      d = relicDrops[i];
+      def = relicDef(d.id);
+      if (!def) { continue; }
+      x = d.x - cam.x;
+      y = d.y - cam.y + Math.sin(S.t * 2.4 + d.ph) * 3;
+      if (x < -50 || y < -50 || x > W + 50 || y > H + 50) { continue; }
+      dpulse = 0.5 + 0.5 * Math.sin(S.t * 3.4 + d.ph);
+      var gy = Math.round(d.y - cam.y);
+      g2.globalAlpha = 0.16 + 0.16 * dpulse;
+      g2.fillStyle = def.col;
+      g2.fillRect(Math.round(x - 18), gy - 5, 36, 10);
+      g2.globalAlpha = 0.5 + 0.3 * dpulse;
+      g2.fillRect(Math.round(x - 14), gy - 3, 28, 6);
+      g2.globalAlpha = 1;
+      img = iconReady[d.id] ? iconImg[d.id] : null;
+      sz = 22;
+      var bx = Math.round(x - sz / 2), by = Math.round(y - sz / 2);
+      g2.fillStyle = 'rgba(9,6,14,0.88)';
+      g2.fillRect(bx - ART, by - ART, sz + ART * 2, sz + ART * 2);
+      if (img) {
+        g2.drawImage(img, bx, by, sz, sz);
+      } else {
+        g2.fillStyle = def.col;
+        g2.fillRect(bx + 4, by + 4, sz - 8, sz - 8);
+        g2.fillStyle = '#0b0714';
+        g2.fillRect(bx + 7, by + 7, sz - 14, sz - 14);
+        g2.fillStyle = '#ffffff';
+        g2.fillRect(bx + sz / 2 - 2, by + sz / 2 - 2, 4, 4);
+      }
+      g2.fillStyle = def.col;
+      g2.fillRect(bx - ART, by - ART, sz + ART * 2, ART);
+      g2.fillRect(bx - ART, by + sz, sz + ART * 2, ART);
+      g2.fillRect(bx - ART, by - ART, ART, sz + ART * 2);
+      g2.fillRect(bx + sz, by - ART, ART, sz + ART * 2);
+      for (var sp2 = 0; sp2 < 3; sp2++) {
+        var sa2 = S.t * 2.4 + sp2 * 2.1 + d.ph;
+        g2.globalAlpha = 0.5 + 0.5 * Math.sin(S.t * 5 + sp2 * 1.7);
+        g2.fillStyle = '#ffffff';
+        g2.fillRect(Math.round(x + Math.cos(sa2) * 13), Math.round(y + Math.sin(sa2) * 13), ART, ART);
+      }
+      g2.globalAlpha = 1;
+      if (Math.abs(P.x - d.x) + Math.abs(P.y - d.y) < 190) {
+        var lbl = def.name;
+        var lw = textW(lbl) * 2;
+        var lx = Math.round(x - lw / 2), ly = Math.round(y - 26);
+        g2.fillStyle = 'rgba(8,6,14,0.78)';
+        g2.fillRect(lx - 3, ly - 3, lw + 6, 16);
+        g2.fillStyle = def.col;
+        g2.fillRect(lx - 3, ly + 13, lw + 6, 1);
+        pxText(lbl, lx, ly, def.col, 2);
+      }
+    }
+  }
+
   var WORLD_EVENTS = [
     { id: 'altar', name: 'ALTARE DEL FEL', col: '#7ceb3a', life: 22, tip: 'Entra nel cerchio' },
     { id: 'merchant', name: 'MERCANTE ERRANTE', col: '#ffd76b', life: 20, tip: 'Raggiungilo' },
@@ -4052,6 +4409,7 @@
         var csp = clampToArena(ev.x + Math.cos(ca) * 60, ev.y + Math.sin(ca) * 60, 100);
         gems.push({ x: csp.x, y: csp.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
       }
+      spawnRelicDrop(ev.x, ev.y);
     }
     if (def.id === 'caravan') {
       var ca = Math.random() * TAU;
@@ -5248,6 +5606,24 @@
       if (e.dead) { continue; }
       if (e.flash > 0) { e.flash -= dt; }
       if (e.atk > 0) { e.atk -= dt; }
+      if (e.stunT > 0) {
+        e.stunT -= dt;
+        continue;
+      }
+      if (e.slowT > 0) {
+        e.slowT -= dt;
+        if (e.slowT <= 0 && e.slowRestore) { e.spd = e.slowRestore; e.slowRestore = 0; }
+      }
+      if (e.dot && e.dot.t > 0) {
+        e.dot.t -= dt;
+        e.dot.tick -= dt;
+        if (e.dot.tick <= 0) {
+          e.dot.tick = 0.45;
+          e.hp -= e.dot.dmg;
+          burstParts(e.x, e.y - e.r * 0.4, 'nature', 1);
+          if (e.hp <= 0) { killEnemy(e); continue; }
+        }
+      }
       if (e.rx) { e.rx *= 0.82; e.ry *= 0.82; if (Math.abs(e.rx) < 0.1) { e.rx = 0; e.ry = 0; } }
       var dx = px - e.x, dy = py - e.y;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -5256,6 +5632,18 @@
         e.dead = true;
         S.deadFlag = true;
         continue;
+      }
+      if (!e.boss) {
+        for (var vq = 0; vq < vortexes.length; vq++) {
+          var vzq = vortexes[vq];
+          var qdx = vzq.x - e.x, qdy = vzq.y - e.y;
+          var qd2 = qdx * qdx + qdy * qdy;
+          if (qd2 > 4 && qd2 < vzq.r * vzq.r) {
+            var qd = Math.sqrt(qd2);
+            e.x += (qdx / qd) * 150 * dt;
+            e.y += (qdy / qd) * 150 * dt;
+          }
+        }
       }
 
       if (e.type === 'champion') {
@@ -5437,14 +5825,16 @@
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick = 0.5;
-        hitRadius(z.x, z.y, z.r, z.dmg, WEAPONS.conse.col);
+        var zdmg = z.dmg;
+        if (!z.enemyZone && hasRelic('r_braciere')) { zdmg *= 1.35; }
+        hitRadius(z.x, z.y, z.r, zdmg, WEAPONS.conse.col);
       }
       if (z.life <= 0) { zones.splice(i, 1); }
     }
   }
 
   function updateGems(dt) {
-    var magR = 92 * P.magnet;
+    var magR = 92 * P.magnet * (hasRelic('r_polvere') ? 2.2 : 1);
     for (var i = gems.length - 1; i >= 0; i--) {
       var g = gems[i];
       g.t += dt;
@@ -5485,6 +5875,7 @@
           rings.push({ x: g.x, y: g.y, r: 2, grow: 150, maxR: 9, dmg: 0, hit: [],
             col: g.val >= 5 ? '#ffd76b' : '#9fe8ff', thin: true });
           addXp(g.val);
+          if (hasRelic('r_vena')) { P.hp = Math.min(P.maxHp, P.hp + 2); }
         }
       }
     }
@@ -5588,6 +5979,8 @@
     updateSiege(dt);
     updateRoomFx(dt);
     updateAmbient(dt);
+    updateRelics(dt);
+    updateRelicDrops(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -5646,7 +6039,8 @@
   var ICON_ASSETS = (typeof window !== 'undefined' && window.AZ_ICONS) ? window.AZ_ICONS : null;
   var ICON_CATS = (typeof window !== 'undefined' && window.AZ_ICON_CATEGORY) ? window.AZ_ICON_CATEGORY : null;
   var ICON_FRAME_COL = {
-    ability: '#6b7788', weapon: '#8a94a6', passive: '#a9762c', evolution: '#ffd76b'
+    ability: '#6b7788', weapon: '#8a94a6', passive: '#a9762c', evolution: '#ffd76b',
+    relic: '#b48ad8'
   };
   var ICON_FALLBACK = {
     wglaive: 'glaive', wchaos: 'whirlwind', wflame: 'fireball', wmoon: 'holynova',
@@ -7236,6 +7630,25 @@
       g2.fillRect(ix, iy + ico + 1, Math.round(ico * (P.pass[tk] / PASSIVES[tk].max)), 2);
       ix += ico + gap;
     }
+
+    if (P.relics.length) {
+      var rico = 12;
+      var rgap = 2;
+      var rix = 4;
+      var riy = iy - rico - 6;
+      var rw = Math.min(AW - 8, P.relics.length * (rico + rgap) + 4);
+      hudFrame(2, riy - 2, rw, rico + 6, 'rgba(12,7,18,0.68)', 'rgba(180,138,216,0.26)');
+      for (var ri = 0; ri < P.relics.length; ri++) {
+        var rid = P.relics[ri];
+        var ric = iconCanvas(rid);
+        g2.fillStyle = 'rgba(180,138,216,0.22)';
+        g2.fillRect(rix - 1, riy - 1, rico + 2, rico + 2);
+        g2.fillStyle = 'rgba(10,6,16,0.9)';
+        g2.fillRect(rix, riy, rico, rico);
+        if (ric) { g2.drawImage(ric, rix, riy, rico, rico); }
+        rix += rico + rgap;
+      }
+    }
   }
 
   function drawChampionBar(e) {
@@ -7652,6 +8065,7 @@
 
     drawHazards();
     drawWorldEvent();
+    drawRelicDrops();
     drawPortal();
 
     for (i = 0; i < gems.length; i++) {
@@ -10427,6 +10841,20 @@
       $stBody.appendChild(stStat('Assedi vinti', String(rb.rushWins || 0)));
       $stBody.appendChild(stNote('Vinci la storia per sbloccare nuovi campioni. Qui restano i tuoi record: la sfida del giorno cambia all alba UTC.'));
       $stBody.appendChild(stNote('Campioni sconfitti: ' + beaten + ' / ' + total + '.'));
+      var relFound = 0;
+      for (var rk = 0; rk < RELICS.length; rk++) {
+        if (meta.relics && meta.relics[RELICS[rk].id]) { relFound++; }
+      }
+      $stBody.appendChild(stSection('RELIQUIE · ' + relFound + ' / ' + RELICS.length +
+        ' TROVATE'));
+      var relGrid = document.createElement('div');
+      relGrid.className = 'grid3';
+      for (var rk2 = 0; rk2 < RELICS.length; rk2++) {
+        relGrid.appendChild(relicRow(RELICS[rk2]));
+      }
+      $stBody.appendChild(relGrid);
+      $stBody.appendChild(stNote('Le reliquie si trovano nelle Rovine e addosso alle elite. ' +
+        'Ne porti al massimo otto per partita, e ognuna cambia le regole invece di alzare un numero.'));
     } else if (id === 'gate') {
       $stBody.appendChild(stSection('SCEGLI LA MODALITA'));
       var modes = document.createElement('div');
@@ -10475,6 +10903,26 @@
       $stBody.appendChild(stStat('Frammenti', String(meta.shards)));
     }
     restoreStationInfo();
+  }
+
+  function relicRow(def) {
+    var found = !!(meta.relics && meta.relics[def.id]);
+    var row = document.createElement('div');
+    row.className = 'tile relic-row' + (found ? ' on' : '');
+    var ic = iconEl(def.id);
+    if (ic) {
+      ic.className = 'shop-ico relic-ico' + (found ? '' : ' unknown');
+      row.appendChild(ic);
+    }
+    var b = document.createElement('b');
+    b.textContent = found ? def.name : '? ? ?';
+    b.style.color = found ? def.col : '#8c99b8';
+    row.appendChild(b);
+    var em = document.createElement('em');
+    em.textContent = found ? def.line : 'NON ANCORA TROVATA';
+    em.style.color = found ? '#c8d2e8' : '#7b86a0';
+    row.appendChild(em);
+    return row;
   }
 
   function codexRow(id) {
@@ -11130,6 +11578,29 @@
         return STAGES.map(function (st) {
           return { name: st.name, pool: st.pool.slice(), accent: st.accent, amb: st.amb };
         });
+      },
+      relicTable: function () {
+        return RELICS.map(function (r) { return { id: r.id, name: r.name, tip: r.tip, col: r.col }; });
+      },
+      relics: function () { return P.relics.slice(); },
+      relicMax: function () { return RELIC_MAX; },
+      spawnRelic: function (id) {
+        var d = spawnRelicDrop(P.x + 44, P.y, id || null);
+        return d ? d.id : null;
+      },
+      relicDrops: function () {
+        return relicDrops.map(function (d) { return { id: d.id, x: d.x, y: d.y }; });
+      },
+      acquireRelic: function (id) {
+        var r = acquireRelic(id);
+        return r ? r.id : null;
+      },
+      relicState: function () {
+        return {
+          count: P.relics.length, max: RELIC_MAX, mirror: S.mirrorCd || 0,
+          rage: P.rage || 0, vortexes: vortexes.length, drops: relicDrops.length,
+          bell: S.bellT === undefined ? -1 : S.bellT, chest: S.chestT === undefined ? -1 : S.chestT
+        };
       },
       ambient: function () {
         var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, front = 0, i;
