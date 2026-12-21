@@ -121,21 +121,22 @@ def uther(a):
     a.limb((cx + 20, 48), (cx + 26, 62), 6.0, 5.0, PLATE, light=(-0.7, -0.5), base=0.46)
     a.limb((cx + 26, 60), (cx + 29, 72), 5.0, 4.2, PLATE, light=(-0.7, -0.5), base=0.46)
 
-    # libram in the left hand, hammer in the right
-    a.poly(rrect(cx - 31, 74, 17, 21, math.radians(12)), GOLD_D, base=0.48, light=(-0.8, -0.9))
-    a.poly(rrect(cx - 31.6, 74, 14.4, 18, math.radians(12)), WHITE, base=0.56, light=(-0.8, -0.9))
-    a.line([(cx - 37, 80), (cx - 35, 68)], 1.2, GOLD[7])
-    a.line([(cx - 26, 81), (cx - 24, 69)], 1.2, GOLD[7])
-    a.line([(cx - 34.4, 76), (cx - 28.6, 76)], 0.9, GOLD[4])
-    a.line([(cx - 34.0, 72), (cx - 29.0, 72)], 0.9, GOLD[4])
-    a.ellipse((cx - 31.6, 74), 2.6, 3.6, HOLY, base=0.82)
-    a.glow(cx - 31, 74, 13, '#ffe9a8', strength=0.28, falloff=2.1)
+    # libram low at the hip: dark cover, bright page edge, gold clasp
+    a.poly(rrect(cx - 33, 88, 15, 20, math.radians(14)), rgb('#2a1e10'), base=0.34,
+           light=(-0.8, -0.9))
+    a.poly(rrect(cx - 32.4, 89.4, 12.4, 17, math.radians(14)), GOLD_D, base=0.56,
+           light=(-0.8, -0.9))
+    a.line([(cx - 38.6, 96), (cx - 24.4, 92.6)], 1.4, WHITE[7])
+    a.line([(cx - 38.2, 98.6), (cx - 24.0, 95.2)], 1.0, WHITE[5])
+    a.ellipse((cx - 37.4, 96), 2.2, 3.0, GOLD[8], base=0.80)
+    a.glow(cx - 37, 96, 11, '#ffe9a8', strength=0.20, falloff=2.1)
 
-    haft = [(cx + 30, 116), (cx + 30, 86), (cx + 30, 56), (cx + 30, 40)]
-    a.line(haft, 3.6, LEATHER[2])
-    a.line(haft, 2.4, LEATHER[5])
-    for i in range(5):
-        a.line([(cx + 27.4, 48 + i * 8), (cx + 32.6, 46 + i * 8)], 1.1, GOLD_D[4])
+    haft = [(cx + 30, 118), (cx + 30, 86), (cx + 30, 56), (cx + 30, 38)]
+    a.line(haft, 5.2, rgb('#241708'))
+    a.line(haft, 3.4, LEATHER[4])
+    a.line([(cx + 29.2, 116), (cx + 29.2, 40)], 1.2, LEATHER[7])
+    for i in range(6):
+        a.line([(cx + 26.8, 46 + i * 9), (cx + 33.2, 44 + i * 9)], 1.2, GOLD[6])
     a.poly([(cx + 19, 24), (cx + 38, 22), (cx + 40, 42), (cx + 20, 40)], PLATE, base=0.56,
            light=(-0.85, -0.9), bulge=0.18, center=(cx + 29, 32))
     a.poly([(cx + 38, 23.4), (cx + 47, 27.2), (cx + 47, 36.4), (cx + 39, 40.6)], PLATE,
@@ -280,6 +281,22 @@ def anduin(a):
         a.line([(cx + 27 + math.cos(ang) * 12.6, 68 + math.sin(ang) * 11.8),
                 (cx + 27 + math.cos(ang) * 14.4, 68 + math.sin(ang) * 13.4)], 0.8, HOLY[8])
     hand(a, cx + 25.4, 72, PLATE_W, ang=math.radians(96), r=3.6)
+
+    # heavy libram held open: gold covers, bright pages, holy light
+    a.poly(rrect(cx - 34, 78, 16, 20, math.radians(-10)), GOLD_D, base=0.44,
+           light=(-0.8, -0.9))
+    a.poly(rrect(cx - 33.4, 79.4, 13.4, 17, math.radians(-10)), PLATE_W, base=0.72,
+           light=(-0.8, -0.9))
+    a.line([(cx - 26.6, 79), (cx - 26.6, 95)], 1.2, GOLD[7])
+    for i2 in range(4):
+        a.line([(cx - 32, 82 + i2 * 3.6), (cx - 21.4, 81 + i2 * 3.6)], 0.8, GOLD_D[3])
+    a.ellipse((cx - 26.6, 88), 2.8, 3.4, HOLY, base=0.90)
+    a.glow(cx - 26, 88, 14, '#ffe9a8', strength=0.30, falloff=2.1)
+
+    # halo ring floating above the crown
+    a.ellipse((cx, 5.6), 9.4, 3.0, GOLD, base=0.86, light=(-0.6, -1.0))
+    a.ellipse((cx, 5.6), 7.4, 1.8, [rgb('#0b0f18')], base=0.30)
+    a.glow(cx, 5.6, 16, '#ffe9a8', strength=0.34, falloff=2.0)
 
     head_guard(a, cx, 31.0)
 

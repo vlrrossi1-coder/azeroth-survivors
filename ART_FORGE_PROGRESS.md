@@ -682,3 +682,14 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - **Garrosh**: armatura rossa e nera con tabardo, cintura nera e borchie, Gorehowl **in mezzo al corpo** con due crescenti larghe e filo luminoso, piedi separati dal basamento. Prima la ascia stava di lato e la piastra leggeva marrone.
 - **Re dei Lich**: Frostmourne con filo chiaro e rune che brillano lungo la lama, piastra piu staccata dalla spalla. La posa resta quella iconica.
 - `tools/forge/npc_anim.py` ora scrive anche lo sprite fermo accanto alla striscia di respiro, cosi i due file non si disallineano piu.
+
+## AF11 — I dieci campioni (v73)
+
+Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo stesso corpo con l armatura cambiata:
+
+- **Tyrande**: arco di Elune pesante con freccia lunare incoccata, faretra con penne bianche sopra la spalla.
+- **Jaina**: mantello arcano largo (sagoma larga, unica fra i maghi) e tre schegge di ghiaccio che le girano attorno.
+- **Anduin**: aureola sopra la testa e libram aperto con luce santa in mano.
+- **Uther**: martello con asta scura e borchie dorate, libram spostato in basso sull anca: non si fondono piu in un blocco unico.
+- **Maiev**: Umbra Crescent piu spessa con filo chiaro, cosi l anello non sembra un cerchio.
+- `tools/forge/champ_flush.py` rigenera tutti e dieci gli sprite in un colpo, poi `champ_anim.py` ricostruisce le strisce di respiro.
