@@ -1863,7 +1863,9 @@
   var $stSub = document.getElementById('st-sub');
   var $stIco = document.getElementById('st-ico');
   var $stBody = document.getElementById('st-body');
+  var $stInfo = document.getElementById('st-info');
   var $stClose = document.getElementById('st-close');
+  var stationTiles = [];
   var $levelup = document.getElementById('levelup');
   var $cards = document.getElementById('cards');
   var $lvlNum = document.getElementById('lvl-num');
@@ -2129,7 +2131,7 @@
     epic: { label: 'EPICO', col: '#b58bff' },
     legendary: { label: 'LEGGENDARIO', col: '#ffa53c' }
   };
-  var ARM_MAX = 10;
+  var ARM_MAX = 20;
   var SAVE_VERSION = 3;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
     paragon: { grade: 0, perks: {}, pending: 0 },
@@ -4863,6 +4865,20 @@
 
   function iconCanvas(id) {
     if (iconCache[id]) { return iconCache[id]; }
+    var c = paintIcon(id);
+    if (!c) { return null; }
+    iconCache[id] = c;
+    return c;
+  }
+
+  // A cached canvas can only live in one slot of the page. Anything that puts an
+  // icon inside an element gets its own painted copy, so two rows that share an
+  // icon both keep it.
+  function iconEl(id) {
+    return paintIcon(id);
+  }
+
+  function paintIcon(id) {
     var c = document.createElement('canvas');
     c.width = 56;
     c.height = 56;
@@ -4888,7 +4904,6 @@
       cx.strokeRect(3.5, 3.5, 49, 49);
     }
     if (c.setAttribute) { c.setAttribute('data-frame', cat); }
-    iconCache[id] = c;
     return c;
   }
 
@@ -6381,7 +6396,7 @@
   function pauseRow(iconId, title, sub, level, max) {
     var row = document.createElement('div');
     row.className = 'tooltip-row';
-    var ico = iconCanvas(iconId);
+    var ico = iconEl(iconId);
     if (ico) { ico.className = 'shop-ico'; row.appendChild(ico); }
     var txt = document.createElement('div');
     txt.className = 'shop-txt';
@@ -7154,7 +7169,7 @@
         el.className = 'card kind-' + (isBoon ? 'boon'
           : (opt.kind === 'evo' ? 'evo' : (isW ? 'weapon' : 'talent')));
         el.setAttribute('data-id', (isW ? 'w:' : 'p:') + opt.id);
-        var cardIco = iconCanvas(isBoon ? meta.icon : (opt.kind === 'evo' ? 'evo_' + opt.id : opt.id));
+        var cardIco = iconEl(isBoon ? meta.icon : (opt.kind === 'evo' ? 'evo_' + opt.id : opt.id));
         if (cardIco) {
           cardIco.className = opt.kind === 'evo' ? 'card-ico gold' : 'card-ico';
           if (cardIco.width !== 56 || cardIco.height !== 56) {
@@ -7397,9 +7412,49 @@
   });
 
   function pipsText(lvl, max) {
+    if (max <= 0) { return ''; }
+    if (max > 12) { return 'LIV. ' + lvl + ' / ' + max; }
     var out = '';
     for (var i = 0; i < max; i++) { out += i < lvl ? '\u25CF' : '\u25CB'; }
     return out;
+  }
+
+  function setStationInfo(info) {
+    if (!$stInfo) { return; }
+    if (!info) {
+      HUB.infoName = null;
+      $stInfo.innerHTML = '<em class="si-idle">Tocca un oggetto: qui leggi che cosa compri, ' +
+        'quanto costa e a che livello sei.</em>';
+      return;
+    }
+    HUB.infoName = info.name;
+    var lv = info.max > 1 ? '<span class="si-lv">LIV. ' + info.lvl + ' / ' + info.max + '</span>' : '';
+    var foot;
+    if (info.plain) { foot = ''; }
+    else if (info.max === 0) { foot = info.lvl > 0 ? 'SCONFITTO ' + info.lvl + ' VOLTE' : ''; }
+    else if (info.locked) { foot = 'SI SBLOCCA COL GRADO PRECEDENTE'; }
+    else if (info.lvl >= info.max) { foot = 'AL MASSIMO'; }
+    else { foot = 'COSTO ' + info.cost + ' · HAI ' + meta.shards; }
+    $stInfo.innerHTML = '<div class="si-top"><b>' + info.name + '</b>' + lv + '</div>' +
+      '<em>' + (info.desc || '') + '</em>' +
+      '<div class="si-foot' + (info.locked || info.lvl >= info.max || meta.shards < info.cost
+        ? ' off' : '') + '">' + foot + '</div>';
+  }
+
+  function tileInfo(row, info) {
+    row.__info = info;
+    stationTiles.push(row);
+    row.addEventListener('click', function () { setStationInfo(info); });
+    return row;
+  }
+
+  function restoreStationInfo() {
+    if (!HUB.infoName) { setStationInfo(null); return; }
+    for (var i = 0; i < stationTiles.length; i++) {
+      var inf = stationTiles[i].__info;
+      if (inf && inf.name === HUB.infoName) { setStationInfo(inf); return; }
+    }
+    setStationInfo(null);
   }
 
   function shopRow(iconId, name, desc, lvl, max, cost, onBuy, locked, opts) {
@@ -7407,7 +7462,7 @@
     var row = document.createElement('div');
     row.className = 'tile' + (opts.on ? ' on' : '') + (locked ? ' locked' : '');
 
-    var ic = iconCanvas(iconId);
+    var ic = iconEl(iconId);
     if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
 
     var b = document.createElement('b');
@@ -7429,10 +7484,13 @@
     var btn = document.createElement('button');
     var maxed = lvl >= max;
     btn.className = (locked || maxed || meta.shards < cost) ? 'buy off' : 'buy';
-    btn.textContent = locked ? '--' : (maxed ? 'MAX' : String(cost));
-    btn.addEventListener('click', function () {
+    btn.textContent = locked ? '--'
+      : (maxed ? 'MAX' : (cost <= 0 ? (opts.action || 'PRENDI') : String(cost)));
+    btn.addEventListener('click', function (ev) {
+      if (ev && ev.stopPropagation) { ev.stopPropagation(); }
       if (locked || maxed) { return; }
       if (meta.shards < cost) { return; }
+      HUB.infoName = name;
       meta.shards -= cost;
       onBuy();
       saveMeta();
@@ -7441,7 +7499,8 @@
     });
     row.appendChild(btn);
 
-    return row;
+    return tileInfo(row, { name: name, desc: desc || '', lvl: lvl, max: max,
+      cost: cost, locked: !!locked, plain: !!opts.plain });
   }
 
   function tierLevel(tier) {
@@ -7464,7 +7523,7 @@
     var row = document.createElement('div');
     row.className = 'tile rar-' + (rw.rarity || 'poor') + (equipped ? ' on' : '');
 
-    var ic = iconCanvas(rw.icon);
+    var ic = iconEl(rw.icon);
     if (ic) { ic.className = 'shop-ico'; row.appendChild(ic); }
 
     var tag = document.createElement('span');
@@ -7513,7 +7572,8 @@
       });
     }
     row.appendChild(btn);
-    return row;
+    return tileInfo(row, { name: rw.name, desc: rw.sigText || rw.desc, lvl: equipped ? 1 : 0,
+      max: 1, cost: rw.cost, locked: false });
   }
 
   // ===================================================================
@@ -7524,7 +7584,7 @@
   var HUB = {
     x: 226, y: 604, face: 1, moving: false,
     cx: 0, cy: 0, camReady: false,
-    near: null, open: null, t: 0, embers: [],
+    near: null, open: null, t: 0, embers: [], infoName: null,
     interactT: 0, hintT: 0
   };
 
@@ -9232,11 +9292,12 @@
         pim.src = port.toDataURL();
         $stIco.appendChild(pim);
       } else {
-        var ico = iconCanvas(st.icon);
+        var ico = iconEl(st.icon);
         if (ico) { ico.className = 'shop-ico big'; $stIco.appendChild(ico); }
       }
     }
     $stBody.innerHTML = '';
+    stationTiles = [];
 
     if (id === 'forge') {
       $stBody.appendChild(stSection('ARMI · COMPRI UNA VOLTA, RESTA'));
@@ -9249,10 +9310,11 @@
       $stBody.appendChild(stSection('FUCINA · DANNO PERMANENTE'));
       var upGrid = document.createElement('div');
       upGrid.className = 'grid2';
-      upGrid.appendChild(shopRow('wflame', 'Tempra del Re Lich', '+' + (meta.weapon * 5) + '% danno',
+      upGrid.appendChild(shopRow('wflame', 'Tempra del Re Lich',
+        '+' + (Math.min(ARM_MAX, meta.weapon + 1) * 5) + '% danno permanenti',
         meta.weapon, ARM_MAX, weaponCost(), function () { meta.weapon++; }));
-      upGrid.appendChild(shopRow('shard', 'Frammenti', 'Uccidi e sopravvivi', meta.shards, meta.shards, 0,
-        function () { }, true));
+      upGrid.appendChild(shopRow('shard', 'Frammenti in tasca', String(meta.shards) + ' da spendere',
+        0, 0, 0, function () { }, true, { plain: true }));
       $stBody.appendChild(upGrid);
       $stBody.appendChild(stNote('Danno attuale: <b>+' + (meta.weapon * 5 + (meta.talents.force || 0) * 6) + '%</b>.'));
     } else if (id === 'armory') {
@@ -9276,10 +9338,11 @@
       var armGrid = document.createElement('div');
       armGrid.className = 'grid2';
       armGrid.appendChild(shopRow('armor', 'Corazza di Garrosh',
-        '+' + (meta.armor * 10) + ' vita, -' + (meta.armor * 2) + '% danni',
+        '+' + (Math.min(ARM_MAX, meta.armor + 1) * 10) + ' vita, -' +
+        (Math.min(ARM_MAX, meta.armor + 1) * 2) + '% danni subiti',
         meta.armor, ARM_MAX, armorCost(), function () { meta.armor++; }));
       armGrid.appendChild(shopRow('vitality', 'Vita di partenza', String(100 + metaMods().hp) + ' PV',
-        0, 1, 0, function () { }, true));
+        0, 0, 0, function () { }, true, { plain: true }));
       $stBody.appendChild(armGrid);
       var setTxt = 'Set ' + gearOwned + '/8';
       for (var si2 = 0; si2 < GEAR_SET.length; si2++) {
@@ -9298,12 +9361,12 @@
         0, 0, paragonCost(), function () { paragonBuy(); }, meta.shards < paragonCost()));
       if (pst.pending > 0) {
         parGrid.appendChild(shopRow('shard', 'Perk da scegliere',
-          'Hai ' + pst.pending + ' scelta/e in sospeso', pst.pending, pst.pending, 0,
-          function () { }, true));
+          'Hai ' + pst.pending + ' scelta/e in sospeso', 0, 0, 0,
+          function () { }, true, { plain: true }));
       } else {
         var toNext = PARAGON_PERK_EVERY - (pst.grade % PARAGON_PERK_EVERY);
         parGrid.appendChild(shopRow('shard', 'Prossimo perk',
-          'Tra ' + toNext + ' grado/i', 0, 0, 0, function () { }, true));
+          'Tra ' + toNext + ' grado/i', 0, 0, 0, function () { }, true, { plain: true }));
       }
       $stBody.appendChild(parGrid);
       if (pst.pending > 0) {
@@ -9381,7 +9444,7 @@
       function modeCard(iconId, title, sub, locked, pick) {
         var card = document.createElement('div');
         card.className = 'tile mode-card' + (locked ? ' locked' : '');
-        var ic = iconCanvas(iconId);
+        var ic = iconEl(iconId);
         if (ic) { ic.className = 'shop-ico'; card.appendChild(ic); }
         var b = document.createElement('b');
         b.textContent = title;
@@ -9413,6 +9476,7 @@
       $stBody.appendChild(stStat('Vita', rk2.hp + metaMods().hp));
       $stBody.appendChild(stStat('Frammenti', String(meta.shards)));
     }
+    restoreStationInfo();
   }
 
   function codexRow(id) {
@@ -9460,7 +9524,9 @@
       em3.style.color = '#8fd7ff';
       row.appendChild(em3);
     }
-    return row;
+    return tileInfo(row, { name: seen ? def.name : 'SAGOMA SCONOSCIUTA',
+      desc: seen ? (def.title + ' · ' + lore.lore) : 'Non lo hai ancora incontrato.',
+      lvl: rec.wins, max: 0, cost: 0, locked: !seen });
   }
 
   function talentCount() {
@@ -9731,6 +9797,30 @@
       },
       weapons: function () { return WEAPONS; },
       stationFit: function () { return fitStation(); },
+      stationTiles: function () {
+        return stationTiles.map(function (r) { return r.__info; });
+      },
+      pickStationTile: function (i) {
+        var r = stationTiles[i];
+        if (!r) { return null; }
+        r.click();
+        return $stInfo ? $stInfo.innerHTML : null;
+      },
+      stationInfo: function () { return $stInfo ? $stInfo.innerHTML : null; },
+      buyStationTile: function (i) {
+        var r = stationTiles[i];
+        if (!r || !r.children || !r.children.length) { return null; }
+        var btn = r.children[r.children.length - 1];
+        if (!btn || !btn.click) { return null; }
+        btn.click();
+        return $stInfo ? $stInfo.innerHTML : null;
+      },
+      armMax: function () { return ARM_MAX; },
+      iconDistinct: function () {
+        var a = iconEl('vitality');
+        var b = iconEl('vitality');
+        return !!a && !!b && a !== b;
+      },
       talents: function () {
         var out = [];
         for (var id in META_TALENTS) {
