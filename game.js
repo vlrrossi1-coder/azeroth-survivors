@@ -2669,6 +2669,8 @@
     escapeTimer = 55;
     duel = null;
     duelTimer = 140;
+    siege = null;
+    siegeTimer = 190;
     useArena(0);
     S.championAlive = false;
     S.warp = null;
@@ -3368,7 +3370,7 @@
         }
         spawnEnemyAt(p.x, p.y, kind, hpMul);
       }
-      S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25);
+      S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25) * (siege ? 0.55 : 1);
     }
     if (S.runMode === 'story') {
       if (!S.championAlive && S.t >= S.nextBossAt && (!portal || portal.state === 'dormant')) {
@@ -4652,6 +4654,7 @@
     updateArenaFeatures(dt);
     updateEscape(dt);
     updateDuel(dt);
+    updateSiege(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -5222,6 +5225,152 @@
     g2.strokeStyle = '#ffd0d8';
     g2.beginPath(); g2.arc(x, y, duel.r - 7, 0, TAU); g2.stroke();
     g2.globalAlpha = 1;
+  }
+
+  var siege = null;
+  var siegeTimer = 190;
+
+  function startSiege() {
+    if (!arena || siege || duel || escape) { return null; }
+    var side = Math.floor(Math.random() * 4);
+    var bx = 0, by = 0;
+    if (side === 0) { bx = arena.x0 + 40; by = arena.y0 + arena.h * 0.5; }
+    if (side === 1) { bx = arena.x1 - 40; by = arena.y0 + arena.h * 0.5; }
+    if (side === 2) { bx = arena.x0 + arena.w * 0.5; by = arena.y0 + 40; }
+    if (side === 3) { bx = arena.x0 + arena.w * 0.5; by = arena.y1 - 40; }
+    var allies = [];
+    for (var i = 0; i < 3; i++) {
+      var off = (i - 1) * 46;
+      allies.push({
+        x: bx + (side < 2 ? 46 + (i % 2) * 22 : off),
+        y: by + (side < 2 ? off : 46 + (i % 2) * 22),
+        cd: 0.4 + i * 0.2
+      });
+    }
+    siege = { t: 42, max: 42, integrity: 100, bx: bx, by: by, allies: allies, shots: 0, hits: 0 };
+    S.announce = { text: 'ASSEDIO', sub: 'TENI LA BRECCIA', col: '#ffb347', t: 2.8, max: 2.8 };
+    S.flash = Math.max(S.flash, 0.26);
+    S.flashCol = '#ffb347';
+    if (!S.shakeOff) { S.shake = Math.max(S.shake, 7); }
+    rings.push({ x: bx, y: by, r: 12, grow: 340, maxR: 170, dmg: 0, hit: [], col: '#ffb347' });
+    sfx.boss();
+    return siege;
+  }
+
+  function endSiege(win) {
+    if (!siege) { return; }
+    if (win) {
+      var gain = Math.round(70 * metaMods().greed);
+      meta.shards += gain;
+      saveMeta();
+      addXp(Math.max(14, Math.round(P.xpNext * 0.35)));
+      S.announce = { text: 'BRECCIA TENUTA', sub: '+' + gain + ' FRAMMENTI', col: '#ffe066',
+        t: 2.6, max: 2.6 };
+      popText(P.x, P.y - 24, '+' + gain, '#ffd76b');
+      rings.push({ x: P.x, y: P.y, r: 8, grow: 320, maxR: 150, dmg: 0, hit: [], col: '#ffe066' });
+    } else {
+      S.announce = { text: 'BRECCIA CADUTA', sub: 'NE ARRIVANO ALTRI', col: '#ff5c7a',
+        t: 2.6, max: 2.6 };
+      for (var i = 0; i < 6; i++) {
+        var a = (i / 6) * TAU;
+        var e = spawnEnemyAt(siege.bx + Math.cos(a) * 70, siege.by + Math.sin(a) * 70,
+          pickEnemyType(), 1.2 + S.t / 200);
+        if (e) { e.elite = true; e.hp *= 3; e.maxHp = e.hp; }
+      }
+      S.flash = Math.max(S.flash, 0.3);
+      S.flashCol = '#ff2b4d';
+    }
+    siege = null;
+    siegeTimer = 190;
+  }
+
+  function updateSiege(dt) {
+    if (!arena) { return; }
+    if (!siege) {
+      siegeTimer -= dt;
+      if (siegeTimer <= 0 && S.mode === 'play' && !S.championAlive && !escape && !duel &&
+        (!portal || portal.state === 'dormant')) {
+        siegeTimer = 190;
+        startSiege();
+      }
+      return;
+    }
+    siege.t -= dt;
+    var i, al;
+    for (i = 0; i < siege.allies.length; i++) {
+      al = siege.allies[i];
+      al.cd -= dt;
+      if (al.cd > 0) { continue; }
+      al.cd = 0.85;
+      var best = null, bestD = 320 * 320;
+      for (var j = 0; j < enemies.length; j++) {
+        var en = enemies[j];
+        if (en.dead) { continue; }
+        var dx = en.x - siege.bx, dy = en.y - siege.by;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; best = en; }
+      }
+      if (!best) { continue; }
+      siege.shots++;
+      var dmg = 16 + S.t * 0.55;
+      damageEnemy(best, dmg, al.x, al.y, '#ffe066');
+      for (var k = 0; k < 4; k++) {
+        var t2 = k / 3;
+        parts.push({
+          x: al.x + (best.x - al.x) * t2, y: al.y + (best.y - al.y) * t2,
+          vx: 0, vy: 0, life: 0.12, max: 0.12, col: k % 2 ? '#ffffff' : '#ffe066',
+          size: 1.8, w: 1.2, h: 1.2, drag: 1
+        });
+      }
+      if (parts.length > 420) { parts.splice(0, parts.length - 420); }
+    }
+    var breachHits = 0;
+    for (i = 0; i < enemies.length; i++) {
+      var eu = enemies[i];
+      if (eu.dead) { continue; }
+      var bx2 = eu.x - siege.bx, by2 = eu.y - siege.by;
+      if (bx2 * bx2 + by2 * by2 < 78 * 78) {
+        breachHits++;
+        siege.integrity -= 7 * dt;
+      }
+    }
+    if (siege.integrity <= 0) { endSiege(false); return; }
+    if (siege.t <= 0) { endSiege(true); }
+  }
+
+  function drawSiege() {
+    if (!siege) { return; }
+    var bx = siege.bx - cam.x, by = siege.by - cam.y;
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 4);
+    g2.globalAlpha = 0.18 + pulse * 0.12;
+    g2.fillStyle = '#ffb347';
+    g2.beginPath(); g2.arc(bx, by, 78, 0, TAU); g2.fill();
+    g2.globalAlpha = 0.8;
+    g2.strokeStyle = 'rgba(255,179,71,' + (0.5 + pulse * 0.4) + ')';
+    g2.lineWidth = 2;
+    g2.beginPath(); g2.arc(bx, by, 78, 0, TAU); g2.stroke();
+    g2.lineWidth = 1;
+    g2.globalAlpha = 1;
+    g2.fillStyle = '#3a2f22';
+    g2.fillRect(bx - 8, by - 26, 16, 30);
+    g2.fillStyle = '#ffb347';
+    g2.fillRect(bx - 10, by - 30, 20, 6);
+    g2.fillStyle = '#5c4320';
+    g2.fillRect(bx - 14, by - 2, 28, 8);
+    for (var i = 0; i < siege.allies.length; i++) {
+      var al = siege.allies[i];
+      var ax = al.x - cam.x, ay = al.y - cam.y;
+      g2.fillStyle = 'rgba(0,0,0,0.35)';
+      g2.fillRect(ax - 6, ay + 6, 12, 4);
+      g2.fillStyle = '#3f5a8a';
+      g2.fillRect(ax - 4, ay - 12, 8, 16);
+      g2.fillStyle = '#cfe0ff';
+      g2.fillRect(ax - 3, ay - 18, 6, 6);
+      g2.fillStyle = '#c9a06a';
+      g2.fillRect(ax + 4, ay - 14, 2, 12);
+      g2.fillStyle = '#ffe066';
+      g2.fillRect(ax + 3, ay - 12, 4, 1);
+    }
   }
 
   function drawEscape() {
@@ -5828,6 +5977,19 @@
       g2.fillRect(dx0 + 3, dyy + 10, Math.round((dw - 6) * frac), 4);
     }
 
+    if (siege) {
+      var sw2 = Math.min(AW - 24, 150);
+      var sx0 = Math.round(AW / 2 - sw2 / 2);
+      var sy0 = Math.round(AH * 0.13);
+      hudFrame(sx0, sy0, sw2, 15, 'rgba(24,18,6,0.80)', 'rgba(255,179,71,0.5)');
+      pxText('ASSEDIO', sx0 + Math.round(sw2 / 2 - textW('ASSEDIO') / 2), sy0 + 2, '#ffc98a');
+      var ifr = clamp(siege.integrity / 100, 0, 1);
+      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      g2.fillRect(sx0 + 3, sy0 + 10, sw2 - 6, 4);
+      g2.fillStyle = ifr > 0.35 ? '#ffb347' : '#ff5c7a';
+      g2.fillRect(sx0 + 3, sy0 + 10, Math.round((sw2 - 6) * ifr), 4);
+    }
+
     if (escape) {
       var arrow = escape.dir === 0 ? '>' : (escape.dir === 1 ? '<' : (escape.dir === 2 ? 'v' : '^'));
       var warn = 'FUGGI ' + arrow;
@@ -6237,6 +6399,7 @@
     drawArenaWalls();
     drawEscape();
     drawDuel();
+    drawSiege();
 
     var i, p;
 
@@ -9386,6 +9549,20 @@
       },
       setPos: function (x, y) { P.x = x; P.y = y; return { x: P.x, y: P.y }; },
       playerPos: function () { return { x: P.x, y: P.y }; },
+      siege: function () {
+        if (!siege) { return null; }
+        return { t: siege.t, integrity: siege.integrity, bx: siege.bx, by: siege.by,
+          allies: siege.allies.length, shots: siege.shots };
+      },
+      triggerSiege: function () { siegeTimer = 0; return !!startSiege(); },
+      setSiegeTime: function (n) { if (siege) { siege.t = n; } return siege ? siege.t : 0; },
+      setSiegeIntegrity: function (n) { if (siege) { siege.integrity = n; } return siege ? siege.integrity : 0; },
+      spawnAtBreach: function () {
+        if (!siege) { return false; }
+        var e = spawnEnemyAt(siege.bx + 20, siege.by + 10, pickEnemyType(), 1);
+        if (e) { e.spd = 0; }
+        return !!e;
+      },
       duel: function () {
         if (!duel) { return null; }
         return { r: duel.r, minR: duel.minR, cx: duel.cx, cy: duel.cy,
