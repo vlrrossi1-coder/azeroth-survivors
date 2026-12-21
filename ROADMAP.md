@@ -100,14 +100,14 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - **Patto del Traditore**: cursare la run per teschi (equivalente Hades Heat): 12 modificatori
   combinabili, moltiplicatore ricompense dichiarato prima di partire.
 
-### W20 — Mobile, performance, accessibilita
+### W20 — Mobile, performance, accessibilita (FATTO: v76 text/shake/flash, v80 meteo, v82 poca luce)
 - Object pooling, partizionamento spaziale, budget particelle adattivo, tetto entita per fascia di device.
 - Test a 300+ nemici con misurazione reale di fps e frame time, non dichiarazioni.
 - Touch: joystick, aree tap, safe area iOS, niente scroll; tastiera e gamepad.
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
-### W21 — Release candidate
+### W21 — Release candidate (FATTO in v82: intro in tre passi e riepilogo di fine run)
 - Tutorial non invasivo (3 stanze), onboarding del portale, schermate di fine run con record.
 - Salvataggi versionati e migrabili, export/import, recupero da corruzione.
 - Changelog, crediti, licenze asset, report test reali.

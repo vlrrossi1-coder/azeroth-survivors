@@ -2038,6 +2038,11 @@
   var $ovBest = document.getElementById('ov-best');
   var $ovShards = document.getElementById('ov-shards');
   var $ovShardsNote = document.getElementById('ov-shards-note');
+  var $ovWorld = document.getElementById('ov-world');
+  var $ovCause = document.getElementById('ov-cause');
+  var $ovChamps = document.getElementById('ov-champs');
+  var $ovRelics = document.getElementById('ov-relics');
+  var $ovRecord = document.getElementById('ov-record');
   var $hubShards = document.getElementById('hub-shards');
 
   var W = 320, H = 560, DPR = 1;
@@ -2058,7 +2063,7 @@
     muted: false,
     fps: 0,
     hitstop: 0,
-    flash: 0,
+    flash: 0, lowLight: false,
     flashCol: '#ffffff',
     zoom: 1,
     zoomTarget: 1,
@@ -2888,6 +2893,8 @@
     P.pass = {};
     P.relics = [];
     P.rage = 0;
+    S.killer = null;
+    S.champsBeaten = 0;
     relicDrops.length = 0;
     vortexes.length = 0;
     P.moving = false; P.mvx = 0; P.mvy = 0;
@@ -3073,7 +3080,8 @@
     if (S.runMode === 'daily') { saveDailyBest(survived); noteDaily(survived); }
     if (S.runMode === 'boss') { noteRush(!!win, survived); }
     saveMeta();
-    if (survived > best) {
+    var fresh = survived > best;
+    if (fresh) {
       best = survived;
       try { localStorage.setItem('azeroth.best.v1', String(Math.round(best))); } catch (e) {}
     }
@@ -3084,6 +3092,35 @@
     $ovLevel.textContent = String(P.lvl);
     if ($ovShards) { $ovShards.textContent = '+' + S.lastGain; }
     $ovBest.textContent = fmtTime(best);
+    if ($ovWorld) {
+      var wIdx = clamp(S.stage || 0, 0, STAGES.length - 1);
+      $ovWorld.textContent = STAGES[wIdx].name;
+    }
+    if ($ovCause) { $ovCause.textContent = win ? 'nessuno' : (S.killer || 'le orde'); }
+    if ($ovChamps) { $ovChamps.textContent = String(S.champsBeaten || 0); }
+    if ($ovRelics) {
+      $ovRelics.innerHTML = '';
+      if (!P.relics.length) {
+        var none = document.createElement('em');
+        none.textContent = 'nessuna reliquia';
+        none.style.color = '#7b86a0';
+        $ovRelics.appendChild(none);
+      } else {
+        for (var rl = 0; rl < P.relics.length; rl++) {
+          var rdef = relicDef(P.relics[rl]);
+          var ic = iconEl(P.relics[rl]);
+          if (ic) {
+            ic.className = 'ov-relic';
+            ic.title = rdef ? rdef.name : '';
+            $ovRelics.appendChild(ic);
+          }
+        }
+      }
+    }
+    if ($ovRecord) {
+      $ovRecord.textContent = fresh ? 'NUOVO RECORD' : '';
+      $ovRecord.className = fresh ? 'ov-record on' : 'ov-record';
+    }
     showEl($over);
     if (win) { sfx.level(); } else { sfx.over(); }
   }
@@ -3370,6 +3407,7 @@
       gems.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), val: 0, heal: 12, vx: rand(-30, 30), vy: rand(-30, 30), t: 0 });
     }
     if (e.boss && e.champion) {
+      S.champsBeaten = (S.champsBeaten || 0) + 1;
       MUSIC.boss = false;
       gems.push({ x: e.x, y: e.y, val: 0, chest: true, pick: true, vx: 0, vy: 0, t: 0 });
       var rec = meta.bestiary[e.champion] || { seen: 1, wins: 0 };
@@ -3490,7 +3528,12 @@
     S.flashCol = '#ff2b4d';
     addParticle(P.x, P.y, '#ff6b6b', 130, 8);
     sfx.hurt();
-    if (P.hp <= 0) { P.hp = 0; endRun(false); }
+    if (P.hp <= 0) {
+      P.hp = 0;
+      S.killer = (src && src.type && ENEMIES[src.type]) ? ENEMIES[src.type].name
+        : (src && src.name ? src.name : 'le orde');
+      endRun(false);
+    }
   }
 
   function xpForLevel(lvl) {
@@ -5876,6 +5919,7 @@
             col: g.val >= 5 ? '#ffd76b' : '#9fe8ff', thin: true });
           addXp(g.val);
           if (hasRelic('r_vena')) { P.hp = Math.min(P.maxHp, P.hp + 2); }
+          if (S.tut && S.tut.step === 2) { S.tut.gems++; }
         }
       }
     }
@@ -5924,6 +5968,7 @@
     }
     if (S.stageBanner > 0) { S.stageBanner -= dt; }
     if (S.tutorial > 0) { S.tutorial -= dt; }
+    updateTutorial(dt);
     if (S.flash > 0) { S.flash -= dt * 3.6; if (S.flash < 0) { S.flash = 0; } }
     if (S.zoomT > 0) { S.zoomT -= dt; }
     if (S.levelSurge > 0) { S.levelSurge -= dt; }
@@ -6038,6 +6083,30 @@
 
   var ICON_ASSETS = (typeof window !== 'undefined' && window.AZ_ICONS) ? window.AZ_ICONS : null;
   var ICON_CATS = (typeof window !== 'undefined' && window.AZ_ICON_CATEGORY) ? window.AZ_ICON_CATEGORY : null;
+  function drawLowLight() {
+    if (!S.lowLight) { return; }
+    var cx = P.x - cam.x, cy = P.y - cam.y;
+    var r = 168;
+    var grd = g2.createRadialGradient(cx, cy, 8, cx, cy, r);
+    grd.addColorStop(0, 'rgba(255,246,214,0.20)');
+    grd.addColorStop(0.55, 'rgba(255,246,214,0.09)');
+    grd.addColorStop(1, 'rgba(255,246,214,0)');
+    g2.fillStyle = grd;
+    g2.fillRect(cx - r, cy - r, r * 2, r * 2);
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (e.dead) { continue; }
+      var ex = e.x - cam.x, ey = e.y - cam.y;
+      if (ex < -60 || ey < -60 || ex > W + 60 || ey > H + 60) { continue; }
+      g2.globalAlpha = 0.10 + (e.elite ? 0.05 : 0);
+      g2.fillStyle = '#fff6d6';
+      g2.beginPath();
+      g2.arc(ex, ey + e.r * 0.4, e.r * 1.5, 0, TAU);
+      g2.fill();
+      g2.globalAlpha = 1;
+    }
+  }
+
   var ICON_FRAME_COL = {
     ability: '#6b7788', weapon: '#8a94a6', passive: '#a9762c', evolution: '#ffd76b',
     relic: '#b48ad8'
@@ -7780,6 +7849,27 @@
       });
       $pauseSettings.appendChild(s6);
 
+      var s7 = document.createElement('button');
+      s7.className = 'toggle' + (S.lowLight ? ' on' : '');
+      s7.textContent = S.lowLight ? 'LUCE: ALTA' : 'LUCE: NORMALE';
+      s7.addEventListener('click', function () {
+        S.lowLight = !S.lowLight;
+        try { localStorage.setItem('azeroth.lowlight', S.lowLight ? '1' : '0'); } catch (e) {}
+        renderPauseSheet();
+      });
+      $pauseSettings.appendChild(s7);
+
+      var s8 = document.createElement('button');
+      s8.className = 'toggle' + (S.tut ? ' on' : '');
+      s8.textContent = S.tut ? 'INTRO: IN CORSO' : 'RIGIOCA INTRO';
+      s8.addEventListener('click', function () {
+        S.tut = { step: 1, t: 0, moved: 0, gems: 0, done: false };
+        S.tutSeen = false;
+        try { localStorage.removeItem('azeroth.tutorial'); } catch (e) {}
+        renderPauseSheet();
+      });
+      $pauseSettings.appendChild(s8);
+
       var s5 = document.createElement('button');
       s5.className = 'toggle' + (S.colorblind ? ' on' : '');
       s5.textContent = S.colorblind ? 'COLORI: DALTONICI' : 'COLORI: NORMALI';
@@ -8002,6 +8092,7 @@
     drawArenaWalls();
     drawRoomFxGround();
     drawAmbient(false);
+    drawLowLight();
     drawEscape();
     drawDuel();
     drawSiege();
@@ -8365,12 +8456,7 @@
     drawHudButtons();
     drawJoystick();
 
-    if (S.tutorial > 0 && S.mode === 'play') {
-      var tut = 'TRASCINA PER MUOVERTI';
-      g2.globalAlpha = Math.min(1, S.tutorial / 0.8);
-      pxText(tut, Math.round(AW / 2 - textW(tut) / 2), Math.round(AH * 0.72), '#cfe0ff');
-      g2.globalAlpha = 1;
-    }
+    drawTutorial();
 
     if (S.bossIntro && S.bossIntro.t > 0) {
       var bi = S.bossIntro;
@@ -8611,6 +8697,72 @@
     sfx.level();
   }
 
+  function tutStep(n) {
+    if (!S.tut) { return; }
+    S.tut.step = n;
+    S.tut.t = 0;
+    if (n === 2) {
+      for (var i = 0; i < 5; i++) {
+        var a = (i / 5) * TAU + 0.4;
+        pushGem({ x: P.x + Math.cos(a) * 54, y: P.y + Math.sin(a) * 54, val: 2,
+          vx: 0, vy: 0, t: 0 });
+      }
+    }
+    if (n === 3) {
+      addXp(Math.max(6, P.xpNext - P.xp + 2));
+      S.tut.t = -1.5;
+    }
+  }
+
+  function tutFinish() {
+    S.tut = null;
+    S.tutSeen = true;
+    try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
+  }
+
+  function updateTutorial(dt) {
+    if (!S.tut || S.tut.done) { return; }
+    S.tut.t += dt;
+    if (S.tut.t > 26) { tutFinish(); return; }
+    var dx = P.x - (S.tut.px === undefined ? P.x : S.tut.px);
+    var dy = P.y - (S.tut.py === undefined ? P.y : S.tut.py);
+    S.tut.px = P.x;
+    S.tut.py = P.y;
+    if (S.tut.step === 1) {
+      S.tut.moved += Math.sqrt(dx * dx + dy * dy);
+      if (S.tut.moved > 160) { tutStep(2); }
+    } else if (S.tut.step === 2) {
+      if (S.tut.gems >= 3) { tutStep(3); }
+    } else if (S.tut.step === 3 && S.tut.t > 1.2 && S.pendingLevels === 0 && !S.tut.waited) {
+      S.tut.waited = true;
+    }
+  }
+
+  function drawTutorial() {
+    if (!S.tut || S.mode !== 'play') { return; }
+    var label = S.tut.step === 1 ? 'TRASCINA PER MUOVERTI'
+      : (S.tut.step === 2 ? 'RACCOGLI LE GEMME' : 'SCEGLI UN TALENTO');
+    var sub = S.tut.step === 1 ? 'o usa WASD'
+      : (S.tut.step === 2 ? 'camminaci sopra' : 'tocca una carta');
+    var fade = Math.min(1, S.tut.t / 0.4);
+    if (S.tut.t < 0) { fade = Math.min(1, (S.tut.t + 1.5) / 0.4); }
+    var w = Math.max(textW(label) * 2, textW(sub)) + 20;
+    var h = 30;
+    var bx = Math.round(AW / 2 - w / 2);
+    var by = Math.round(AH * 0.68);
+    g2.globalAlpha = 0.86 * fade;
+    hudFrame(bx, by, w, h, 'rgba(6,9,18,0.86)', 'rgba(140,180,255,0.36)');
+    g2.globalAlpha = fade;
+    pxText(label, Math.round(AW / 2 - textW(label) * 2 / 2), by + 5, '#eaf2ff', 2);
+    pxText(sub, Math.round(AW / 2 - textW(sub) / 2), by + 19, '#8fa6c8');
+    for (var i = 0; i < 3; i++) {
+      var on = S.tut.step > i;
+      g2.fillStyle = on ? '#8fd7ff' : 'rgba(140,180,255,0.28)';
+      g2.fillRect(Math.round(AW / 2 - 10) + i * 8, by + h - 6, 4, 3);
+    }
+    g2.globalAlpha = 1;
+  }
+
   function applyUpgrade(opt) {
     if (opt.kind === 'boon') {
       P.ascend = (P.ascend || 0) + 1;
@@ -8647,6 +8799,7 @@
       P.pass[opt.id] = (P.pass[opt.id] || 0) + 1;
       recalc();
     }
+    if (S.tut && S.tut.step === 3) { tutFinish(); }
     if (S.pendingLevels > 0) { S.pendingLevels--; }
     else if ((S.extraPicks || 0) > 0) { S.extraPicks--; }
     if (S.pendingLevels > 0 || (S.extraPicks || 0) > 0) {
@@ -11228,6 +11381,7 @@
     try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
     try { S.lowFx = localStorage.getItem('azeroth.lowfx') === '1'; } catch (e) { S.lowFx = false; }
     try { S.colorblind = localStorage.getItem('azeroth.colorblind') === '1'; } catch (e) { S.colorblind = false; }
+    try { S.lowLight = localStorage.getItem('azeroth.lowlight') === '1'; } catch (e2) { S.lowLight = false; }
     try { S.bigText = localStorage.getItem('azeroth.bigtext') === '1'; } catch (e) { S.bigText = false; }
     if (S.bigText) { setBigText(true); }
     try {
@@ -11240,8 +11394,12 @@
         } catch (e2) {}
       }
     } catch (e3) { S.calm = false; }
-    try { S.tutorial = localStorage.getItem('azeroth.tutorial') === '1' ? 0 : 7; } catch (e) { S.tutorial = 7; }
-    try { localStorage.setItem('azeroth.tutorial', '1'); } catch (e) {}
+    var tutDone = false;
+    try { tutDone = localStorage.getItem('azeroth.tutorial') === '1'; } catch (e) { tutDone = false; }
+    S.tutorial = 0;
+    S.tut = (tutDone || S.debug || S.noTut) ? null
+      : { step: 1, t: 0, moved: 0, gems: 0, done: false };
+    S.tutSeen = tutDone;
     refreshEndlessButton();
     resize();
     if (HUB_STATIONS && HUB_STATIONS.length) { hubRespawn(); } else { S.mode = 'play'; }
@@ -11578,6 +11736,30 @@
         return STAGES.map(function (st) {
           return { name: st.name, pool: st.pool.slice(), accent: st.accent, amb: st.amb };
         });
+      },
+      setLowLight: function (v) {
+        S.lowLight = !!v;
+        try { localStorage.setItem('azeroth.lowlight', S.lowLight ? '1' : '0'); } catch (e) {}
+        return S.lowLight;
+      },
+      forceTutorial: function () {
+        S.noTut = false;
+        S.tutSeen = false;
+        S.tut = { step: 1, t: 0, moved: 0, gems: 0, done: false };
+        return true;
+      },
+      tutorial: function () {
+        return S.tut ? { step: S.tut.step, moved: Math.round(S.tut.moved), gems: S.tut.gems } : null;
+      },
+      tutSeen: function () { return !!S.tutSeen; },
+      runSummary: function () {
+        return {
+          world: $ovWorld ? $ovWorld.textContent : '',
+          cause: $ovCause ? $ovCause.textContent : '',
+          champs: $ovChamps ? $ovChamps.textContent : '',
+          relics: $ovRelics ? $ovRelics.children.length : 0,
+          record: $ovRecord ? $ovRecord.textContent : ''
+        };
       },
       relicTable: function () {
         return RELICS.map(function (r) { return { id: r.id, name: r.name, tip: r.tip, col: r.col }; });
