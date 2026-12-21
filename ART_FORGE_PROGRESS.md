@@ -601,6 +601,19 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuovo `tools/test_duel.js`: 21 asserzioni su campo vuoto, ondate ferme, chiusura del cerchio,
   danno solo fuori, pavimento del cerchio, vittoria pagata, ritorno delle ondate, mutua esclusione.
 
+## v65 - Set piece: l'assedio (W14b)
+
+- Terzo set piece: ogni ~190 s, se nessun altro set piece e attivo e non ci sono campioni in campo,
+  si apre una **breccia** su un lato casuale dell'arena, con tre arcieri alleati che la difendono.
+- Gli alleati bersagliano il nemico piu vicino alla breccia (16 + 0.55 per secondo di run, scia di
+  frecce visibile). I nemici dentro il raggio della breccia consumano l'integrita (7 al secondo per
+  nemico), e durante l'assedio le ondate arrivano al 55% dell'intervallo.
+- HUD dedicato: placca `ASSEDIO` con barra di integrita che diventa rossa sotto il 35%.
+- Tenere la breccia paga 70 frammenti e il 35% del livello successivo; se cade arrivano sei elite
+  in cerchio e nessuna ricompensa.
+- Nuovo `tools/test_siege.js`: 16 asserzioni su breccia sul bordo, arcieri che sparano, integrita che
+  cala, vittoria pagata, caduta che libera rinforzi, mutua esclusione con duello e muro di fel.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
