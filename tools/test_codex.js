@@ -127,7 +127,7 @@ let all = texts(body).join(' ');
 ok('unknown champions stay hidden', /MAI AFFRONTATO/.test(all));
 ok('unknown names are masked', /\? \? \?/.test(all));
 ok('the secret champion has its own section', /PANTHEON/.test(all));
-ok('the counter starts at zero', /0 \/ 12 SCONFITTI/.test(all));
+ok('the counter starts at zero', /0 \/ 13 SCONFITTI/.test(all));
 
 dbg.meta.bestiary.maiev = { seen: 1, wins: 2 };
 dbg.meta.bestiary.tyrande = { seen: 1, wins: 0 };
@@ -140,7 +140,7 @@ ok('a defeated champion shows its wins', /SCONFITTO x2/.test(all2));
 ok('a seen champion shows its name', /Maiev Shadowsong/.test(all2));
 ok('a seen champion is not masked', /Tyrande Whisperwind/.test(all2));
 ok('a seen but unbeaten champion is flagged', /INCONTRATO/.test(all2));
-ok('the counter follows the wins', /1 \/ 12 SCONFITTI/.test(all2));
+ok('the counter follows the wins', /1 \/ 13 SCONFITTI/.test(all2));
 ok('rewards appear for known champions', /frammenti/.test(all2));
 
 const portraits = [];

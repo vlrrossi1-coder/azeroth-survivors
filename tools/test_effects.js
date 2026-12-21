@@ -135,7 +135,7 @@ ok('the hub still renders with forged tiles', dbg.frameStats().errors === 0,
 console.log('every champion breathes from its own sheet');
 const champAnim = dbg.champAnimArt();
 const champIds = Object.keys(champAnim);
-ok('all twelve champions have an idle sheet slot', champIds.length === 12, String(champIds.length));
+ok('all thirteen champions have an idle sheet slot', champIds.length === 13, String(champIds.length));
 let missingSheet = null, wrongSize = null, plainPng = null;
 for (const id of champIds) {
   const slot = champAnim[id];
@@ -150,10 +150,33 @@ ok('every champion sheet is in the repo', !missingSheet, String(missingSheet));
 ok('every champion sheet holds four square frames', !wrongSize, String(wrongSize));
 ok('every champion sheet keeps alpha', !plainPng, String(plainPng));
 
+console.log('every champion stands on its own shadow');
+const { readPNG } = require('./png');
+const floating = [];
+for (const id of champIds) {
+  const art = readPNG(path.join(ROOT, 'assets/enemies/' + id + '.png'));
+  let top = -1, bottom = -1;
+  const rowInk = [];
+  for (let y = 0; y < art.height; y++) {
+    let n = 0;
+    for (let x = 0; x < art.width; x++) { if (art.alphaAt(x, y) > 40) { n++; } }
+    rowInk.push(n);
+    if (n > 0) { if (top < 0) { top = y; } bottom = y; }
+  }
+  if (top < 0) { floating.push(id + ':empty'); continue; }
+  let gap = 0, gapAt = -1;
+  for (let y = top; y <= bottom; y++) {
+    if (rowInk[y] === 0) { gap++; if (gapAt < 0) { gapAt = y; } }
+  }
+  if (gap > 2) { floating.push(id + ':gap of ' + gap + ' rows at ' + gapAt); }
+  if (bottom < art.height - 2) { floating.push(id + ':stops ' + (art.height - 1 - bottom) + ' rows early'); }
+}
+ok('no champion floats above its shadow', floating.length === 0, floating.join(','));
+
 console.log('every champion throws its attack from its own strip');
 const champAtkSlots = dbg.champAtkArt();
 const champAtkSlotsIds = Object.keys(champAtkSlots);
-ok('all twelve champions have an attack sheet slot', champAtkSlotsIds.length === 12, String(champAtkSlotsIds.length));
+ok('all thirteen champions have an attack sheet slot', champAtkSlotsIds.length === 13, String(champAtkSlotsIds.length));
 let noChampAtk = null, badChampAtk = null, flatChampAtk = null, bigChampAtk = null;
 for (const id of champAtkSlotsIds) {
   const slot = champAtkSlots[id];

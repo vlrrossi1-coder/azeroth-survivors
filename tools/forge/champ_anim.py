@@ -18,7 +18,7 @@ ENEMIES = os.path.join(ROOT, 'assets', 'enemies')
 CHAMPIONS = {
     'maiev': 192, 'tyrande': 192, 'malfurion': 192, 'jaina': 192, 'thrall': 192,
     'varian': 192, 'uther': 192, 'anduin': 192, 'khadgar': 192, 'velen': 192,
-    'xavius': 192,
+    'xavius': 128, 'sylvanas': 128,
     'aman': 384,
 }
 SHOULDER = 0.46
