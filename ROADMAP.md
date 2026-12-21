@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W31 — Attacchi dei campioni (FATTO in v85: dodici strisce a quattro fotogrammi)
+- Ogni campione piega, carica, affonda e torna: la posa cambia quando lancia un attacco, non solo il respiro.
+- Aura a cornici nel colore del campione, timer condiviso con gli attacchi dei nemici comuni.
+
 ### W30 — Settimo mondo Teldrassil (FATTO in v84: Xavius, Pozzo di Luna, petali)
 - Campagna a sette mondi: Antorus non e piu l ultimo mondo, il Portale porta a Teldrassil contro Xavius.
 - Arena con pozza di luna che cura e accorcia le ricariche; petali lilla come aria del mondo.
