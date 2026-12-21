@@ -643,6 +643,17 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuovo `tools/test_trophies.js`: 12 asserzioni su anello vuoto, comparsa, ordinamento per vittorie,
   conteggio, posizioni distinte e rendering stabile.
 
+## v68 - Altri tre eventi di mondo (W13b)
+
+- **BRANCO D_ELITE**: tre elite scelti dal pool del mondo, vita x4, danno x1.25, esperienza x4.
+  Compaiono in cerchio attorno al giocatore con flash e scossa.
+- **ROVINA**: zona con tre trappole del mondo piazzate attorno e tre forzieri di bottino al centro;
+  raggiungibile a piedi, annunciata e signpostata come gli altri eventi.
+- **PATTO DEL TRADITORE**: altare viola che, se attraversato, paga 90-140 frammenti e **cursa la run**
+  (ogni patto +25% danno dei nemici). Annuncio `PATTO SUGGELLATO`, testo fluttuante e scossa.
+- Tutti e tre entrano nel sorteggio degli eventi (40%, 40%, 30% di probabilita di essere nel pool) e
+  usano il sistema di annuncio, marker e ricompense gia in produzione.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

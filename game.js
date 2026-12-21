@@ -3036,7 +3036,7 @@
     if (thorns > 0 && src && !src.dead) {
       damageEnemy(src, 8 * thorns, P.x, P.y, 'physical');
     }
-    var d = Math.max(1, Math.round(dmg * (1 - P.armor)));
+    var d = Math.max(1, Math.round(dmg * enemyDamageMul() * (1 - P.armor)));
     if (P.hp - d <= 0 && (meta.talents.secondwind || 0) > 0 && !S.usedStand) {
       S.usedStand = true;
       P.hp = 1;
@@ -3596,7 +3596,10 @@
     { id: 'merchant', name: 'MERCANTE ERRANTE', col: '#ffd76b', life: 20, tip: 'Raggiungilo' },
     { id: 'wave', name: 'ONDATA SPECIALE', col: '#ff5c7a', life: 3, tip: 'Arrivano' },
     { id: 'storm', name: 'TEMPESTA DI MANA', col: '#7cc6ff', life: 12, tip: 'I nemici rallentano' },
-    { id: 'forge', name: 'FUCINA ERRANTE', col: '#ffb347', life: 24, tip: 'Entra nel cerchio' }
+    { id: 'forge', name: 'FUCINA ERRANTE', col: '#ffb347', life: 24, tip: 'Entra nel cerchio' },
+    { id: 'elite', name: 'BRANCO D_ELITE', col: '#ff5c7a', life: 3, tip: 'Arrivano scelti' },
+    { id: 'ruin', name: 'ROVINA', col: '#c9a06a', life: 26, tip: 'Bottino fra le trappole' },
+    { id: 'pact', name: 'PATTO DEL TRADITORE', col: '#b58bff', life: 22, tip: 'Entra nel cerchio' }
   ];
   var worldEvent = null;
   var eventTimer = 40;
@@ -3624,7 +3627,8 @@
     var def = eventDef(id);
     var ev = { def: def, id: def.id, t: def.life, max: def.life, done: false,
       x: 0, y: 0, age: 0, runes: [], flash: 1 };
-    if (def.id === 'altar' || def.id === 'merchant' || def.id === 'forge') {
+    if (def.id === 'altar' || def.id === 'merchant' || def.id === 'forge' ||
+      def.id === 'ruin' || def.id === 'pact') {
       var a = Math.random() * TAU;
       var d = rand(150, 300);
       var espot = clampToArena(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 90);
@@ -3650,6 +3654,34 @@
       for (var w = 0; w < 12; w++) {
         var wa = (w / 12) * TAU;
         burstParts(P.x + Math.cos(wa) * 60, P.y + Math.sin(wa) * 60, 'physical', 1);
+      }
+    }
+    if (def.id === 'elite') {
+      for (var el = 0; el < 3; el++) {
+        var ea = Math.random() * TAU;
+        var esp = clampToArena(P.x + Math.cos(ea) * 210, P.y + Math.sin(ea) * 210, 90);
+        var foe = spawnEnemyAt(esp.x, esp.y, STAGES[S.stage].pool[el % STAGES[S.stage].pool.length],
+          2.4 + S.t / 160);
+        if (foe) {
+          foe.elite = true;
+          foe.hp *= 4;
+          foe.maxHp = foe.hp;
+          foe.dmg = Math.round(foe.dmg * 1.25);
+          foe.xp = foe.xp * 4;
+        }
+      }
+      S.flash = Math.max(S.flash, 0.3);
+      S.flashCol = '#ff5c7a';
+      if (!S.shakeOff) { S.shake = Math.max(S.shake, 9); }
+    }
+    if (def.id === 'ruin') {
+      for (var hz = 0; hz < 3; hz++) {
+        spawnHazard(Math.floor(Math.random() * HAZARDS.length));
+      }
+      for (var ch = 0; ch < 3; ch++) {
+        var ca = Math.random() * TAU;
+        var csp = clampToArena(ev.x + Math.cos(ca) * 60, ev.y + Math.sin(ca) * 60, 100);
+        gems.push({ x: csp.x, y: csp.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
       }
     }
     if (def.id === 'storm') {
@@ -3696,7 +3728,7 @@
       if (worldEvent.t <= 0) {
         worldEvent = null;
       } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant' ||
-        worldEvent.id === 'forge')) {
+        worldEvent.id === 'forge' || worldEvent.id === 'pact')) {
         var ddx = P.x - worldEvent.x, ddy = P.y - worldEvent.y;
         if (ddx * ddx + ddy * ddy < 40 * 40) {
           worldEvent.done = true;
@@ -3709,6 +3741,17 @@
             popText(wx, wy - 2, '+12 PV', '#7cf07c');
             burstParts(wx, wy, 'fel', 2);
             sfx.level();
+          } else if (worldEvent.id === 'pact') {
+            var pactGain = Math.round(rand(90, 140) * metaMods().greed);
+            meta.shards += pactGain;
+            saveMeta();
+            S.curse = (S.curse || 0) + 1;
+            popText(wx, wy - 14, '+' + pactGain, '#b58bff');
+            popText(wx, wy - 2, 'CURSED', '#ff5c7a');
+            S.announce = { text: 'PATTO SUGGELLATO', sub: 'I NEMICI COLPISCONO PIU FORTE',
+              col: '#b58bff', t: 2.8, max: 2.8 };
+            burstParts(wx, wy, 'shadow', 2);
+            if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
           } else if (worldEvent.id === 'forge') {
             forgeUpgrade();
             burstParts(wx, wy, 'fire', 2);
@@ -3738,6 +3781,9 @@
       var pool = ['altar', 'wave', 'storm'];
       if (Math.random() < 0.45) { pool.push('merchant'); }
       if (Math.random() < 0.5) { pool.push('forge'); }
+      if (Math.random() < 0.4) { pool.push('elite'); }
+      if (Math.random() < 0.4) { pool.push('ruin'); }
+      if (Math.random() < 0.3) { pool.push('pact'); }
       startWorldEvent(pool[Math.floor(Math.random() * pool.length)]);
     }
   }
@@ -3768,7 +3814,8 @@
   function drawWorldEvent() {
     if (!worldEvent) { return; }
     var ev = worldEvent;
-    if (ev.id === 'altar' || ev.id === 'merchant' || ev.id === 'forge') {
+    if (ev.id === 'altar' || ev.id === 'merchant' || ev.id === 'forge' ||
+      ev.id === 'ruin' || ev.id === 'pact') {
       var ex = ev.x - cam.x, ey = ev.y - cam.y;
       if (ex < -160 || ey < -160 || ex > W + 160 || ey > H + 160) { return; }
       var pulse = 0.5 + 0.5 * Math.sin(S.t * 4);
@@ -3798,7 +3845,24 @@
         g2.fillRect(kx - 1, ky + lift, 2, 5);
         g2.fillRect(kx - 3, ky + lift + 1, 6, 1);
       }
-      if (ev.id === 'forge') {
+      if (ev.id === 'pact') {
+        g2.fillStyle = '#241a33';
+        g2.fillRect(ex - 10, ey - 4, 20, 8);
+        g2.fillStyle = '#b58bff';
+        g2.fillRect(ex - 3, ey - 16, 6, 12);
+        g2.fillRect(ex - 7, ey - 20, 14, 4);
+        g2.globalAlpha = 0.4 + pulse * 0.4;
+        g2.fillRect(ex - 5, ey - 30 - pulse * 4, 10, 8);
+        g2.globalAlpha = 1;
+      } else if (ev.id === 'ruin') {
+        g2.fillStyle = '#3a3226';
+        g2.fillRect(ex - 12, ey - 6, 24, 10);
+        g2.fillStyle = '#c9a06a';
+        g2.fillRect(ex - 9, ey - 12, 4, 7);
+        g2.fillRect(ex + 4, ey - 14, 4, 9);
+        g2.fillStyle = '#e8e0d0';
+        g2.fillRect(ex - 2, ey - 4, 5, 4);
+      } else if (ev.id === 'forge') {
         g2.fillStyle = '#3a2f22';
         g2.fillRect(ex - 9, ey - 6, 18, 9);
         g2.fillStyle = '#6b5638';
@@ -3923,7 +3987,8 @@
 
   function drawEventMarker() {
     if (worldEvent && !worldEvent.done &&
-      (worldEvent.id === 'altar' || worldEvent.id === 'merchant' || worldEvent.id === 'forge')) {
+      (worldEvent.id === 'altar' || worldEvent.id === 'merchant' || worldEvent.id === 'forge' ||
+        worldEvent.id === 'ruin' || worldEvent.id === 'pact')) {
       drawMarkerTo(worldEvent.x, worldEvent.y, worldEvent.def.col);
     }
     if (portal && portal.state === 'open') {
@@ -4326,6 +4391,8 @@
       P.hp = Math.min(P.maxHp, P.hp + P.regen * dt);
     }
   }
+
+  function enemyDamageMul() { return 1 + 0.25 * (S.curse || 0); }
 
   function updateEnemies(dt) {
     var px = P.x, py = P.y;
@@ -9720,7 +9787,9 @@
       eventMarker: function () {
         if (!worldEvent || worldEvent.done) { return null; }
         if (worldEvent.id !== 'altar' && worldEvent.id !== 'merchant' &&
-          worldEvent.id !== 'forge') { return null; }
+          worldEvent.id !== 'forge' && worldEvent.id !== 'ruin' && worldEvent.id !== 'pact') {
+          return null;
+        }
         var m = eventMarkerInfo(worldEvent);
         return { onScreen: m.onScreen, mx: Math.round(m.mx), my: Math.round(m.my),
           dist: m.dist, col: worldEvent.def.col };
@@ -9841,7 +9910,7 @@
       inEscapeDanger: function () { return !!escape && escapeDanger(P.x, P.y); },
       zones: function () {
         return { buff: S.zoneBuff || 0, slow: S.zoneSlow || 0, burn: S.zoneBurn || 0,
-          curse: S.zoneCurse || 0 };
+          curse: S.zoneCurse || 0, pacts: S.curse || 0 };
       },
       levelInfo: function () {
         return { lvl: P.lvl, max: MAX_LEVEL, ascend: P.ascend || 0, xp: P.xp,
