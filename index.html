@@ -190,6 +190,26 @@
     background:url(assets/ui/ornament.png) 50% 100%/14px 9px no-repeat;
     image-rendering:pixelated}
   .sec:first-child{margin-top:0}
+  /* Testo grande: chi legge da lontano o ha poca vista alza solo i testi,
+     senza toccare le immagini ne il campo di gioco. */
+  body.ui-large .sec{font-size:9.5px;letter-spacing:.12em}
+  body.ui-large .note{font-size:10.5px}
+  body.ui-large .statline{font-size:11.5px}
+  body.ui-large .statline b{font-size:12px}
+  body.ui-large .tile b{font-size:10.5px}
+  body.ui-large .tile em{font-size:8.6px;line-height:1.2}
+  body.ui-large .tile .pips{font-size:9px}
+  body.ui-large .tile .buy{font-size:9.6px}
+  body.ui-large #st-info em{font-size:11px}
+  body.ui-large #st-info b{font-size:12px}
+  body.ui-large #st-info .si-foot{font-size:10px}
+  body.ui-large .shop-txt b{font-size:12px}
+  body.ui-large .shop-txt span{font-size:10.5px}
+  body.ui-large .tooltip-row .shop-txt span{font-size:10.5px}
+  body.ui-large #st-sub{font-size:10.5px}
+  body.ui-large .mixrow span{font-size:11.5px}
+  body.ui-large .toggle{font-size:12px}
+  body.ui-large .play{font-size:13px}
   .note{font-size:9px;line-height:1.35;color:#8c99b8;padding:4px 0 1px}
   .note b{color:#ffd76b}
   .statline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
@@ -341,6 +361,6 @@
 </div>
 
 <script src="assets/icons/icons.js"></script>
-<script src="game.js?v=78"></script>
+<script src="game.js?v=79"></script>
 </body>
 </html>

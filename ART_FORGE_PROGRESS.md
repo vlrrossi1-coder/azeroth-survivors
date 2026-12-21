@@ -735,3 +735,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 
 - **ANTORUS**: nuovo mondo oltre il Dark Portal (arena SALA DEL PANTHEON, fuoco Fel che brucia chi lo attraversa, tema musicale suo piu veloce e grave). La Storia resta di cinque mondi, l Endless ruota su tutti e sei.
 - **Ogni mondo ha la sua faccia**: i pool non sono piu quasi identici. Durotar porta fanti e orchi, Fel Outland cacciatrici ed elementali, Corona di Ghiaccio maghi, treant e gelo, Tempio Nero cavalieri, paladini e sacerdoti, Zangarmarsh druidi e huntress, Antorus paladini, treant ed elementali.
+
+## W25 — Nemici esclusivi dei mondi profondi (v79)
+
+- **Imp Felo** (Antorus): demone piccolo e veloce, ali di pipistrello, corna, nucleo Fel che pulsa, attacco a distanza. Sostituisce il treant nel trio di Antorus.
+- **Geist di Ghiaccio** (Corona di Ghiaccio): soldato morto e allampanato, tabardo strappato, costole a vista, un occhio di ghiaccio acceso, carica il giocatore. Entra nel trio della Corona al posto dell elementale.
+- **Bestia della Palude** (Zangarmarsh): bruto curvo con schiena muschiata e funghi luminosi, pugni enormi, tank lento. Entra nel trio di Zangarmarsh al posto del sacerdote.
+- Tutti e tre forgiati con lo stesso kit degli altri: 64 px, contorno a un pixel, rim light a sinistra, palette ridotta. Hanno anche `_walk.png` e `_atk.png` a quattro frame, quindi camminano e colpiscono come il resto del roster.
+- Ogni nemico ha il suo disegno di riserva a bassa risoluzione, ricavato dal proprio sprite forgiato (`tools/forge/fallback_rows.py`) invece di riciclare quello di un altro, cosi non appare mai un buco prima che la foto arrivi.

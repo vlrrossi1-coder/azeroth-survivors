@@ -78,7 +78,7 @@ try {
 ok('a run with the sprite does not throw', !threw, threw && threw.message);
 ok('the run still produced enemies', dbg.counts().enemies >= 0);
 
-for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid', 'priest', 'huntress', 'knight', 'paladin']) {
+for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid', 'priest', 'huntress', 'knight', 'paladin', 'imp', 'geist', 'bogbeast']) {
   const file = path.join(ROOT, 'assets/enemies', id + '.png');
   ok('the forged ' + id + ' enemy exists', fs.existsSync(file));
   const e = png(file);
@@ -88,7 +88,11 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 23, Object.keys(enemyArt).join(','));
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 26, Object.keys(enemyArt).join(','));
+for (const id of ['imp', 'geist', 'bogbeast']) {
+  ok('the ' + id + ' points at its own file', enemyArt[id] && enemyArt[id].src === 'assets/enemies/' + id + '.png',
+    enemyArt[id] && enemyArt[id].src);
+}
 for (const champ of ['maiev', 'tyrande', 'jaina', 'malfurion', 'thrall', 'varian', 'uther', 'anduin', 'khadgar', 'velen']) {
   const f = path.join(ROOT, 'assets/enemies', champ + '.png');
   ok('champion ' + champ + ' has forged art', fs.existsSync(f));
