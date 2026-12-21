@@ -87,21 +87,21 @@ dbg.startRun('illidan', 'story');
 step(4);
 const names = [];
 const kinds = [];
-for (let w = 0; w < 7; w++) {
+for (let w = 0; w < 8; w++) {
   dbg.setWorld(w);
   step(2);
   const aw = dbg.arena();
   names.push(aw.name);
   kinds.push(aw.kind);
 }
-ok('seven distinct arena names', new Set(names).size === 7, names.join(' | '));
-ok('six distinct zone types', new Set(kinds).size === 6, kinds.join(' | '));
+ok('eight distinct arena names', new Set(names).size === 8, names.join(' | '));
+ok('seven distinct zone types', new Set(kinds).size === 7, kinds.join(' | '));
 
 console.log('the arena never breaks the loop');
 ok('no frame errors', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
 console.log('il settimo mondo esiste e ha la sua faccia');
-ok('seven worlds ship', dbg.worlds() === 7, String(dbg.worlds()));
+ok('eight worlds ship', dbg.worlds() === 8, String(dbg.worlds()));
 const worldsInfo = dbg.worldInfo ? dbg.worldInfo() : null;
 if (worldsInfo) {
   ok('every world has a name and a pool', worldsInfo.every((w) => w.name && w.pool.length >= 3),
@@ -115,9 +115,34 @@ ok('the sixth world has its own arena', /SALA DEL PANTHEON/.test(require('fs')
 ok('the seventh world has its own arena', /RADURA DEL POZZO/.test(require('fs')
   .readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
 if (worldsInfo) {
-  ok('the last world is Teldrassil', worldsInfo[6].name === 'TELDRESSIL', worldsInfo[6].name);
+  ok('the seventh world is Teldrassil', worldsInfo[6].name === 'TELDRESSIL', worldsInfo[6].name);
   ok('the seventh world drinks the moon', worldsInfo[6].amb === 'petal', worldsInfo[6].amb);
+  ok('the last world is Lordaeron', worldsInfo[7].name === 'LORD AERON', worldsInfo[7].name);
 }
+console.log('la pozza di peste rode chi ci sta dentro');
+dbg.startRun('illidan', 'story');
+dbg.setWorld(7);
+step(2);
+const blight = dbg.arena();
+ok('the eighth arena is the blight court', blight.kind === 'blight', blight.kind);
+dbg.setPos(blight.fx, blight.fy);
+step(2);
+ok('the blight pool is detected', dbg.zones().blight === 1, JSON.stringify(dbg.zones()));
+dbg.P.hp = dbg.P.maxHp;
+const hpB0 = dbg.P.hp;
+step(30);
+ok('the blight pool eats the player', dbg.P.hp < hpB0, hpB0 + ' -> ' + dbg.P.hp);
+dbg.setPos(blight.fx, blight.fy);
+dbg.spawnAt('grunt', 10, 0);
+step(2);
+const grunt = dbg.enemies().filter((e) => e.art === 'grunt').pop();
+const ghp0 = grunt ? grunt.hp : -1;
+step(30);
+ok('the blight pool rots the enemies too', !!grunt && grunt.hp < ghp0, ghp0 + ' -> ' + (grunt && grunt.hp));
+dbg.setPos(blight.x0 + 60, blight.y0 + 60);
+step(4);
+ok('outside the blight nothing is applied', dbg.zones().blight === 0, JSON.stringify(dbg.zones()));
+
 console.log('il pozzo di luna cura chi resta dentro');
 dbg.startRun('illidan', 'story');
 dbg.setWorld(6);
@@ -135,7 +160,7 @@ dbg.setPos(moon.x0 + 60, moon.y0 + 60);
 step(4);
 ok('outside the moon well nothing is applied', dbg.zones().moon === 0, JSON.stringify(dbg.zones()));
 
-ok('story still ends after six worlds', /function storyWorlds\(\) \{ return Math\.min\(6/.test(
+ok('story still ends after seven worlds', /function storyWorlds\(\) \{ return Math\.min\(7/.test(
   require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nARENA OK');

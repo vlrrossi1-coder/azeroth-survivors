@@ -517,6 +517,46 @@
         '......KKDDK..KDDK.......',
         '........KKK..KKK........'
       ]
+    },
+    sylvanas: {
+      w: 24, h: 32, scale: 1.05,
+      pal: { K: '#0a0810', C: '#2e2144', c: '#1b1428', S: '#8d95ab', s: '#5c6377',
+        E: '#e01020', L: '#3b2a22', l: '#241812', B: '#d6cdb4', b: '#8b8268',
+        W: '#a07c50', G: '#cfd8e0' },
+      rows: [
+        '...........KK...........',
+        '.........KKCCKK.........',
+        '........KCCCCCCK........',
+        '...K...KCCCCCCCCK...K...',
+        '....K.KccccccccccK.K....',
+        '....KKCccccccccccCKSK...',
+        '.....KSCCccccccCCSSKW...',
+        '.....KCCCsSSSSsCCCK..W..',
+        '......KCCSESSESCCK.K.W..',
+        '......KCCSssssSCCK...W..',
+        '......KCCSSsSSSCCK.K..WW',
+        '......KCCSssssSCCK....WW',
+        '.......KCCCCCCCCK..K..WW',
+        '........KCCCCCCK....E.WW',
+        '......KKBCCCCCCBKKKK...W',
+        '......KbBCCCCCCBbK..K..K',
+        '......KCCCCCCCCCCK.KK..W',
+        '.......KCCCCCCCCK.....WW',
+        '.......KCCCCCCCCK..K..WW',
+        '........KCCCCCCK......WW',
+        '........KCCCCCCK...K..WW',
+        '........KLLBBLLK.....W..',
+        '......KKCCCCCCCCKK.K.W..',
+        '.....KCCCCCCCCCCCCK..W..',
+        '....KccccccccccccccKW...',
+        '.....KccccccccccccK.K...',
+        '......KKKCCKKCCKKK......',
+        '.........KK..KK.........',
+        '.........KK..KK.........',
+        '.........KK..KK.........',
+        '.........KlK.KlK........',
+        '.........KKK.KKK........'
+      ]
     }
   };
 
@@ -1850,7 +1890,8 @@
     khadgar: { shards: 180, boon: 'area', val: 0.04, lore: 'Il guardiano che apre porte dove non dovrebbe esistere spazio.', reward: '180 frammenti, +4% area' },
     velen: { shards: 220, boon: 'dmg', val: 0.02, lore: 'Vede ogni tua morte prima che accada. Le ha contate tutte.', reward: '220 frammenti, +2% danno permanente' },
     aman: { shards: 500, boon: 'hp', val: 12, lore: 'Il Padre del Pantheon. Il tempo e la sua mano destra.', reward: '500 frammenti, +12 vita massima' },
-    xavius: { shards: 240, boon: 'crit', val: 0.02, lore: 'Il primo satiro. Ti ha sognato mentre bruciavi Teldrassil.', reward: '240 frammenti, +2% critico permanente' }
+    xavius: { shards: 240, boon: 'crit', val: 0.02, lore: 'Il primo satiro. Ti ha sognato mentre bruciavi Teldrassil.', reward: '240 frammenti, +2% critico permanente' },
+    sylvanas: { shards: 260, boon: 'speed', val: 0.02, lore: 'E morta difendendo la sua citta. Nessuno le ha detto che era finita.', reward: '260 frammenti, +2% velocita' }
   };
 
   var BOSS_PHASE = {
@@ -1865,7 +1906,8 @@
     khadgar: ['', 'SOVRACCARICO ARCANO', 'IL GUARDIANO'],
     velen: ['', 'AUREOLA SACRA', 'MANIFESTAZIONE'],
     aman: ['', 'LA MANO DEL TEMPO', 'IL PANTHEON'],
-    xavius: ['', 'IL SOGNO CORROTTO', 'INCUBO ETERNO']
+    xavius: ['', 'IL SOGNO CORROTTO', 'INCUBO ETERNO'],
+    sylvanas: ['', 'LAMENTO DELLA BANSHEE', 'LA REGINA NERA']
   };
 
   var BOSS_ROSTER = {
@@ -1969,11 +2011,20 @@
         { kind: 'summon', cd: 10, type: 'imp', n: 3 }
       ],
       phase2: [{ kind: 'meteor', cd: 5.5, n: 6, r: 50, dmg: 26, col: '#7cf03a' },
-        { kind: 'fan', cd: 2.4, count: 16, dmg: 15, spd: 225, col: '#c8ff8a' }] }
+        { kind: 'fan', cd: 2.4, count: 16, dmg: 15, spd: 225, col: '#c8ff8a' }] },
+    sylvanas: { name: 'Sylvanas Windrunner', title: 'Regina Banshee', hp: 2600, spd: 92, dmg: 26, xp: 300,
+      art: 'sylvanas', col: '#a86ae0', r: 27,
+      attacks: [
+        { kind: 'aimed', cd: 2.3, count: 5, dmg: 17, spd: 320, col: '#c8a0ff' },
+        { kind: 'zone', cd: 6.5, r: 92, dmg: 11, life: 4.5, col: '#7a5ac0', follow: true },
+        { kind: 'summon', cd: 9, type: 'geist', n: 3 }
+      ],
+      phase2: [{ kind: 'aimed', cd: 1.5, count: 8, dmg: 15, spd: 340, col: '#e0c8ff' },
+        { kind: 'slow', cd: 6, dur: 3 }] }
   };
 
   var BOSS_ORDER = ['maiev', 'tyrande', 'malfurion', 'jaina', 'thrall', 'varian',
-    'uther', 'anduin', 'khadgar', 'velen', 'xavius'];
+    'uther', 'anduin', 'khadgar', 'velen', 'xavius', 'sylvanas'];
 
   var STAGES = [
     {
@@ -2011,6 +2062,12 @@
       propLight: '#437055', tile: '#2b4a37', tileDim: '#1b3024',
       accent: 'rgba(140,255,190,0.55)',
       pool: ['druid', 'sentinel', 'treant'], amb: 'petal'
+    },
+    {
+      name: 'LORD AERON', boss: 'REGINA BANSHEE', floor: '#2a2438', propDark: '#332b46',
+      propLight: '#4e4368', tile: '#382f4e', tileDim: '#241d33',
+      accent: 'rgba(190,150,255,0.55)',
+      pool: ['geist', 'priest', 'knight'], amb: 'miasma'
     }
   ];
   (function () {
@@ -2692,7 +2749,9 @@
     w5b: { bpm: 132, root: 79.6, scale: [0, 1, 4, 6, 9], bass: 'sawtooth', pad: 'sawtooth', lead: 'square',
       leadPat: [0, 2, 4, 1], drum: 1, tex: 'fel', drumVol: 0.085 },
     w6: { bpm: 88, root: 117.4, scale: [0, 2, 5, 7, 9], bass: 'triangle', pad: 'sine', lead: 'sine',
-      leadPat: [0, 3, 2, 4], drum: 0, tex: 'moon', drumVol: 0.03 }
+      leadPat: [0, 3, 2, 4], drum: 0, tex: 'moon', drumVol: 0.03 },
+    w7: { bpm: 78, root: 98.0, scale: [0, 2, 3, 7, 8], bass: 'sine', pad: 'triangle', lead: 'sine',
+      leadPat: [0, 4, 2, 1], drum: 0, tex: 'grave', drumVol: 0.02 }
   };
   var BOSS_THEME = {
     default: { shift: 0, pad: 'sawtooth', drum: 148, drumWave: 'square', bell: 0 },
@@ -2707,7 +2766,8 @@
     khadgar: { shift: 6, pad: 'triangle', drum: 136, drumWave: 'sine', bell: 1976 },
     velen: { shift: 8, pad: 'sine', drum: 116, drumWave: 'sine', bell: 2093 },
     aman: { shift: 10, pad: 'sawtooth', drum: 88, drumWave: 'triangle', bell: 2637 },
-    xavius: { shift: -5, pad: 'triangle', drum: 108, drumWave: 'sawtooth', bell: 1568 }
+    xavius: { shift: -5, pad: 'triangle', drum: 108, drumWave: 'sawtooth', bell: 1568 },
+    sylvanas: { shift: -4, pad: 'sine', drum: 120, drumWave: 'triangle', bell: 1174 }
   };
   var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0,
     champion: null, duck: 0, duckT: 0 };
@@ -2734,7 +2794,7 @@
 
   function musicStage(i) {
     var n = clamp(i | 0, 0, STAGES.length - 1);
-    musicSet(n >= 6 ? 'w6' : ('w' + clamp(n, 0, 4) + (n >= 5 ? 'b' : '')));
+    musicSet(n >= 7 ? 'w7' : (n >= 6 ? 'w6' : ('w' + clamp(n, 0, 4) + (n >= 5 ? 'b' : ''))));
   }
 
   function musicStop() {
@@ -3012,6 +3072,7 @@
     S.stage = 0;
     S.worldStart = 0;
     S.zoneBuff = 0; S.zoneSlow = 0; S.zoneBurn = 0; S.zoneCurse = 0; S.zoneMoon = 0;
+    S.zoneBlight = 0;
     escape = null;
     escapeTimer = 55;
     duel = null;
@@ -4072,7 +4133,9 @@
     { w: 1500, h: 1500, name: 'SALA DEL PANTHEON', feature: 'fel',
       prop: 'brazier', note: 'Il fuoco del Patheon brucia chi lo attraversa' },
     { w: 1420, h: 1580, name: 'RADURA DEL POZZO', feature: 'moon',
-      prop: 'reed', note: 'Il Pozzo di Luna cura chi resta dentro il cerchio' }
+      prop: 'reed', note: 'Il Pozzo di Luna cura chi resta dentro il cerchio' },
+    { w: 1300, h: 1620, name: 'CORTILE DEI LAMENTI', feature: 'blight',
+      prop: 'brazier', note: 'La peste rode tutti quelli che stanno nella pozza' }
   ];
 
   var arena = null;
@@ -4146,6 +4209,7 @@
     S.zoneSlow = 0;
     S.zoneBurn = 0;
     S.zoneMoon = 0;
+    S.zoneBlight = 0;
     if (!inside) { return; }
     if (f.kind === 'totem') {
       S.zoneBuff = 1;
@@ -4167,6 +4231,19 @@
       S.zoneMoon = 1;
       P.hp = Math.min(P.maxHp, P.hp + 2.0 * dt);
       if (P.cdAll > 0) { P.cdAll = Math.max(0, P.cdAll - 1.1 * dt); }
+    } else if (f.kind === 'blight') {
+      S.zoneBlight = 1;
+      if (P.invuln <= 0) {
+        P.hp -= 2.4 * dt;
+        if (P.hp <= 0) { P.hp = 0; endRun(false); return; }
+      }
+      for (var bi = 0; bi < enemies.length; bi++) {
+        var be = enemies[bi];
+        if (be.dead) { continue; }
+        if (len2(be.x - f.x, be.y - f.y) < f.r * f.r) {
+          damageEnemy(be, be.maxHp * 0.09 * dt + 1.5 * dt, f.x, f.y, 'nature');
+        }
+      }
     }
   }
 
@@ -5013,7 +5090,8 @@
     void: { col: '#e2d2ff', hot: '#ffffff', spd: -20, sway: 12, alpha: 0.88, shape: 'mote' },
     spore: { col: '#b6ffe4', hot: '#f2fffb', spd: -14, sway: 18, alpha: 0.80, shape: 'spore' },
     ash: { col: '#e0d2c2', hot: '#ffab6a', spd: 56, sway: 28, alpha: 0.62, shape: 'ash' },
-    petal: { col: '#edd6ff', hot: '#ffffff', spd: 34, sway: 44, alpha: 0.80, shape: 'petal' }
+    petal: { col: '#edd6ff', hot: '#ffffff', spd: 34, sway: 44, alpha: 0.80, shape: 'petal' },
+    miasma: { col: '#b8e07a', hot: '#f0ffd0', spd: -11, sway: 26, alpha: 0.55, shape: 'fog' }
   };
   var ambParts = [];
   var ambKind = '';
@@ -5104,6 +5182,16 @@
         g2.fillRect(x, y, sz * 2, sz);
         g2.fillRect(x + sw * sz, y + sz, sz, sz);
         g2.globalAlpha = a * 0.42;
+        g2.fillRect(x + sz, y - sz, sz, sz);
+      } else if (conf.shape === 'fog') {
+        g2.globalAlpha = a * 0.14;
+        g2.fillRect(x - sz * 3, y - sz * 2, sz * 7, sz * 5);
+        g2.globalAlpha = a * 0.30;
+        g2.fillRect(x - sz * 2, y - sz, sz * 5, sz * 3);
+        g2.globalAlpha = a * 0.85;
+        g2.fillStyle = p.hot ? conf.hot : conf.col;
+        g2.fillRect(x, y, sz * 2, sz);
+        g2.globalAlpha = a * 0.55;
         g2.fillRect(x + sz, y - sz, sz, sz);
       } else if (conf.shape === 'spore') {
         g2.globalAlpha = a * 0.10;
@@ -5325,7 +5413,7 @@
     return STAGES[clamp(world, 0, STAGES.length - 1)].name;
   }
 
-  function storyWorlds() { return Math.min(6, STAGES.length); }
+  function storyWorlds() { return Math.min(7, STAGES.length); }
 
   function enterNextWorld() {
     var next = S.stage + 1;
@@ -6621,7 +6709,7 @@
 
   var ZONE_COL = {
     totem: '#ffb347', fel: '#7ceb3a', ice: '#9fe8ff', curse: '#b58bff', marsh: '#78e6d2',
-    moon: '#bfe9ff'
+    moon: '#bfe9ff', blight: '#a8e04a'
   };
 
   var ROOM_KIND = {
@@ -7281,7 +7369,8 @@
     var pulse = 0.5 + 0.5 * Math.sin(S.t * 2.6);
     var live = (f.kind === 'totem' && S.zoneBuff) || (f.kind === 'fel' && S.zoneBurn) ||
       (f.kind === 'ice' && S.zoneSlow) || (f.kind === 'curse' && S.zoneCurse) ||
-      (f.kind === 'marsh' && S.zoneSlow) || (f.kind === 'moon' && S.zoneMoon);
+      (f.kind === 'marsh' && S.zoneSlow) || (f.kind === 'moon' && S.zoneMoon) ||
+      (f.kind === 'blight' && S.zoneBlight);
     g2.globalAlpha = 0.12 + pulse * 0.1 + (live ? 0.12 : 0);
     g2.fillStyle = col;
     g2.beginPath(); g2.arc(x, y, f.r, 0, TAU); g2.fill();
@@ -7357,6 +7446,35 @@
       g2.fillRect(mx0 + 2, my0 + 14, 8, 3);
       g2.fillRect(mx0 + 4, my0 + 19, 4, 2);
       g2.globalAlpha = 1;
+    } else if (f.kind === 'blight') {
+      var br = f.r * 0.84;
+      g2.globalAlpha = 0.5;
+      g2.fillStyle = '#3d5416';
+      g2.beginPath(); g2.arc(x, y, br, 0, TAU); g2.fill();
+      g2.globalAlpha = 0.80;
+      g2.fillStyle = '#7ea832';
+      g2.beginPath(); g2.arc(x, y, br * 0.72, 0, TAU); g2.fill();
+      g2.globalAlpha = 1;
+      for (var bi2 = 0; bi2 < 11; bi2++) {
+        var ba2 = (bi2 / 11) * TAU + S.t * 0.5 + Math.sin(S.t + bi2) * 0.3;
+        var bd2 = br * (0.18 + 0.62 * ((bi2 * 37) % 11) / 11);
+        var bx2 = x + Math.cos(ba2) * bd2;
+        var by2 = y + Math.sin(ba2) * bd2;
+        var bs2 = 2 + ((bi2 * 13) % 3);
+        g2.globalAlpha = 0.45 + 0.4 * Math.sin(S.t * 2.6 + bi2);
+        g2.fillStyle = bi2 % 3 === 0 ? '#d8ff8a' : '#a8e04a';
+        g2.fillRect(bx2 - bs2 / 2, by2 - bs2 / 2, bs2, bs2);
+      }
+      g2.globalAlpha = 1;
+      for (var bv = 0; bv < 4; bv++) {
+        var vb = (S.t * 0.7 + bv * 0.25) % 1;
+        g2.globalAlpha = (1 - vb) * 0.45;
+        g2.fillStyle = '#d8ff8a';
+        g2.fillRect(x - 14 + bv * 9, y - vb * 34, 3, 3);
+      }
+      g2.globalAlpha = 1;
+      g2.fillStyle = 'rgba(20,32,8,0.55)';
+      g2.beginPath(); g2.arc(x, y, br * 0.22, 0, TAU); g2.fill();
     }
   }
 
@@ -9415,9 +9533,10 @@
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
 
+  var CHAMP_FRAME = { aman: 384, xavius: 128, sylvanas: 128 };
   var CHAMP_ANIM = { cols: 4, fps: 2.6, frame: (function () {
     var f = {};
-    for (var id in BOSS_ROSTER) { f[id] = id === 'aman' ? 384 : 192; }
+    for (var id in BOSS_ROSTER) { f[id] = CHAMP_FRAME[id] || 192; }
     return f;
   })() };
   var champAnimImg = {}, champAnimReady = {};
@@ -9490,7 +9609,8 @@
     imp: 'assets/enemies/imp.png',
     geist: 'assets/enemies/geist.png',
     bogbeast: 'assets/enemies/bogbeast.png',
-    xavius: 'assets/enemies/xavius.png'
+    xavius: 'assets/enemies/xavius.png',
+    sylvanas: 'assets/enemies/sylvanas.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
@@ -11954,7 +12074,8 @@
       inEscapeDanger: function () { return !!escape && escapeDanger(P.x, P.y); },
       zones: function () {
         return { buff: S.zoneBuff || 0, slow: S.zoneSlow || 0, burn: S.zoneBurn || 0,
-          curse: S.zoneCurse || 0, moon: S.zoneMoon || 0, pacts: S.curse || 0 };
+          curse: S.zoneCurse || 0, moon: S.zoneMoon || 0,
+          blight: S.zoneBlight || 0, pacts: S.curse || 0 };
       },
       levelInfo: function () {
         return { lvl: P.lvl, max: MAX_LEVEL, ascend: P.ascend || 0, xp: P.xp,

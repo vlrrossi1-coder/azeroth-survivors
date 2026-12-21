@@ -99,12 +99,12 @@ dbg.startRun('illidan', 'story');
 step(4);
 ok('a sealed gate refuses entry', dbg.enterPortal() === false, JSON.stringify(dbg.portal()));
 
-console.log('seven worlds shipped, six in the campaign');
+console.log('eight worlds shipped, seven in the campaign');
 dbg.startRun('illidan', 'story');
 dbg.P.maxHp = 1e9;
 dbg.P.hp = 1e9;
-ok('seven worlds are built', dbg.worlds() === 7, String(dbg.worlds()));
-dbg.setWorld(5);
+ok('eight worlds are built', dbg.worlds() === 8, String(dbg.worlds()));
+dbg.setWorld(6);
 step(2);
 untilChampion(20);
 dbg.killChampion();

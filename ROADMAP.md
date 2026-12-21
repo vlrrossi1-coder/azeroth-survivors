@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W32 — Ottavo mondo Lordaeron (FATTO in v86: Sylvanas, pozza di peste, miasma)
+- Campagna a otto mondi costruiti, sette giocabili; Sylvanas con arco, faretra e seconda fase in banshee.
+- Arena con pozza di peste che rode te e i nemici; nebbia verdastra come aria del mondo.
+
 ### W31 — Attacchi dei campioni (FATTO in v85: dodici strisce a quattro fotogrammi)
 - Ogni campione piega, carica, affonda e torna: la posa cambia quando lancia un attacco, non solo il respiro.
 - Aura a cornici nel colore del campione, timer condiviso con gli attacchi dei nemici comuni.

@@ -792,3 +792,12 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Aura a cornici, non sfocatura**: tre anelli di dilatazione sulla sagoma nel colore del campione (viola per Maiev, oro per Uther, verde Fel per Xavius...). Una sfocatura avrebbe bande visibili e cinquanta kilobyte di PNG in piu; le cornici costano poco e sembrano disegnate a mano.
 - **Un solo innesco**: `fireBossAttack` alza il timer `e.atk`, il disegno sceglie la striscia d'attacco finche il timer e vivo e poi torna al respiro. I nemici comuni usavano gia lo stesso meccanismo da v48, quindi il codice e lo stesso ramo.
 - **Peso**: 551 KB per dodici strisce, in precache. Aman, a 384 px per fotogramma, e l unico sopra i 120 KB.
+
+## W32 — Ottavo mondo: Lordaeron e la Regina Banshee (v86)
+
+- **Sylvanas Windrunner**, forgiata a 128 px (`tools/forge/sylvanas.py`): cappa e cappuccio lilla strappati, faccia di morta con due braci rosse al posto degli occhi, orecchie elfiche fuori dal cappuccio, faretra di frecce con punte rosse sulla spalla, arco ricurvo osseo tenuto basso. Striscia di respiro e striscia d'attacco generate come per gli altri.
+- **Ritratto del codex a 24x32** disegnato a mano, con arco a mezzaluna e freccia incoccata.
+- **LORD AERON** come ottavo mondo: pietra viola, trio geist/sacerdote/cavaliere, tema `w7` (78 bpm, modo frigio, senza batteria) e tema del campione dedicato.
+- **CORTILE DEI LAMENTI**: la pozza di peste rode chiunque ci stia dentro — 2,4 PV al secondo a te, il 9 per cento della vita al secondo ai nemici. Bolli verdi, spore che salgono, cerchio scuro al centro: si capisce che e veleno prima di entrarci.
+- **Miasma** come aria del mondo: banchi di nebbia verdastra che scorrono bassi, disegnati a strati larghi invece che a puntini.
+- **Bug trovato e chiuso**: lo sprite di Xavius era disegnato in unita 128 su una tela da 192, quindi il corpo restava sospeso nei due terzi alti con una fascia vuota prima dell ombra. Ora e a 128 nativo come Sylvanas, e un nuovo test (`no champion floats above its shadow`, con un lettore PNG vero) impedisce che ricapiti.
