@@ -100,5 +100,20 @@ ok('five distinct zone types', new Set(kinds).size === 5, kinds.join(' | '));
 console.log('the arena never breaks the loop');
 ok('no frame errors', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
+console.log('il sesto mondo esiste e ha la sua faccia');
+ok('six worlds ship', dbg.worlds() === 6, String(dbg.worlds()));
+const worldsInfo = dbg.worldInfo ? dbg.worldInfo() : null;
+if (worldsInfo) {
+  ok('every world has a name and a pool', worldsInfo.every((w) => w.name && w.pool.length >= 3),
+    JSON.stringify(worldsInfo.map((w) => w.name)));
+  ok('the last world is Antorus', worldsInfo[5].name === 'ANTORUS', worldsInfo[5].name);
+  const sigs = worldsInfo.map((w) => w.pool.join('+'));
+  ok('no two worlds share the same trio', new Set(sigs).size === sigs.length, sigs.join(' | '));
+}
+ok('the sixth world has its own arena', /SALA DEL PANTHEON/.test(require('fs')
+  .readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
+ok('story still ends after five worlds', /function storyWorlds\(\) \{ return Math\.min\(5/.test(
+  require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nARENA OK');
 process.exit(fails ? 1 : 0);

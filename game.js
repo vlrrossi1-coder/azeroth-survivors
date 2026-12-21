@@ -1781,27 +1781,32 @@
     {
       name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#3b2a1e', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: '#4b3626',
       tileDim: '#33251a', accent: 'rgba(255,170,80,0.55)',
-      pool: ['footman', 'footman', 'rifleman']
+      pool: ['footman', 'rifleman', 'grunt']
     },
     {
       name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#22321b', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: '#2f4523',
       tileDim: '#1e2e17', accent: 'rgba(124,235,58,0.55)',
-      pool: ['grunt', 'sentinel', 'huntress', 'knight']
+      pool: ['huntress', 'sentinel', 'elemental']
     },
     {
       name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#22303f', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: '#2f4152',
       tileDim: '#1f2c3a', accent: 'rgba(160,220,255,0.55)',
-      pool: ['huntress', 'elemental', 'kirintor', 'treant']
+      pool: ['kirintor', 'elemental', 'treant']
     },
     {
       name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#271c33', 'propDark': '#332347', 'propLight': '#4a3266', tile: '#362646',
       tileDim: '#241a30', accent: 'rgba(190,130,255,0.55)',
-      pool: ['knight', 'paladin', 'elemental', 'kirintor', 'treant']
+      pool: ['knight', 'paladin', 'priest']
     },
     {
       name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#172d33', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: '#22424a',
       tileDim: '#142b31', accent: 'rgba(120,230,210,0.55)',
-      pool: ['druid', 'kirintor', 'priest', 'paladin', 'elemental']
+      pool: ['druid', 'priest', 'huntress']
+    },
+    {
+      name: 'ANTORUS', boss: 'IL PANTHEON', floor: '#2a1a1a', 'propDark': '#3a2020', 'propLight': '#6a3028',
+      tile: '#3c1f1c', tileDim: '#25120f', accent: 'rgba(255,120,90,0.55)',
+      pool: ['paladin', 'treant', 'elemental']
     }
   ];
   (function () {
@@ -2472,7 +2477,9 @@
     w3: { bpm: 96, root: 92.5, scale: [0, 2, 5, 7, 9], bass: 'square', pad: 'triangle', lead: 'triangle',
       leadPat: [0, 2, 1, 4], drum: 1, tex: 'chant', drumVol: 0.05 },
     w4: { bpm: 124, root: 103.8, scale: [0, 3, 6, 7, 10], bass: 'sawtooth', pad: 'triangle', lead: 'square',
-      leadPat: [0, 4, 3, 1], drum: 1, tex: 'marsh', drumVol: 0.05 }
+      leadPat: [0, 4, 3, 1], drum: 1, tex: 'marsh', drumVol: 0.05 },
+    w5b: { bpm: 132, root: 79.6, scale: [0, 1, 4, 6, 9], bass: 'sawtooth', pad: 'sawtooth', lead: 'square',
+      leadPat: [0, 2, 4, 1], drum: 1, tex: 'fel', drumVol: 0.085 }
   };
   var BOSS_THEME = {
     default: { shift: 0, pad: 'sawtooth', drum: 148, drumWave: 'square', bell: 0 },
@@ -2511,7 +2518,7 @@
     MUSIC.next = 0;
   }
 
-  function musicStage(i) { musicSet('w' + clamp(i | 0, 0, 4)); }
+  function musicStage(i) { musicSet('w' + clamp(i | 0, 0, 4) + (i >= 5 ? 'b' : '')); }
 
   function musicStop() {
     MUSIC.id = null;
@@ -3684,7 +3691,9 @@
     { w: 1320, h: 1520, name: 'SALA DEL TEMPIO', feature: 'curse',
       prop: 'brazier', note: 'Il cerchio maledetto potenzia i nemici' },
     { w: 1400, h: 1600, name: 'PALUDE ALLAGATA', feature: 'marsh',
-      prop: 'reed', note: 'L acqua bassa cura ma rallenta' }
+      prop: 'reed', note: 'L acqua bassa cura ma rallenta' },
+    { w: 1500, h: 1500, name: 'SALA DEL PANTHEON', feature: 'fel',
+      prop: 'brazier', note: 'Il fuoco del Patheon brucia chi lo attraversa' }
   ];
 
   var arena = null;
@@ -4453,9 +4462,12 @@
     return STAGES[clamp(world, 0, STAGES.length - 1)].name;
   }
 
+  function storyWorlds() { return Math.min(5, STAGES.length); }
+
   function enterNextWorld() {
     var next = S.stage + 1;
-    if (next >= STAGES.length) { endRun(true); return; }
+    var limit = S.runMode === 'endless' ? STAGES.length : storyWorlds();
+    if (next >= limit) { endRun(true); return; }
     S.stage = next;
     S.worldStart = S.t;
     S.nextBossAt = S.t + BOSS_DELAY;
@@ -10810,6 +10822,11 @@
         return out;
       },
       worlds: function () { return STAGES.length; },
+      worldInfo: function () {
+        return STAGES.map(function (st) {
+          return { name: st.name, pool: st.pool.slice(), accent: st.accent };
+        });
+      },
       championAlive: function () { return !!S.championAlive; },
       xpCurve: function () {
         var out = [];

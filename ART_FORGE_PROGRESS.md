@@ -730,3 +730,8 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Audio**: limiter sul bus principale (compressore, se il browser lo offre), **ducking** della musica su level-up (0.5) e su campione abbattuto (0.62) che si rialza da solo.
 - **Tema boss per campione**: ogni campione sposta la tonalita e cambia tamburo e campana (Jaina fredda, Thrall tribale, Uther corale, Aman'Thul grave).
 - **Colori per daltonici**: interruttore nel menu di pausa che sposta elite e indicatori dal giallo al blu, con preferenza salvata.
+
+## W24 — Sesto mondo e trii per mondo (v78)
+
+- **ANTORUS**: nuovo mondo oltre il Dark Portal (arena SALA DEL PANTHEON, fuoco Fel che brucia chi lo attraversa, tema musicale suo piu veloce e grave). La Storia resta di cinque mondi, l Endless ruota su tutti e sei.
+- **Ogni mondo ha la sua faccia**: i pool non sono piu quasi identici. Durotar porta fanti e orchi, Fel Outland cacciatrici ed elementali, Corona di Ghiaccio maghi, treant e gelo, Tempio Nero cavalieri, paladini e sacerdoti, Zangarmarsh druidi e huntress, Antorus paladini, treant ed elementali.
