@@ -18,6 +18,7 @@ const cards = h.ids['cards'];
 
 function step(n) {
   for (let i = 0; i < n; i++) {
+    if (dbg.S.immortal) { dbg.P.maxHp = 1e9; dbg.P.hp = 1e9; }
     h.step(FRAME);
     if (dbg.S.mode === 'levelup' && cards && cards.children && cards.children.length) {
       cards.children[0].click();
@@ -27,8 +28,13 @@ function step(n) {
 
 function untilChampion(maxSeconds) {
   let guard = 0;
-  while (!dbg.championAlive() && guard < 60 * maxSeconds) { step(1); guard++; }
-  return dbg.championAlive();
+  let seen = false;
+  while (guard < 60 * maxSeconds) {
+    step(1);
+    guard++;
+    if (dbg.championAlive()) { seen = true; break; }
+  }
+  return seen;
 }
 
 console.log('a story run opens with a sealed gate');
@@ -51,6 +57,7 @@ ok('the gate only wakes when a champion actually dies',
 
 console.log('a champion arrives and the gate answers its death');
 dbg.startRun('illidan', 'story');
+dbg.S.immortal = true;
 dbg.P.maxHp = 1e9;
 dbg.P.hp = 1e9;
 ok('a champion shows up in the first world', untilChampion(140) === true,

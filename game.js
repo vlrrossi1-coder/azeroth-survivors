@@ -1620,7 +1620,8 @@
         size: geo.h, w: geo.w, h: geo.h, gvy: geo.gvy, drag: geo.drag
       });
     }
-    if (parts.length > 420) { parts.splice(0, parts.length - 420); }
+    var partCap = enemies.length > 150 ? 220 : 420;
+    if (parts.length > partCap) { parts.splice(0, parts.length - partCap); }
   }
 
   var ENEMIES = {
@@ -2764,8 +2765,10 @@
   }
 
   function addDamageNumber(x, y, val, crit) {
+    if (enemies.length > 140 && !crit) { return; }
     dmgNumbers.push({ x: x + rand(-5, 5), y: y - 6, val: val, life: crit ? 0.95 : 0.7, vy: crit ? -62 : -48, crit: !!crit });
-    if (dmgNumbers.length > 60) { dmgNumbers.shift(); }
+    var numCap = enemies.length > 120 ? 26 : 60;
+    if (dmgNumbers.length > numCap) { dmgNumbers.shift(); }
   }
 
   function drawTelegraphs() {
@@ -4679,7 +4682,7 @@
     }
     if (S.stageBanner > 0) { S.stageBanner -= dt; }
     if (S.tutorial > 0) { S.tutorial -= dt; }
-    if (S.flash > 0) { S.flash -= dt * 2.4; if (S.flash < 0) { S.flash = 0; } }
+    if (S.flash > 0) { S.flash -= dt * 3.6; if (S.flash < 0) { S.flash = 0; } }
     if (S.zoomT > 0) { S.zoomT -= dt; }
     if (S.levelSurge > 0) { S.levelSurge -= dt; }
     if (S.ascendFlash > 0) { S.ascendFlash -= dt; }
@@ -5261,7 +5264,7 @@
     var pad = 40;
     escape = {
       dir: dir,
-      speed: 92 + S.stage * 7,
+      speed: 88 + S.stage * 6,
       pos: 0,
       age: 0,
       hits: 0,
@@ -5274,9 +5277,10 @@
     if (dir === 2) { escape.pos = arena.y0 + pad; }
     if (dir === 3) { escape.pos = arena.y1 - pad; }
     escape.startPos = escape.pos;
-    S.announce = { text: 'FUGGI', sub: 'IL MURO DI FEL AVANZA', col: '#7ceb3a', t: 2.6, max: 2.6 };
+    S.announce = { text: 'LUCE AVANZANTE', sub: 'CORRI VERSO LA SALVEZZA', col: '#ffe066',
+      t: 2.6, max: 2.6 };
     S.flash = Math.max(S.flash, 0.28);
-    S.flashCol = '#7ceb3a';
+    S.flashCol = '#ffe066';
     if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
     return escape;
   }
@@ -5310,8 +5314,8 @@
     if (escapeDanger(P.x, P.y)) {
       escape.hits += dt;
       if (P.invuln <= 0) {
-        P.hp -= 16 * dt;
-        if (Math.random() < 0.25) { addParticle(P.x, P.y, '#7ceb3a', 120, 2); }
+        P.hp -= 34 * dt;
+        if (Math.random() < 0.3) { addParticle(P.x, P.y, '#ffe89a', 130, 2); }
         if (P.hp <= 0) { P.hp = 0; endRun(false); return; }
       }
     }
@@ -5322,7 +5326,7 @@
       } else {
         fxp = arena.x0 + Math.random() * arena.w;
       }
-      addParticle(fxp, fyp, Math.random() < 0.5 ? '#7ceb3a' : '#c8ff8a', 70, 1);
+      addParticle(fxp, fyp, Math.random() < 0.5 ? '#ffe066' : '#fff6d0', 80, 1);
     }
     var done = (escape.dir === 0 && escape.pos > arena.x1) ||
       (escape.dir === 1 && escape.pos < arena.x0) ||
@@ -5330,7 +5334,7 @@
       (escape.dir === 3 && escape.pos < arena.y0);
     if (!done) { return; }
     var clean = escape.hits < 0.6;
-    var gain = Math.round((clean ? 55 : 25) * metaMods().greed);
+    var gain = Math.round((clean ? 70 : 30) * metaMods().greed);
     meta.shards += gain;
     saveMeta();
     if (clean) { addXp(Math.max(10, Math.round(P.xpNext * 0.25))); }
@@ -5607,7 +5611,7 @@
       x0 = sx; x1 = sx + band * dir;
       y0 = 0; y1 = H;
       var g3 = g2.createLinearGradient(x0, 0, x1, 0);
-      g3.addColorStop(0, 'rgba(124,235,58,0.85)');
+      g3.addColorStop(0, 'rgba(255,224,102,0.9)');
       g3.addColorStop(1, 'rgba(60,20,0,0)');
       g2.fillStyle = g3;
       g2.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0) + 40, H);
@@ -5618,7 +5622,7 @@
       var diry = escape.dir === 2 ? 1 : -1;
       y0 = sy; y1 = sy + band * diry;
       var g4 = g2.createLinearGradient(0, y0, 0, y1);
-      g4.addColorStop(0, 'rgba(124,235,58,0.85)');
+      g4.addColorStop(0, 'rgba(255,224,102,0.9)');
       g4.addColorStop(1, 'rgba(60,20,0,0)');
       g2.fillStyle = g4;
       g2.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0) + 40);
@@ -5627,11 +5631,38 @@
     }
     var pulse = 0.5 + 0.5 * Math.sin(S.t * 8);
     g2.globalAlpha = 0.25 + pulse * 0.25;
-    g2.fillStyle = '#7ceb3a';
+    g2.fillStyle = '#ffe066';
     if (escape.dir === 0 || escape.dir === 1) {
       g2.fillRect(Math.min(x0, x1) - 6, 0, Math.abs(x1 - x0) + 52, H);
     } else {
       g2.fillRect(0, Math.min(y0, y1) - 6, W, Math.abs(y1 - y0) + 52);
+    }
+    g2.globalAlpha = 1;
+    var flow = (S.t * 90) % 70;
+    g2.globalAlpha = 0.55;
+    g2.fillStyle = '#fff6d0';
+    if (escape.dir === 0 || escape.dir === 1) {
+      var cxp = escape.pos - cam.x + (escape.dir === 0 ? 46 : -46);
+      for (var cvy = -30 + flow; cvy < H + 30; cvy += 70) {
+        var cd = escape.dir === 0 ? -1 : 1;
+        g2.beginPath();
+        g2.moveTo(cxp + cd * 16, cvy);
+        g2.lineTo(cxp - cd * 6, cvy - 13);
+        g2.lineTo(cxp - cd * 6, cvy + 13);
+        g2.closePath();
+        g2.fill();
+      }
+    } else {
+      var cyp = escape.pos - cam.y + (escape.dir === 2 ? 46 : -46);
+      for (var cvx = -30 + flow; cvx < W + 30; cvx += 70) {
+        var cd2 = escape.dir === 2 ? -1 : 1;
+        g2.beginPath();
+        g2.moveTo(cvx, cyp + cd2 * 16);
+        g2.lineTo(cvx - 13, cyp - cd2 * 6);
+        g2.lineTo(cvx + 13, cyp - cd2 * 6);
+        g2.closePath();
+        g2.fill();
+      }
     }
     g2.globalAlpha = 1;
   }
@@ -6216,13 +6247,13 @@
 
     if (escape) {
       var arrow = escape.dir === 0 ? '>' : (escape.dir === 1 ? '<' : (escape.dir === 2 ? 'v' : '^'));
-      var warn = 'FUGGI ' + arrow;
+      var warn = 'CORRI ' + arrow;
       g2.globalAlpha = 0.6 + 0.4 * Math.sin(S.t * 8);
       var ww = textW(warn, 2) + 10;
       hudFrame(Math.round(AW / 2 - ww / 2), Math.round(AH * 0.13), ww, 15,
-        'rgba(10,20,6,0.78)', 'rgba(124,235,58,0.45)');
+        'rgba(24,20,6,0.78)', 'rgba(255,224,102,0.45)');
       pxText(warn, Math.round(AW / 2 - textW(warn, 2) / 2), Math.round(AH * 0.13) + 4,
-        '#c8ff8a', 2);
+        '#fff2b8', 2);
       g2.globalAlpha = 1;
     }
 
@@ -6255,10 +6286,11 @@
     hudFrame(2, iy - 2, stripW, ico + 6, 'rgba(6,9,16,0.62)', 'rgba(90,120,170,0.22)');
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
-      var wic = iconCanvas(wp.evo ? 'evo_' + wp.id : wp.id);
-      g2.fillStyle = wp.evo ? 'rgba(255,215,107,0.30)' : 'rgba(120,150,200,0.28)';
+      var wGold = wp.evo || wp.lvl >= WEAPONS[wp.id].max;
+      var wic = iconCanvas(wGold ? 'evo_' + wp.id : wp.id);
+      g2.fillStyle = wGold ? 'rgba(255,215,107,0.30)' : 'rgba(120,150,200,0.28)';
       g2.fillRect(ix - 1, iy - 1, ico + 2, ico + 2);
-      g2.fillStyle = wp.evo ? 'rgba(40,28,8,0.9)' : 'rgba(8,12,20,0.86)';
+      g2.fillStyle = wGold ? 'rgba(40,28,8,0.9)' : 'rgba(8,12,20,0.86)';
       g2.fillRect(ix, iy, ico, ico);
       if (wic) { g2.drawImage(wic, ix, iy, ico, ico); }
       var wcd = WEAPONS[wp.id] ? clamp(1 - (wp.cd || 0) / Math.max(0.01, WEAPONS[wp.id].cd / (P.haste || 1)), 0, 1) : 1;
@@ -6271,7 +6303,7 @@
       g2.fillStyle = 'rgba(0,0,0,0.7)';
       g2.fillRect(ix, iy + ico + 1, ico, 2);
       for (var pip = 0; pip < Math.min(6, wp.lvl); pip++) {
-        g2.fillStyle = wp.evo ? '#ffd76b' : '#7fe8ff';
+        g2.fillStyle = wGold ? '#ffd76b' : '#7fe8ff';
         g2.fillRect(ix + pip * 2, iy + ico + 1, 1, 2);
       }
       ix += ico + gap;
@@ -6373,7 +6405,8 @@
       var w = P.weapons[i];
       var meta = WEAPONS[w.id];
       $pauseBuild.appendChild(pauseRow(w.evo ? 'evo_' + w.id : w.id,
-        meta.name + (w.evo ? ' · EVOLUTA' : ''), meta.desc, Math.min(w.lvl, meta.max), meta.max));
+        meta.name + (w.evo ? ' · EVOLUTA' : (w.lvl >= meta.max ? ' · MAX' : '')), meta.desc,
+        Math.min(w.lvl, meta.max), meta.max));
     }
     if (Object.keys(P.pass).length) {
       var head2 = document.createElement('div');
@@ -6914,7 +6947,7 @@
       g2.globalAlpha = 1;
     }
     if (S.flash > 0.01) {
-      g2.globalAlpha = Math.min(0.55, S.flash);
+      g2.globalAlpha = Math.min(0.26, S.flash * 0.6);
       g2.fillStyle = S.flashCol;
       g2.fillRect(0, 0, AW, AH);
       g2.globalAlpha = 1;
@@ -7133,13 +7166,14 @@
         var body = document.createElement('span');
         body.className = 'card-body';
         var tag = isBoon ? ('GRADO ' + opt.lvl)
-          : (opt.kind === 'evo' ? 'MAX' : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl));
+          : (opt.kind === 'evo' ? ('EVO · Liv. ' + opt.lvl)
+            : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl));
         body.innerHTML =
           '<b>' + meta.name + '</b>' +
           '<em>' + (isBoon ? 'ASCENSIONE' : (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO'))) +
             ' &middot; ' + tag + '</em>' +
           '<span>' + meta.desc + '</span>';
-        if (isBoon && (meta.ascendSeen || 0) >= 4) {
+        if (isBoon) {
           var row = document.createElement('span');
           row.className = 'card-auto';
           var box = document.createElement('input');
@@ -7164,7 +7198,7 @@
       })(opts[i]);
     }
     showEl($levelup);
-    S.flash = 0.3;
+    S.flash = 0.14;
     S.flashCol = '#ffffff';
     S.hitstop = 0.07;
     sfx.level();
@@ -8985,7 +9019,7 @@
   function hubTrophySpot(i, total) {
     var span = Math.min(520, 90 * total);
     var t = total <= 1 ? 0.5 : i / (total - 1);
-    return { x: -span / 2 + span * t, y: 168 };
+    return { x: -span / 2 + span * t, y: HUB.y - 210 };
   }
 
   function drawHubTrophies() {
@@ -8994,7 +9028,8 @@
     var total = won.length;
     for (var i = 0; i < total; i++) {
       var spot = hubTrophySpot(i, total);
-      var x = spot.x, y = spot.y;
+      var x = spot.x - HUB.cx, y = spot.y - HUB.cy;
+      if (x < -120 || y < -140 || x > W + 120 || y > H + 120) { continue; }
       g2.fillStyle = 'rgba(0,0,0,0.40)';
       g2.fillRect(x - 22, y + 16, 44, 8);
       g2.fillStyle = '#2b2f3d';
