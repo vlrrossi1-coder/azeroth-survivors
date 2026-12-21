@@ -127,7 +127,11 @@ def frostmourne(a, cx):
     a.poly(offset_poly(pts, [w for w in widths]), PLATE_L, base=0.64, light=(-0.75, -0.85))
     a.poly(offset_poly(pts, [w * 0.52 for w in widths]), PLATE, base=0.42, light=(-0.75, -0.85))
     a.line([(cx, 118), (cx + 0.4, 90)], 2.4, ICE[5])
-    a.line([(cx - 4.6, 116), (cx - 2.4, 94)], 1.0, ICE[2])
+    a.line([(cx - 5.0, 117), (cx - 2.6, 93)], 1.4, ICE_HOT[1])
+    a.line([(cx + 5.0, 114), (cx + 2.8, 95)], 1.2, PLATE_L[6])
+    for ry in (112, 106, 100, 94):
+        a.ellipse((cx + 0.6, ry), 1.2, 1.0, ICE_HOT[2], base=0.96)
+    a.line([(cx - 1.2, 119), (cx - 1.2, 90)], 0.7, ICE[7])
     for s_ in (-1, 1):
         for by, bl in ((108, 7), (98, 6), (90, 5)):
             a.poly([(cx + 5.0 * s_, by), (cx + (5.0 + bl) * s_, by - 5), (cx + 4.6 * s_, by - 2)],
