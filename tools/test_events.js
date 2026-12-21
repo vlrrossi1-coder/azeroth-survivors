@@ -17,10 +17,11 @@ const dbg = h.dbg;
 
 console.log('four kinds of event exist');
 const table = dbg.eventTable();
-ok('the table lists five events', table.length === 5, String(table.length));
+ok('the table lists eight events', table.length === 8, String(table.length));
 const ids = table.map((e) => e.id);
-ok('they are altar, merchant, wave, storm and forge',
-  ['altar', 'merchant', 'wave', 'storm', 'forge'].every((id) => ids.indexOf(id) >= 0), ids.join(','));
+ok('they are altar, merchant, wave, storm, forge, elite, ruin and pact',
+  ['altar', 'merchant', 'wave', 'storm', 'forge', 'elite', 'ruin', 'pact']
+    .every((id) => ids.indexOf(id) >= 0), ids.join(','));
 ok('each one lasts long enough to be noticed', table.every((e) => e.life >= 3),
   table.map((e) => e.id + ':' + e.life).join(','));
 
@@ -154,6 +155,33 @@ ok('the forge announced the upgrade', (() => {
   const a = dbg.eventAnnounce();
   return !!a && /POTENZIATA/.test(a.text);
 })(), JSON.stringify(dbg.eventAnnounce()));
+
+console.log('the elite pack brings tough foes');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+const beforePack = dbg.counts().enemies;
+dbg.triggerEvent('elite');
+ok('the pack spawned', dbg.counts().enemies >= beforePack + 3,
+  beforePack + ' -> ' + dbg.counts().enemies);
+
+console.log('the ruin is a trap field with loot');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+const hazardsBefore = dbg.hazards().length;
+dbg.triggerEvent('ruin');
+ok('traps appeared', dbg.hazards().length >= hazardsBefore + 1,
+  hazardsBefore + ' -> ' + dbg.hazards().length);
+ok('the ruin is signposted', !!dbg.eventMarker(), JSON.stringify(dbg.eventMarker()));
+
+console.log('the pact pays and curses');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 8; i++) { h.step(FRAME); }
+const shardsPact = dbg.meta.shards;
+dbg.triggerEvent('pact');
+dbg.moveToEvent();
+for (let i = 0; i < 6; i++) { h.step(FRAME); }
+ok('the pact paid', dbg.meta.shards > shardsPact, shardsPact + ' -> ' + dbg.meta.shards);
+ok('the run is cursed', dbg.zones().pacts >= 1, JSON.stringify(dbg.zones()));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nEVENTS OK');
 process.exit(fails ? 1 : 0);
