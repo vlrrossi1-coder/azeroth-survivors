@@ -2659,6 +2659,8 @@
     S.stage = 0;
     S.worldStart = 0;
     S.zoneBuff = 0; S.zoneSlow = 0; S.zoneBurn = 0; S.zoneCurse = 0;
+    escape = null;
+    escapeTimer = 55;
     useArena(0);
     S.championAlive = false;
     S.warp = null;
@@ -4639,6 +4641,7 @@
     updateWorldEventHud(dt);
     updateGems(dt);
     updateArenaFeatures(dt);
+    updateEscape(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -5010,6 +5013,137 @@
   var ZONE_COL = {
     totem: '#ffb347', fel: '#7ceb3a', ice: '#9fe8ff', curse: '#b58bff', marsh: '#78e6d2'
   };
+
+  var escape = null;
+  var escapeTimer = 55;
+
+  function startEscape(forceDir) {
+    if (!arena || escape) { return null; }
+    var dir = forceDir === undefined ? Math.floor(Math.random() * 4) : (forceDir | 0);
+    dir = clamp(dir, 0, 3);
+    var pad = 40;
+    escape = {
+      dir: dir,
+      speed: 92 + S.stage * 7,
+      pos: 0,
+      age: 0,
+      hits: 0,
+      startX: 0,
+      w: arena.w,
+      h: arena.h
+    };
+    if (dir === 0) { escape.pos = arena.x0 + pad; }
+    if (dir === 1) { escape.pos = arena.x1 - pad; }
+    if (dir === 2) { escape.pos = arena.y0 + pad; }
+    if (dir === 3) { escape.pos = arena.y1 - pad; }
+    escape.startPos = escape.pos;
+    S.announce = { text: 'FUGGI', sub: 'IL MURO DI FEL AVANZA', col: '#7ceb3a', t: 2.6, max: 2.6 };
+    S.flash = Math.max(S.flash, 0.28);
+    S.flashCol = '#7ceb3a';
+    if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
+    return escape;
+  }
+
+  function escapeDanger(px, py) {
+    if (!escape) { return false; }
+    var reach = 26;
+    if (escape.dir === 0) { return px < escape.pos + reach; }
+    if (escape.dir === 1) { return px > escape.pos - reach; }
+    if (escape.dir === 2) { return py < escape.pos + reach; }
+    return py > escape.pos - reach;
+  }
+
+  function updateEscape(dt) {
+    if (!arena) { return; }
+    if (!escape) {
+      escapeTimer -= dt;
+      if (escapeTimer <= 0 && S.mode === 'play' && !S.championAlive &&
+        (!portal || portal.state === 'dormant')) {
+        escapeTimer = 95;
+        startEscape();
+      }
+      return;
+    }
+    escape.age += dt;
+    var step = escape.speed * dt;
+    if (escape.dir === 0) { escape.pos += step; }
+    else if (escape.dir === 1) { escape.pos -= step; }
+    else if (escape.dir === 2) { escape.pos += step; }
+    else { escape.pos -= step; }
+    if (escapeDanger(P.x, P.y)) {
+      escape.hits += dt;
+      if (P.invuln <= 0) {
+        P.hp -= 16 * dt;
+        if (Math.random() < 0.25) { addParticle(P.x, P.y, '#7ceb3a', 120, 2); }
+        if (P.hp <= 0) { P.hp = 0; endRun(false); return; }
+      }
+    }
+    if (Math.random() < 0.7) {
+      var fxp = escape.pos, fyp = 0;
+      if (escape.dir === 0 || escape.dir === 1) {
+        fyp = arena.y0 + Math.random() * arena.h;
+      } else {
+        fxp = arena.x0 + Math.random() * arena.w;
+      }
+      addParticle(fxp, fyp, Math.random() < 0.5 ? '#7ceb3a' : '#c8ff8a', 70, 1);
+    }
+    var done = (escape.dir === 0 && escape.pos > arena.x1) ||
+      (escape.dir === 1 && escape.pos < arena.x0) ||
+      (escape.dir === 2 && escape.pos > arena.y1) ||
+      (escape.dir === 3 && escape.pos < arena.y0);
+    if (!done) { return; }
+    var clean = escape.hits < 0.6;
+    var gain = Math.round((clean ? 55 : 25) * metaMods().greed);
+    meta.shards += gain;
+    saveMeta();
+    if (clean) { addXp(Math.max(10, Math.round(P.xpNext * 0.25))); }
+    S.announce = { text: clean ? 'FUGGITA PULITA' : 'FUGGITA', sub: '+' + gain + ' FRAMMENTI',
+      col: clean ? '#ffe066' : '#9fd6ff', t: 2.4, max: 2.4 };
+    popText(P.x, P.y - 24, '+' + gain, '#ffd76b');
+    rings.push({ x: P.x, y: P.y, r: 8, grow: 300, maxR: 140, dmg: 0, hit: [],
+      col: clean ? '#ffe066' : '#9fd6ff' });
+    escape = null;
+    escapeTimer = 95;
+  }
+
+  function drawEscape() {
+    if (!escape) { return; }
+    var band = 26;
+    var x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    if (escape.dir === 0 || escape.dir === 1) {
+      var sx = escape.pos - cam.x;
+      var dir = escape.dir === 0 ? 1 : -1;
+      x0 = sx; x1 = sx + band * dir;
+      y0 = 0; y1 = H;
+      var g3 = g2.createLinearGradient(x0, 0, x1, 0);
+      g3.addColorStop(0, 'rgba(124,235,58,0.85)');
+      g3.addColorStop(1, 'rgba(60,20,0,0)');
+      g2.fillStyle = g3;
+      g2.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0) + 40, H);
+      g2.fillStyle = '#e8ffc0';
+      g2.fillRect(sx - 1, 0, 2, H);
+    } else {
+      var sy = escape.pos - cam.y;
+      var diry = escape.dir === 2 ? 1 : -1;
+      y0 = sy; y1 = sy + band * diry;
+      var g4 = g2.createLinearGradient(0, y0, 0, y1);
+      g4.addColorStop(0, 'rgba(124,235,58,0.85)');
+      g4.addColorStop(1, 'rgba(60,20,0,0)');
+      g2.fillStyle = g4;
+      g2.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0) + 40);
+      g2.fillStyle = '#e8ffc0';
+      g2.fillRect(0, sy - 1, W, 2);
+    }
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 8);
+    g2.globalAlpha = 0.25 + pulse * 0.25;
+    g2.fillStyle = '#7ceb3a';
+    if (escape.dir === 0 || escape.dir === 1) {
+      g2.fillRect(Math.min(x0, x1) - 6, 0, Math.abs(x1 - x0) + 52, H);
+    } else {
+      g2.fillRect(0, Math.min(y0, y1) - 6, W, Math.abs(y1 - y0) + 52);
+    }
+    g2.globalAlpha = 1;
+  }
 
   function drawArenaVoid() {
     if (!arena) { return; }
@@ -5563,6 +5697,18 @@
       g2.globalAlpha = 1;
     }
 
+    if (escape) {
+      var arrow = escape.dir === 0 ? '>' : (escape.dir === 1 ? '<' : (escape.dir === 2 ? 'v' : '^'));
+      var warn = 'FUGGI ' + arrow;
+      g2.globalAlpha = 0.6 + 0.4 * Math.sin(S.t * 8);
+      var ww = textW(warn, 2) + 10;
+      hudFrame(Math.round(AW / 2 - ww / 2), Math.round(AH * 0.13), ww, 15,
+        'rgba(10,20,6,0.78)', 'rgba(124,235,58,0.45)');
+      pxText(warn, Math.round(AW / 2 - textW(warn, 2) / 2), Math.round(AH * 0.13) + 4,
+        '#c8ff8a', 2);
+      g2.globalAlpha = 1;
+    }
+
     if (portal) {
       var hxr = (portal.x - cam.x) / ART;
       var hyr = (portal.y - cam.y) / ART - (PORTAL_H / 2) / ART - 9;
@@ -5958,6 +6104,7 @@
     drawArenaProps();
     drawArenaFeature();
     drawArenaWalls();
+    drawEscape();
 
     var i, p;
 
@@ -9107,6 +9254,13 @@
       },
       setPos: function (x, y) { P.x = x; P.y = y; return { x: P.x, y: P.y }; },
       playerPos: function () { return { x: P.x, y: P.y }; },
+      escape: function () {
+        if (!escape) { return null; }
+        return { dir: escape.dir, pos: escape.pos, speed: escape.speed,
+          age: escape.age, hits: escape.hits };
+      },
+      triggerEscape: function (dir) { escapeTimer = 0; return !!startEscape(dir); },
+      inEscapeDanger: function () { return !!escape && escapeDanger(P.x, P.y); },
       zones: function () {
         return { buff: S.zoneBuff || 0, slow: S.zoneSlow || 0, burn: S.zoneBurn || 0,
           curse: S.zoneCurse || 0 };
