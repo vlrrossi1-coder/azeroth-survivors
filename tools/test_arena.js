@@ -1,0 +1,96 @@
+'use strict';
+
+// The worlds are arenas, not endless floors: each one has walls, its own props and
+// one special zone that changes how you fight inside it.
+
+const { bootGame } = require('./harness');
+
+const FRAME = 1000 / 60;
+let fails = 0;
+function ok(name, cond, extra) {
+  if (cond) { console.log('  ok   ' + name); }
+  else { fails++; console.log('  FAIL ' + name + (extra !== undefined ? ' -> ' + extra : '')); }
+}
+
+const h = bootGame({ width: 390, height: 780, dpr: 1, search: '?debug' });
+const dbg = h.dbg;
+const cards = h.ids['cards'];
+
+function step(n) {
+  for (let i = 0; i < n; i++) {
+    h.step(FRAME);
+    if (dbg.S.mode === 'levelup' && cards && cards.children && cards.children.length) {
+      cards.children[0].click();
+    }
+  }
+}
+
+dbg.startRun('illidan', 'story');
+step(6);
+
+console.log('every world is a bounded arena');
+const a = dbg.arena();
+ok('the arena is published', !!a, JSON.stringify(a));
+ok('it has a name', typeof a.name === 'string' && a.name.length > 3, a.name);
+ok('it is a closed box', a.x1 > a.x0 && a.y1 > a.y0, JSON.stringify([a.x0, a.x1, a.y0, a.y1]));
+ok('it is bigger than the viewport', a.w > 390 && a.h > 780, a.w + 'x' + a.h);
+ok('it carries props', a.props >= 12, String(a.props));
+ok('it has one special zone', typeof a.kind === 'string' && a.kind.length > 2, a.kind);
+
+console.log('the walls hold');
+dbg.setPos(99999, 99999);
+step(3);
+const far = dbg.playerPos();
+ok('the player cannot leave the right or bottom wall',
+  far.x <= a.x1 && far.y <= a.y1, JSON.stringify(far));
+dbg.setPos(-99999, -99999);
+step(3);
+const near = dbg.playerPos();
+ok('the player cannot leave the left or top wall',
+  near.x >= a.x0 && near.y >= a.y0, JSON.stringify(near));
+ok('the camera stays inside the arena', (() => {
+  const c = dbg.arena().cam;
+  return c.x >= a.x0 - 1 && c.x <= a.x1 - 390 + 1 && c.y >= a.y0 - 1 && c.y <= a.y1 - 780 + 1;
+})(), JSON.stringify(dbg.arena().cam));
+
+console.log('enemies stay on the floor too');
+step(60 * 6);
+const outside = (() => {
+  const list = dbg.enemyList ? dbg.enemyList() : null;
+  if (!list) { return 0; }
+  return list.filter((e) => e.x < a.x0 - 40 || e.x > a.x1 + 40 ||
+    e.y < a.y0 - 40 || e.y > a.y1 + 40).length;
+})();
+ok('no enemy wanders into the void', outside === 0, String(outside));
+
+console.log('the special zone changes the fight');
+const zone = { x: dbg.arena().fx, y: dbg.arena().fy };
+dbg.setPos(zone.x, zone.y);
+step(4);
+const inside = dbg.zones();
+ok('standing in the totem is detected', inside.buff === 1, JSON.stringify(inside));
+ok('inside the totem the player is empowered', dbg.S.zoneBuff === 1, String(dbg.S.zoneBuff));
+dbg.setPos(a.x0 + 60, a.y0 + 60);
+step(4);
+ok('outside the zone nothing is applied', dbg.zones().buff === 0, JSON.stringify(dbg.zones()));
+
+console.log('each world brings its own arena');
+dbg.startRun('illidan', 'story');
+step(4);
+const names = [];
+const kinds = [];
+for (let w = 0; w < 5; w++) {
+  dbg.setWorld(w);
+  step(2);
+  const aw = dbg.arena();
+  names.push(aw.name);
+  kinds.push(aw.kind);
+}
+ok('five distinct arena names', new Set(names).size === 5, names.join(' | '));
+ok('five distinct zone types', new Set(kinds).size === 5, kinds.join(' | '));
+
+console.log('the arena never breaks the loop');
+ok('no frame errors', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
+
+console.log(fails ? '\n' + fails + ' FAILURES' : '\nARENA OK');
+process.exit(fails ? 1 : 0);

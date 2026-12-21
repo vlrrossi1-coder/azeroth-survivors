@@ -557,6 +557,22 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
   bagliore sui bordi dello schermo per mezzo secondo.
 - **Ascensione**: onda viola, 14 raggi viola e bianchi, aura persistente sul personaggio.
 
+## v61 - Le arene (W14a)
+
+- **Cinque arene delimitate**, una per mondo, con nome, paletta e props propri:
+  ACCAMPAMENTO ORCHI (1240x1560), FAGLIA FEL (1360x1440), PIATTAFORMA DI GHIACCIO (1200x1680),
+  SALA DEL TEMPIO (1320x1520), PALUDE ALLAGATA (1400x1600).
+- **Mura vere**: oltre il bordo si vede il vuoto, la fascia delle mura ha paletti ogni 120 unita e
+  il giocatore non esce (clamp a 26 unita dal bordo). La camera resta dentro l'arena, quindi il
+  bordo e sempre leggibile.
+- **Props generati con seed** (22 per arena): spuntoni, cristalli fel, pilastri di ghiaccio, bracieri,
+  canne di palude. Ombra a terra per ognuno, nessuna collisione: sono lettura dello spazio.
+- **Una zona speciale per mondo** che cambia il combattimento: totem rituale (+18% danno e cura
+  lenta), faglia fel (brucia chi ci sta dentro), ghiaccio vivo (rallenta al 66%), cerchio maledetto
+  (marca i nemici potenziati), acqua bassa (cura ma rallenta).
+- Eventi, portale e trappole vengono ora generati **dentro** l'arena, non oltre le mura.
+- Nuovo `tools/test_arena.js`: 17 asserzioni su limiti, camera, props, zona, cinque arene distinte.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

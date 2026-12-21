@@ -33,7 +33,7 @@ Il portale non e un menu: e un oggetto nello spazio che si accende quando il cam
   reliquia garantita), `Rovina` (zona piena di trappole e loot alto), `Patto` (cursa la run per teschi).
   Sono eventi dentro il mondo, con lo stesso sistema di annuncio e indicatore gia in produzione.
 
-### W14 — Arene disegnate a mano dentro i mondi
+### W14 — Arene disegnate a mano dentro i mondi (FATTO in v61 il sistema, restano i set piece)
 Fine dello scorrimento infinito: ogni nodo e un'**arena delimitata** con camera che segue dentro i bordi,
 spawn dalle soglie. Tre arene per mondo, 15 totali, ognuna con un'idea meccanica propria.
 
