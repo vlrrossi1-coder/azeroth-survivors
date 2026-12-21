@@ -775,3 +775,12 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Effetti veri nel gioco**: danno nemico, numero di nemici per ondata, velocita, vita, gemme che svaniscono, cure dimezzate, elite in piu, ricariche piu lente, vita di partenza ridotta, tiratori piu rapidi, sanguinamento ogni 45 s, campioni piu grossi.
 - **La sfida del giorno ignora i patti**, cosi resta uguale per tutti; Storia, Endless e Assedio li accettano.
 - Tabellone nel Portale con icone, regola e stato per ogni patto, e preferenze salvate nel profilo.
+
+## W30 — Settimo mondo: Teldrassil e il Signore dell'Incubo (v84)
+
+- **Xavius**, il primo satiro, forgiato a 192 px con la stessa pipeline degli altri campioni (`tools/forge/xavius.py`): zampe caprine digitigrade con zoccoli fessi, manto di pelliccia, teschio cornuto, fuoco Fel nelle orbite, due lame maledette tenute basse. Foglio di respiro `xavius_anim.png` (768x192) generato con `tools/forge/champ_anim.py`.
+- **Ritratto nel codex** disegnato a mano a 24x32 (`BOSS_ART.xavius`), non un rimpicciolimento del PNG: corna ossee a due archi, occhi Fel, gonnellino scarlatto, zoccoli neri.
+- **Teldrassil** come settimo mondo: pavimento di muschio, trio druido/sentinella/treant, tema musicale `w6` (lire, 88 bpm, senza batteria) e tema del campione dedicato.
+- **RADURA DEL POZZO**, la sua arena: una pozza di luna che cura chi ci resta dentro (2 PV al secondo) e accorcia le ricariche dell'11 per cento, con croce di luce, sette scintille orbitanti e una luna crescente che galleggia sopra il cerchio.
+- **Petalo di notte** come aria del mondo: petali lilla che scendono ondeggiando, due strati, stessa fisica del vento degli altri mondi.
+- **Campagna**: la storia arriva a Teldrassil dopo Antorus, e il Portale si apre solo quando Xavius cade. La sfida del giorno ed Endless ruotano su sette mondi.

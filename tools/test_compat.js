@@ -124,5 +124,14 @@ ok('the calm mode thins the storm rain', /var drops = S\.lowFx \? 12 : 26;/.test
 ok('shake and effects stay switchable by hand',
   /SCOSSA: SPENTA/.test(src) && /EFFETTI: RIDOTTI/.test(src));
 
+console.log('il testo si puo ingrandire');
+const htmlSrc = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+ok('the page ships a large text mode', /body\.ui-large \.sec\{/.test(htmlSrc)
+  && /body\.ui-large \.tile b\{/.test(htmlSrc));
+ok('the switch exists in the pause sheet', /TESTO: GRANDE/.test(src));
+ok('the choice is stored', /azeroth\.bigtext/.test(src));
+ok('the engine restores it on boot', /if \(S\.bigText\) \{ setBigText\(true\); \}/.test(src));
+ok('the large mode only touches text, not the canvas', !/ui-large[^{]*canvas/.test(htmlSrc));
+
 console.log(fails === 0 ? '\nCOMPATIBILITY OK' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);

@@ -96,7 +96,7 @@ ok('Corona di Ferro drops a chest', sawChest, String(dbg.gems().length));
 
 run(19);
 dbg.acquireRelic('r_pozzo');
-dbg.spawnWave(16, 'grunt');
+dbg.spawnWave(48, 'grunt');
 for (let i = 0; i < 6; i++) { h.step(FRAME); }
 for (const e of dbg.enemies()) { dbg.hurtEnemy(e, 9999); }
 for (let i = 0; i < 4; i++) { h.step(FRAME); }

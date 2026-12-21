@@ -135,7 +135,7 @@ ok('the hub still renders with forged tiles', dbg.frameStats().errors === 0,
 console.log('every champion breathes from its own sheet');
 const champAnim = dbg.champAnimArt();
 const champIds = Object.keys(champAnim);
-ok('all eleven champions have an idle sheet slot', champIds.length === 11, String(champIds.length));
+ok('all twelve champions have an idle sheet slot', champIds.length === 12, String(champIds.length));
 let missingSheet = null, wrongSize = null, plainPng = null;
 for (const id of champIds) {
   const slot = champAnim[id];
