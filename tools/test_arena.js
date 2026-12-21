@@ -74,6 +74,14 @@ dbg.setPos(a.x0 + 60, a.y0 + 60);
 step(4);
 ok('outside the zone nothing is applied', dbg.zones().buff === 0, JSON.stringify(dbg.zones()));
 
+console.log('the arena introduces itself');
+dbg.startRun('illidan', 'story');
+step(2);
+const brief = dbg.eventAnnounce();
+ok('entering an arena shows its name', !!brief && brief.text === dbg.arena().name,
+  JSON.stringify(brief));
+ok('and explains its special zone', !!brief && brief.sub.length > 8, brief && brief.sub);
+
 console.log('each world brings its own arena');
 dbg.startRun('illidan', 'story');
 step(4);
