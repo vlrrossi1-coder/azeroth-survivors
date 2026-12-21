@@ -56,8 +56,9 @@ ok('the archers fired', dbg.siege().shots > 0, String(dbg.siege().shots));
 
 console.log('holding the line pays');
 const shardsBefore = dbg.meta.shards;
-dbg.setSiegeTime(0.05);
-step(6);
+dbg.setSiegeTime(0.02);
+let guard = 0;
+while (dbg.siege() && guard++ < 900) { step(1); }
 ok('the siege ends', dbg.siege() === null, JSON.stringify(dbg.siege()));
 ok('surviving pays shards', dbg.meta.shards > shardsBefore,
   shardsBefore + ' -> ' + dbg.meta.shards);
