@@ -97,8 +97,8 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 ### W19 — Modalita
 - **Boss Rush** dal Crocevia: catena di campioni, niente orde, un errore e finita.
 - **Daily Run**: seed deterministico, stringa condivisibile, classifica locale.
-- **Patto del Traditore**: cursare la run per teschi (equivalente Hades Heat): 12 modificatori
-  combinabili, moltiplicatore ricompense dichiarato prima di partire.
+- **Patto del Traditore** (FATTO in v83): 12 modificatori combinabili, moltiplicatore ricompense
+  dichiarato prima di partire.
 
 ### W20 — Mobile, performance, accessibilita (FATTO: v76 text/shake/flash, v80 meteo, v82 poca luce)
 - Object pooling, partizionamento spaziale, budget particelle adattivo, tetto entita per fascia di device.

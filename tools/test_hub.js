@@ -256,5 +256,37 @@ ok('no green sneaks into garrosh skin', !skinHexes.some((h) => {
   return g > r;
 }), skinHexes.join(','));
 
+console.log('the pact board in the portal');
+dbg.openStation('gate');
+h.step(1000 / 60);
+(function () {
+  const rows = [];
+  const secs = [];
+  (function scan(n) {
+    if (!n || !n.children) { return; }
+    for (const c of n.children) {
+      const cls = String(c.className || '');
+      if (cls.indexOf('pact-row') >= 0) { rows.push(c); }
+      if (cls === 'sec' && /PATTO DEL TRADITORE/.test(c.textContent || '')) {
+        secs.push(c.textContent);
+      }
+      scan(c);
+    }
+  })(h.ids['st-body']);
+  ok('the portal lists twelve pacts', rows.length === 12, String(rows.length));
+  ok('the portal declares the reward multiplier', secs.length === 1 && /x\d/.test(secs[0]),
+    secs.join('|'));
+  const before = dbg.pactWeight();
+  rows[5].click();
+  h.step(1000 / 60);
+  ok('tapping a pact activates it', dbg.pactWeight() === before + rows.length * 0 + 1 ||
+    dbg.pactWeight() > before, before + ' -> ' + dbg.pactWeight());
+  rows[5].click();
+  h.step(1000 / 60);
+  ok('tapping it again clears it', dbg.pactWeight() === before, String(dbg.pactWeight()));
+})();
+dbg.closeStation();
+h.step(1000 / 60);
+
 console.log(fails === 0 ? '\nALL HUB TESTS PASSED' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
