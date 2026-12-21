@@ -2671,6 +2671,7 @@
     duelTimer = 140;
     siege = null;
     siegeTimer = 190;
+    roomFx = null;
     useArena(0);
     S.championAlive = false;
     S.warp = null;
@@ -2994,6 +2995,7 @@
       S.bossKill = { id: e.champion, name: e.name, title: e.title, art: e.art, col: e.col,
         t: 3.1, max: 3.1, shards: reward, fresh: fresh, boon: lore.reward || '', wins: rec.wins };
       sfx.trophy();
+      roomFx = null;
       if (S.runMode === 'story') {
         S.championAlive = false;
         openWorldPortal(e.x, e.y);
@@ -3246,6 +3248,7 @@
       e.tele = 0.9;
       rings.push({ x: e.x, y: e.y, r: 8, grow: 250, maxR: 160, dmg: 0, hit: [], col: def.col });
       rings.push({ x: e.x, y: e.y, r: 4, grow: 170, maxR: 120, dmg: 0, hit: [], col: '#ffe066', thin: true });
+      if (newPhase === 2) { roomEffect(e.champion); }
       addParticle(e.x, e.y, def.col, 260, 26);
       addParticle(e.x, e.y, '#ffe066', 180, 12);
       for (var k = 0; k < 12; k++) {
@@ -4085,6 +4088,7 @@
     cam.y = -H / 2;
     S.spawnCd = 1.4;
     S.nextBossAt = S.t + BOSS_DELAY;
+    roomFx = null;
     useArena(next);
     briefArena();
     musicStage(next);
@@ -4308,6 +4312,7 @@
     if (P.slowT > 0) { pspd *= 0.55; }
     if (P.rootT > 0) { pspd *= 0.15; }
     if (S.zoneSlow) { pspd *= 0.66; }
+    if (roomFx && roomFx.kind === 'freeze' && inRoomPatch(P.x, P.y)) { pspd *= 0.72; }
     P.x += mx * pspd * dt;
     P.y += my * pspd * dt;
     if (arena) {
@@ -4466,6 +4471,11 @@
       p.y += p.vy * dt;
       p.life -= dt;
       if (p.life <= 0 || len2(p.x - P.x, p.y - P.y) > 900 * 900) { eproj.splice(i, 1); continue; }
+      if (columnAt(p.x, p.y)) {
+        addParticle(p.x, p.y, '#d8c8a8', 90, 3);
+        eproj.splice(i, 1);
+        continue;
+      }
       var r2 = p.r + P.r;
       if (len2(P.x - p.x, P.y - p.y) <= r2 * r2) {
         _dbg.shot++;
@@ -4655,6 +4665,7 @@
     updateEscape(dt);
     updateDuel(dt);
     updateSiege(dt);
+    updateRoomFx(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -5026,6 +5037,152 @@
   var ZONE_COL = {
     totem: '#ffb347', fel: '#7ceb3a', ice: '#9fe8ff', curse: '#b58bff', marsh: '#78e6d2'
   };
+
+  var ROOM_KIND = {
+    jaina: 'freeze', thrall: 'columns', maiev: 'dark', malfurion: 'roots',
+    tyrande: 'light', varian: 'columns', velen: 'light', anduin: 'light'
+  };
+  var roomFx = null;
+
+  function roomEffect(champion) {
+    var kind = ROOM_KIND[champion] || 'quake';
+    var fx = { kind: kind, champion: champion, t: 45, max: 45, patches: [], columns: [] };
+    if (kind === 'freeze') {
+      for (var i = 0; i < 4; i++) {
+        var a = (i / 4) * TAU + 0.6;
+        var spot = clampToArena(P.x + Math.cos(a) * 230, P.y + Math.sin(a) * 230, 120);
+        fx.patches.push({ x: spot.x, y: spot.y, r: 96 });
+      }
+    } else if (kind === 'columns') {
+      for (var c = 0; c < 4; c++) {
+        var ca = (c / 4) * TAU + 0.9;
+        var cspot = clampToArena(P.x + Math.cos(ca) * 200, P.y + Math.sin(ca) * 200, 110);
+        fx.columns.push({ x: cspot.x, y: cspot.y, r: 30 });
+      }
+    }
+    roomFx = fx;
+    S.roomFlash = { kind: kind, t: 1.6, max: 1.6 };
+    S.announce = { text: 'LA STANZA CAMBIA', sub: kind === 'freeze' ? 'IL GHIACCIO TI RALLENTA' :
+      (kind === 'columns' ? 'LE COLONNE FANNO DA RIPARO' :
+        (kind === 'dark' ? 'LA LUCE SI SPEGNE' : 'IL SUOLO TREMA')),
+      col: kind === 'freeze' ? '#9fe8ff' : (kind === 'columns' ? '#d8c8a8' :
+        (kind === 'dark' ? '#8a7ab0' : '#ffb347')), t: 2.6, max: 2.6 };
+    rings.push({ x: P.x, y: P.y, r: 20, grow: 420, maxR: 320, dmg: 0, hit: [], col: '#ffffff', thin: true });
+    return fx;
+  }
+
+  function inRoomPatch(px, py) {
+    if (!roomFx || !roomFx.patches.length) { return false; }
+    for (var i = 0; i < roomFx.patches.length; i++) {
+      var p2 = roomFx.patches[i];
+      var dx = px - p2.x, dy = py - p2.y;
+      if (dx * dx + dy * dy < p2.r * p2.r) { return true; }
+    }
+    return false;
+  }
+
+  function columnAt(px, py) {
+    if (!roomFx || !roomFx.columns.length) { return null; }
+    for (var i = 0; i < roomFx.columns.length; i++) {
+      var c2 = roomFx.columns[i];
+      var dx = px - c2.x, dy = py - c2.y;
+      if (dx * dx + dy * dy < (c2.r + 6) * (c2.r + 6)) { return c2; }
+    }
+    return null;
+  }
+
+  function updateRoomFx(dt) {
+    if (!roomFx) { return; }
+    roomFx.t -= dt;
+    if (roomFx.t <= 0) { roomFx = null; }
+  }
+
+  function drawRoomFxGround() {
+    if (!roomFx) { return; }
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 3);
+    if (roomFx.kind === 'freeze') {
+      for (var i = 0; i < roomFx.patches.length; i++) {
+        var p2 = roomFx.patches[i];
+        var x = p2.x - cam.x, y = p2.y - cam.y;
+        if (x < -p2.r * 2 || y < -p2.r * 2 || x > W + p2.r * 2 || y > H + p2.r * 2) { continue; }
+        g2.globalAlpha = 0.22 + pulse * 0.08;
+        g2.fillStyle = '#9fe8ff';
+        g2.beginPath(); g2.arc(x, y, p2.r, 0, TAU); g2.fill();
+        g2.globalAlpha = 0.6;
+        g2.strokeStyle = '#dff4ff';
+        g2.lineWidth = 2;
+        g2.beginPath(); g2.arc(x, y, p2.r, 0, TAU); g2.stroke();
+        g2.lineWidth = 1;
+        for (var k = 0; k < 5; k++) {
+          var ka = (k / 5) * TAU + S.t * 0.2;
+          g2.beginPath();
+          g2.moveTo(x, y);
+          g2.lineTo(x + Math.cos(ka) * p2.r * 0.92, y + Math.sin(ka) * p2.r * 0.92);
+          g2.stroke();
+        }
+        g2.globalAlpha = 1;
+      }
+    } else if (roomFx.kind === 'columns') {
+      for (var c = 0; c < roomFx.columns.length; c++) {
+        var col = roomFx.columns[c];
+        var cx = col.x - cam.x, cy = col.y - cam.y;
+        if (cx < -80 || cy < -140 || cx > W + 80 || cy > H + 80) { continue; }
+        g2.fillStyle = 'rgba(0,0,0,0.4)';
+        g2.fillRect(cx - 26, cy + 10, 52, 8);
+        g2.fillStyle = '#4a4438';
+        g2.fillRect(cx - col.r + 6, cy - 90, (col.r - 6) * 2, 100);
+        g2.fillStyle = '#6b6350';
+        g2.fillRect(cx - col.r, cy - 96, col.r * 2, 12);
+        g2.fillStyle = 'rgba(255,240,200,0.35)';
+        g2.fillRect(cx - 6, cy - 84, 4, 60);
+      }
+    } else if (roomFx.kind === 'roots') {
+      g2.globalAlpha = 0.4;
+      g2.strokeStyle = '#7cc948';
+      g2.lineWidth = 3;
+      for (var r = 0; r < 6; r++) {
+        var ra = (r / 6) * TAU + S.t * 0.15;
+        g2.beginPath();
+        g2.moveTo(P.x - cam.x, P.y - cam.y);
+        g2.quadraticCurveTo(P.x - cam.x + Math.cos(ra) * 60, P.y - cam.y + Math.sin(ra) * 60,
+          P.x - cam.x + Math.cos(ra) * 120, P.y - cam.y + Math.sin(ra) * 120);
+        g2.stroke();
+      }
+      g2.globalAlpha = 1;
+      g2.lineWidth = 1;
+    } else if (roomFx.kind === 'light') {
+      g2.globalAlpha = 0.16 + pulse * 0.06;
+      g2.fillStyle = '#ffe89a';
+      g2.fillRect(0, 0, W, H);
+      g2.globalAlpha = 1;
+    }
+  }
+
+  function drawRoomFxOver() {
+    if (!roomFx) { return; }
+    if (roomFx.kind === 'dark') {
+      var x = P.x - cam.x, y = P.y - cam.y;
+      var rad = 190 + Math.sin(S.t * 2) * 8;
+      g2.globalAlpha = 0.88;
+      g2.fillStyle = '#05040a';
+      g2.beginPath();
+      g2.rect(0, 0, W, H);
+      g2.arc(x, y, rad, 0, TAU, true);
+      g2.fill();
+      g2.globalAlpha = 0.35;
+      var g5 = g2.createRadialGradient(x, y, rad * 0.5, x, y, rad);
+      g5.addColorStop(0, 'rgba(0,0,0,0)');
+      g5.addColorStop(1, 'rgba(0,0,0,0.9)');
+      g2.fillStyle = g5;
+      g2.beginPath(); g2.arc(x, y, rad, 0, TAU); g2.fill();
+      g2.globalAlpha = 1;
+    } else if (roomFx.kind === 'quake') {
+      g2.globalAlpha = 0.10 + Math.abs(Math.sin(S.t * 9)) * 0.08;
+      g2.fillStyle = '#ffb347';
+      g2.fillRect(0, 0, W, H);
+      g2.globalAlpha = 1;
+    }
+  }
 
   var escape = null;
   var escapeTimer = 55;
@@ -6397,6 +6554,7 @@
     drawArenaProps();
     drawArenaFeature();
     drawArenaWalls();
+    drawRoomFxGround();
     drawEscape();
     drawDuel();
     drawSiege();
@@ -6694,6 +6852,7 @@
       g2.fillRect(0, 0, AW, AH);
       g2.globalAlpha = 1;
     }
+    drawRoomFxOver();
     drawNumbers();
     drawStormSky();
     drawEventMarker();
@@ -9549,6 +9708,23 @@
       },
       setPos: function (x, y) { P.x = x; P.y = y; return { x: P.x, y: P.y }; },
       playerPos: function () { return { x: P.x, y: P.y }; },
+      setChampionHp: function (frac) {
+        for (var i = 0; i < enemies.length; i++) {
+          if (enemies[i].boss && !enemies[i].dead) {
+            enemies[i].hp = enemies[i].maxHp * clamp(frac, 0, 1);
+            return true;
+          }
+        }
+        return false;
+      },
+      roomFx: function () {
+        if (!roomFx) { return null; }
+        return { kind: roomFx.kind, champion: roomFx.champion, t: roomFx.t,
+          patches: roomFx.patches.length, columns: roomFx.columns.length };
+      },
+      roomEffectFor: function (id) { var f = roomEffect(id); return f.kind; },
+      clearRoomFx: function () { roomFx = null; return true; },
+      inRoomPatch: function () { return inRoomPatch(P.x, P.y); },
       siege: function () {
         if (!siege) { return null; }
         return { t: siege.t, integrity: siege.integrity, bx: siege.bx, by: siege.by,
