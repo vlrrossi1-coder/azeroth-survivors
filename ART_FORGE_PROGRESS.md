@@ -693,3 +693,18 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Uther**: martello con asta scura e borchie dorate, libram spostato in basso sull anca: non si fondono piu in un blocco unico.
 - **Maiev**: Umbra Crescent piu spessa con filo chiaro, cosi l anello non sembra un cerchio.
 - `tools/forge/champ_flush.py` rigenera tutti e dieci gli sprite in un colpo, poi `champ_anim.py` ricostruisce le strisce di respiro.
+
+## W19 — Assedio e Sfida del Giorno (v74)
+
+- **ASSEDIO**: cinque campioni di fila, il primo dopo cinque secondi, il successivo 3.2 s dopo che hai abbattuto il precedente. HUD `ASSEDIO n/5`, annuncio `CAMPIONE ABBATTUTO · n RIMASTI`, vittoria quando la coda e vuota.
+- **SFIDA DEL GIORNO**: ordine dei campioni deciso dalla data UTC (uguale per tutti), punteggio del giorno salvato per data, carta nel portale che mostra il tempo di oggi.
+- Il portale ora offre quattro carte (Storia, Endless, Assedio, Sfida) e la barra di lettura le spiega.
+
+## W18 — Ogni mondo ha la sua aria (v74)
+
+- Oltre a tempo, tonalita e timbro, ogni tema ha una **tessitura** sua: tamburi di guerra e corno (accampamento), crepitio Fel con drone (faglia), campane di ghiaccio (piattaforma), canto a tre voci (tempio), bolle e gorgoglii (palude). Volume del tamburo calibrato per mondo.
+
+## W21 — La carovana (v74)
+
+- Nuovo evento di mondo: tre carri coperti con ruote a raggi che girano davvero, buoi al traino, cassa e bottino. Attraversano l arena, rimbalzano sui muri e si **saccheggiano toccandoli**: frammenti, gemme, polvere e anello di luce. Quando sono aperti restano come relitti con le assi rotte.
+- La freccia a bordo schermo punta al carro piu vicino ancora carico.

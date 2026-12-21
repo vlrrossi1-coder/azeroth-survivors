@@ -2451,15 +2451,15 @@
     hub: { bpm: 58, root: 110.0, scale: [0, 3, 5, 7, 10], bass: 'triangle', pad: 'sine', lead: 'sine',
       leadPat: [0, 4, 2, 3], drum: 0 },
     w0: { bpm: 102, root: 98.0, scale: [0, 2, 3, 7, 10], bass: 'sawtooth', pad: 'triangle', lead: 'triangle',
-      leadPat: [0, 3, 4, 2], drum: 1 },
+      leadPat: [0, 3, 4, 2], drum: 1, tex: 'war', drumVol: 0.085 },
     w1: { bpm: 92, root: 110.0, scale: [0, 3, 5, 8, 10], bass: 'triangle', pad: 'sine', lead: 'sine',
-      leadPat: [0, 2, 4, 1], drum: 1 },
+      leadPat: [0, 2, 4, 1], drum: 1, tex: 'fel', drumVol: 0.06 },
     w2: { bpm: 116, root: 87.3, scale: [0, 1, 5, 6, 10], bass: 'sawtooth', pad: 'sawtooth', lead: 'square',
-      leadPat: [0, 1, 3, 4], drum: 1 },
+      leadPat: [0, 1, 3, 4], drum: 1, tex: 'ice', drumVol: 0.045 },
     w3: { bpm: 96, root: 92.5, scale: [0, 2, 5, 7, 9], bass: 'square', pad: 'triangle', lead: 'triangle',
-      leadPat: [0, 2, 1, 4], drum: 1 },
+      leadPat: [0, 2, 1, 4], drum: 1, tex: 'chant', drumVol: 0.05 },
     w4: { bpm: 124, root: 103.8, scale: [0, 3, 6, 7, 10], bass: 'sawtooth', pad: 'triangle', lead: 'square',
-      leadPat: [0, 4, 3, 1], drum: 1 }
+      leadPat: [0, 4, 3, 1], drum: 1, tex: 'marsh', drumVol: 0.05 }
   };
   var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0 };
   var audioFaults = 0;
@@ -2497,6 +2497,44 @@
     } catch (e) { audioFaults++; }
   }
 
+  // Ogni mondo ha la sua aria: tamburi di guerra, crepitio Fel, campane di
+  // ghiaccio, canto del tempio, bolle di palude. Il tema cambia, non solo il tempo.
+  function textureBeat(tr, t, beat, beatDur, bar) {
+    if (!tr.tex) { return; }
+    var root = tr.root;
+    if (tr.tex === 'war') {
+      if (beat % 8 === 0) { mtone(64, t, 0.34, 'sine', 0.075, 44); }
+      if (beat % 8 === 6) { mtone(78, t, 0.22, 'sine', 0.05, 48); }
+      if (beat % 16 === 0) { mtone(root * 1.5, t, 1.1, 'sawtooth', 0.021, root * 1.2); }
+    } else if (tr.tex === 'fel') {
+      if (beat % 2 === 1) {
+        var f1 = root * 8 * Math.pow(2, ((beat * 5) % 11) / 12);
+        mtone(f1, t, 0.09, 'square', 0.016, f1 * 0.72);
+      }
+      if (beat % 16 === 3) { mtone(root * 0.75, t, 2.2, 'sawtooth', 0.02); }
+    } else if (tr.tex === 'ice') {
+      if (beat % 4 === 3) {
+        var f2 = root * 6 * Math.pow(2, ((beat * 3) % 9) / 12);
+        mtone(f2, t, 1.7, 'sine', 0.019);
+        mtone(f2 * 1.5, t + 0.02, 1.2, 'sine', 0.011);
+      }
+      if (beat % 8 === 0) { mtone(root * 0.5, t, 3.2, 'triangle', 0.019); }
+    } else if (tr.tex === 'chant') {
+      if (beat % 4 === 0) {
+        mtone(root * 2, t, 3.4, 'sine', 0.017);
+        mtone(root * 3, t, 3.4, 'sine', 0.013);
+        mtone(root * 4.5, t, 3.0, 'sine', 0.009);
+      }
+      if (beat % 32 === 0) { mtone(root, t, 3.6, 'triangle', 0.026); }
+    } else if (tr.tex === 'marsh') {
+      if (beat % 3 === 0) {
+        var f3 = root * 4 * Math.pow(2, ((beat * 7) % 13) / 12);
+        mtone(f3, t, 0.14, 'sine', 0.014, f3 * 1.5);
+      }
+      if (beat % 6 === 4) { mtone(root * 0.62, t, 0.5, 'triangle', 0.018, root * 0.5); }
+    }
+  }
+
   function scheduleBeat(tr, t, beat) {
     var beatDur = 60 / tr.bpm;
     var bar = Math.floor(beat / 4);
@@ -2513,7 +2551,8 @@
       var idx = tr.leadPat[bar % tr.leadPat.length];
       mtone(root * 4 * Math.pow(2, tr.scale[idx % tr.scale.length] / 12), t, beatDur * 1.4, tr.lead, 0.038);
     }
-    if (tr.drum && beat % 2 === 0) { mtone(92, t, 0.1, 'sine', 0.075, 38); }
+    if (tr.drum && beat % 2 === 0) { mtone(92, t, 0.1, 'sine', tr.drumVol || 0.075, 38); }
+    textureBeat(tr, t, beat, beatDur, bar);
     if (MUSIC.boss) {
       mtone(root * Math.pow(2, 6 / 12), t, beatDur * 1.6, 'sawtooth', 0.022);
       if (beat % 2 === 1) { mtone(148, t, 0.07, 'square', 0.045, 66); }
@@ -2643,7 +2682,10 @@
     if (sig.zone) { P.sigZone = 1 + sig.zone; }
     cam.x = -W / 2; cam.y = -H / 2;
     S.mode = 'play';
-    S.runMode = (runMode === 'endless' && endlessUnlocked) ? 'endless' : 'story';
+    S.runMode = 'story';
+    if (runMode === 'endless' && endlessUnlocked) { S.runMode = 'endless'; }
+    else if (runMode === 'boss') { S.runMode = 'boss'; }
+    else if (runMode === 'daily') { S.runMode = 'daily'; }
     S.t = 0;
     S.kills = 0;
     S.crits = 0;
@@ -2659,11 +2701,15 @@
     S.bossKill = null;
     S.bossQueue = [];
     var bpool = BOSS_ORDER.slice();
-    for (var bi2 = bpool.length - 1; bi2 > 0; bi2--) {
-      var bj = Math.floor(Math.random() * (bi2 + 1));
-      var bt2 = bpool[bi2]; bpool[bi2] = bpool[bj]; bpool[bj] = bt2;
+    if (S.runMode === 'daily') {
+      bpool = dailyOrder(bpool);
+    } else {
+      for (var bi2 = bpool.length - 1; bi2 > 0; bi2--) {
+        var bj = Math.floor(Math.random() * (bi2 + 1));
+        var bt2 = bpool[bi2]; bpool[bi2] = bpool[bj]; bpool[bj] = bt2;
+      }
     }
-    var bcount = S.runMode === 'endless' ? 8 : 5;
+    var bcount = S.runMode === 'endless' ? 8 : (S.runMode === 'boss' ? 5 : 5);
     for (var bk = 0; bk < bcount && bk < bpool.length; bk++) { S.bossQueue.push(bpool[bk]); }
     S.stage = 0;
     S.worldStart = 0;
@@ -2679,7 +2725,8 @@
     S.championAlive = false;
     S.warp = null;
     portal = null;
-    S.nextBossAt = BOSS_DELAY;
+    S.nextBossAt = S.runMode === 'boss' ? 5 : BOSS_DELAY;
+    S.bossRushLeft = S.runMode === 'boss' ? S.bossQueue.length : 0;
     S.stageBanner = 2.6;
     S.paused = false;
     enemies = []; proj = []; eproj = []; rings = []; zones = []; hazards = [];
@@ -2701,6 +2748,36 @@
     if (S.runMode === 'story') { spawnWorldPortal(0, 0, true); }
     briefArena();
     musicStage(S.stage);
+  }
+
+  function dayStamp() {
+    var d = new Date();
+    return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  }
+
+  function dayHash(i) {
+    var v = Math.sin((dayStamp() % 100000 + i * 7919) * 12.9898) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  function dailyOrder(list) {
+    var out = list.slice();
+    var keys = out.map(function (id, i) { return { id: id, k: dayHash(i + id.length * 31) }; });
+    keys.sort(function (a, b) { return a.k - b.k; });
+    return keys.map(function (o) { return o.id; });
+  }
+
+  function dailyBest() {
+    try { return parseInt(localStorage.getItem('azeroth.daily.' + dayStamp()) || '0', 10) || 0; }
+    catch (e) { return 0; }
+  }
+
+  function saveDailyBest(seconds) {
+    try {
+      var key = 'azeroth.daily.' + dayStamp();
+      var prev = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      if (seconds > prev) { localStorage.setItem(key, String(Math.round(seconds))); }
+    } catch (e) {}
   }
 
   function runReward(kills, seconds, win, stage) {
@@ -2734,6 +2811,7 @@
       if (win) { parts.push('80 per la vittoria'); }
       $ovShardsNote.textContent = parts.join(' \u00b7 ');
     }
+    if (S.runMode === 'daily') { saveDailyBest(survived); }
     saveMeta();
     if (survived > best) {
       best = survived;
@@ -3004,6 +3082,12 @@
       if (S.runMode === 'story') {
         S.championAlive = false;
         openWorldPortal(e.x, e.y);
+      } else if (S.runMode === 'boss') {
+        S.championAlive = false;
+        S.nextBossAt = S.t + 3.2;
+        S.announce = { text: 'CAMPIONE ABBATTUTO',
+          sub: (S.bossQueue.length ? S.bossQueue.length + ' RIMASTI' : 'ULTIMO IN PIEDI'),
+          col: '#ffd76b', t: 2.6, max: 2.6 };
       }
     }
     if (e.boss) {
@@ -3380,7 +3464,19 @@
       }
       S.spawnCd = Math.max(0.08, 0.45 - S.t * 0.0022) * rand(0.75, 1.25) * (siege ? 0.55 : 1);
     }
-    if (S.runMode === 'story') {
+    if (S.runMode === 'boss') {
+      if (!S.championAlive && S.t >= S.nextBossAt) {
+        var qb = S.bossQueue || [];
+        var idb = qb.shift();
+        if (!idb) { endRun(true); return; }
+        S.champion = idb;
+        S.championAlive = true;
+        var spb = spawnPoint();
+        spawnChampion(idb, spb.x, spb.y);
+        S.zoomT = 1.85;
+        S.bossRushLeft = qb.length;
+      }
+    } else if (S.runMode === 'story') {
       if (!S.championAlive && S.t >= S.nextBossAt && (!portal || portal.state === 'dormant')) {
         var q0 = S.bossQueue || [];
         var id0 = q0.shift();
@@ -3604,7 +3700,8 @@
     { id: 'forge', name: 'FUCINA ERRANTE', col: '#ffb347', life: 24, tip: 'Entra nel cerchio' },
     { id: 'elite', name: 'BRANCO D_ELITE', col: '#ff5c7a', life: 3, tip: 'Arrivano scelti' },
     { id: 'ruin', name: 'ROVINA', col: '#c9a06a', life: 26, tip: 'Bottino fra le trappole' },
-    { id: 'pact', name: 'PATTO DEL TRADITORE', col: '#b58bff', life: 22, tip: 'Entra nel cerchio' }
+    { id: 'pact', name: 'PATTO DEL TRADITORE', col: '#b58bff', life: 22, tip: 'Entra nel cerchio' },
+    { id: 'caravan', name: 'CAROVANA', col: '#ffd76b', life: 20, tip: 'Raggiungi i carri e saccheggia' }
   ];
   var worldEvent = null;
   var eventTimer = 40;
@@ -3690,6 +3787,26 @@
         gems.push({ x: csp.x, y: csp.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
       }
     }
+    if (def.id === 'caravan') {
+      var ca = Math.random() * TAU;
+      var cd0 = rand(180, 260);
+      var cpo = clampToArena(P.x + Math.cos(ca) * cd0, P.y + Math.sin(ca) * cd0, 120);
+      ev.x = cpo.x;
+      ev.y = cpo.y;
+      ev.car = { dir: ca + Math.PI * 0.5, speed: 34, wagons: [] };
+      for (var cw = 0; cw < 3; cw++) {
+        ev.car.wagons.push({
+          ox: ev.x + Math.cos(ev.car.dir) * cw * 54,
+          oy: ev.y + Math.sin(ev.car.dir) * cw * 54,
+          phase: cw * 1.3, looted: cw > 0, alive: true
+        });
+      }
+      ev.car.wagons[0].looted = false;
+      ev.car.wagons[1].looted = false;
+      ev.car.wagons[2].looted = false;
+      S.announce = { text: 'CAROVANA', sub: 'SPACCA I CARRI E PRENDI IL BOTTINO', col: def.col,
+        t: 3.0, max: 3.0 };
+    }
     if (def.id === 'storm') {
       S.slowField = def.life;
       S.flash = Math.max(S.flash, 0.3);
@@ -3733,6 +3850,34 @@
       worldEvent.t -= dt;
       if (worldEvent.t <= 0) {
         worldEvent = null;
+      } else if (worldEvent.id === 'caravan' && worldEvent.car) {
+        var car = worldEvent.car;
+        car.dir += Math.sin(S.t * 0.7) * dt * 0.22;
+        for (var cwi = 0; cwi < car.wagons.length; cwi++) {
+          var wg = car.wagons[cwi];
+          if (!wg.alive) { continue; }
+          wg.ox += Math.cos(car.dir) * car.speed * dt;
+          wg.oy += Math.sin(car.dir) * car.speed * dt;
+          var spot2 = clampToArena(wg.ox, wg.oy, 70);
+          if (spot2.x !== wg.ox || spot2.y !== wg.oy) { car.dir += Math.PI * 0.85; }
+          wg.ox = spot2.x; wg.oy = spot2.y;
+          var wdx = P.x - wg.ox, wdy = P.y - wg.oy;
+          if (!wg.looted && wdx * wdx + wdy * wdy < 34 * 34) {
+            wg.looted = true;
+            var loot = Math.round(rand(38, 62) * metaMods().greed);
+            meta.shards += loot;
+            saveMeta();
+            for (var gj = 0; gj < 6; gj++) {
+              pushGem({ x: wg.ox + rand(-14, 14), y: wg.oy + rand(-14, 14), val: 4,
+                vx: rand(-70, 70), vy: rand(-70, 70), t: 0 });
+            }
+            popText(wg.ox, wg.oy - 18, '+' + loot, '#ffd76b');
+            burstParts(wg.ox, wg.oy, 'physical', 1.6);
+            rings.push({ x: wg.ox, y: wg.oy, r: 6, grow: 240, maxR: 90, dmg: 0, hit: [], col: '#ffd76b' });
+            if (!S.shakeOff) { S.shake = Math.max(S.shake, 4); }
+            sfx.coin ? sfx.coin() : sfx.pick();
+          }
+        }
       } else if (!worldEvent.done && (worldEvent.id === 'altar' || worldEvent.id === 'merchant' ||
         worldEvent.id === 'forge' || worldEvent.id === 'pact')) {
         var ddx = P.x - worldEvent.x, ddy = P.y - worldEvent.y;
@@ -3790,6 +3935,7 @@
       if (Math.random() < 0.4) { pool.push('elite'); }
       if (Math.random() < 0.4) { pool.push('ruin'); }
       if (Math.random() < 0.3) { pool.push('pact'); }
+      if (Math.random() < 0.45) { pool.push('caravan'); }
       startWorldEvent(pool[Math.floor(Math.random() * pool.length)]);
     }
   }
@@ -3817,9 +3963,87 @@
     g2.globalAlpha = 1;
   }
 
+  function drawWheel(cx, cy, r, spin, col, rim) {
+    pxRect(cx - r, cy - 1, r * 2, 2, col);
+    pxRect(cx - 1, cy - r, 2, r * 2, col);
+    for (var i = 0; i < 4; i++) {
+      var a = spin + (i / 4) * Math.PI;
+      pxRect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 2, 2, col);
+    }
+    pxRect(cx - r, cy - r, 2, 2, rim);
+    pxRect(cx + r - 2, cy - r, 2, 2, rim);
+    pxRect(cx - r, cy + r - 2, 2, 2, rim);
+    pxRect(cx + r - 2, cy + r - 2, 2, 2, rim);
+    pxRect(cx - 2, cy - 2, 4, 4, rim);
+  }
+
+  function drawWagon(wx, wy, spin, looted, dir) {
+    var back = looted ? '#3a2a1a' : '#6b4a26';
+    var wood = looted ? '#4a3420' : '#8a5f31';
+    var woodL = looted ? '#5d452c' : '#a87c44';
+    var cloth = looted ? '#4a4438' : '#d9c9a0';
+    var clothL = looted ? '#5f5748' : '#f0e6c8';
+    pxRect(wx - 26, wy - 2, 52, 4, 'rgba(0,0,0,0.35)');
+    drawWheel(wx - 17, wy, 8, spin * 1.2, '#241708', '#6b4a26');
+    drawWheel(wx + 17, wy, 8, spin * 1.2, '#241708', '#6b4a26');
+    pxRect(wx - 22, wy - 20, 44, 20, back);
+    pxRect(wx - 20, wy - 19, 40, 17, wood);
+    pxRect(wx - 20, wy - 19, 40, 3, woodL);
+    for (var pl = 0; pl < 5; pl++) {
+      pxRect(wx - 20 + pl * 8, wy - 16, 1, 14, back);
+    }
+    pxRect(wx - 18, wy - 12, 36, 2, '#3a2a1a');
+    if (!looted) {
+      pxRect(wx - 21, wy - 30, 42, 12, cloth);
+      pxRect(wx - 19, wy - 32, 38, 6, clothL);
+      pxRect(wx - 15, wy - 34, 30, 4, clothL);
+      pxRect(wx - 2, wy - 33, 4, 4, '#c9a94a');
+      pxRect(wx - 22, wy - 22, 3, 10, cloth);
+      pxRect(wx + 19, wy - 22, 3, 10, cloth);
+      pxRect(wx + 12, wy - 26, 6, 6, '#8a5f31');
+      pxRect(wx + 13, wy - 25, 4, 4, '#c9a94a');
+    } else {
+      pxRect(wx - 16, wy - 26, 10, 3, '#241708');
+      pxRect(wx - 4, wy - 30, 12, 2, '#241708');
+      pxRect(wx + 8, wy - 24, 9, 2, '#241708');
+      pxRect(wx - 12, wy - 14, 6, 5, '#ffd76b');
+    }
+    var ox = dir > 0 ? 1 : -1;
+    var hx2 = wx + 30 * ox;
+    pxRect(hx2 - 8, wy - 14, 18, 10, '#6b5030');
+    pxRect(hx2 - 10, wy - 16, 6, 7, '#7d5c38');
+    pxRect(hx2 - 9, wy - 17, 2, 2, '#e8e0d0');
+    pxRect(hx2 + 6, wy - 12, 4, 3, '#3a2a1a');
+    pxRect(hx2 - 8, wy - 4, 2, 5, '#4a3420');
+    pxRect(hx2 + 4, wy - 4, 2, 5, '#4a3420');
+  }
+
+  function drawCaravan(ev) {
+    var car = ev.car;
+    if (!car) { return; }
+    var spin = S.t * 6;
+    for (var i = car.wagons.length - 1; i >= 0; i--) {
+      var wg = car.wagons[i];
+      var wx = wg.ox - cam.x, wy = wg.oy - cam.y;
+      if (wx < -80 || wy < -80 || wx > W + 80 || wy > H + 80) { continue; }
+      drawWagon(wx, wy, spin + wg.phase, wg.looted, Math.cos(car.dir));
+      if (!wg.looted) {
+        var pulse = 0.5 + 0.5 * Math.sin(S.t * 4 + i);
+        g2.globalAlpha = 0.25 + pulse * 0.25;
+        g2.strokeStyle = '#ffd76b';
+        g2.lineWidth = 1;
+        g2.beginPath();
+        g2.ellipse(wx, wy + 2, 30, 12, 0, 0, TAU);
+        g2.stroke();
+        g2.globalAlpha = 1;
+      }
+    }
+  }
+
   function drawWorldEvent() {
     if (!worldEvent) { return; }
     var ev = worldEvent;
+    if (ev.id === 'caravan') { drawCaravan(ev); return; }
     if (ev.id === 'altar' || ev.id === 'merchant' || ev.id === 'forge' ||
       ev.id === 'ruin' || ev.id === 'pact') {
       var ex = ev.x - cam.x, ey = ev.y - cam.y;
@@ -3994,8 +4218,21 @@
   function drawEventMarker() {
     if (worldEvent && !worldEvent.done &&
       (worldEvent.id === 'altar' || worldEvent.id === 'merchant' || worldEvent.id === 'forge' ||
-        worldEvent.id === 'ruin' || worldEvent.id === 'pact')) {
-      drawMarkerTo(worldEvent.x, worldEvent.y, worldEvent.def.col);
+        worldEvent.id === 'ruin' || worldEvent.id === 'pact' || worldEvent.id === 'caravan')) {
+      var mx2 = worldEvent.x, my2 = worldEvent.y;
+      if (worldEvent.id === 'caravan' && worldEvent.car && worldEvent.car.wagons.length) {
+        var nearest = worldEvent.car.wagons[0];
+        for (var mw2 = 1; mw2 < worldEvent.car.wagons.length; mw2++) {
+          var cand = worldEvent.car.wagons[mw2];
+          if (cand.looted) { continue; }
+          if (nearest.looted) { nearest = cand; continue; }
+          var d1 = Math.abs(cand.ox - P.x) + Math.abs(cand.oy - P.y);
+          var d2 = Math.abs(nearest.ox - P.x) + Math.abs(nearest.oy - P.y);
+          if (d1 < d2) { nearest = cand; }
+        }
+        if (nearest) { mx2 = nearest.ox; my2 = nearest.oy; }
+      }
+      drawMarkerTo(mx2, my2, worldEvent.def.col);
     }
     if (portal && portal.state === 'open') {
       drawMarkerTo(portal.x, portal.y, '#8dff7a');
@@ -6479,6 +6716,18 @@
         pxText(sstr, Math.round(AW / 2 - textW(sstr) / 2), ty0 + tScale * 5 + 5, '#dfe9ff');
       }
       g2.globalAlpha = 1;
+    }
+
+    if (S.runMode === 'boss' || S.runMode === 'daily') {
+      var mtxt = S.runMode === 'boss'
+        ? 'ASSEDIO ' + (5 - (S.bossRushLeft || 0)) + '/5'
+        : 'SFIDA ' + String(dayStamp()).slice(4);
+      var mw = textW(mtxt) + 8;
+      hudFrame(Math.round(AW / 2 - mw / 2), 15, mw, 9,
+        S.runMode === 'boss' ? 'rgba(24,10,14,0.72)' : 'rgba(10,20,30,0.72)',
+        S.runMode === 'boss' ? 'rgba(255,120,90,0.32)' : 'rgba(120,200,255,0.30)');
+      pxText(mtxt, Math.round(AW / 2 - textW(mtxt) / 2), 16,
+        S.runMode === 'boss' ? '#ffb9a0' : '#9fdcff');
     }
 
     var bossLeft = (S.nextBossAt || 0) - S.t;
@@ -9776,21 +10025,28 @@
         var go = document.createElement('button');
         go.className = locked ? 'buy off' : 'buy';
         go.textContent = locked ? 'BLOCCATA' : 'PARTI';
-        go.addEventListener('click', function () {
+        go.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) { ev.stopPropagation(); }
           if (locked) { return; }
           startRun('illidan', pick);
         });
         card.appendChild(go);
-        return card;
+        return tileInfo(card, { name: title, desc: sub, lvl: locked ? 0 : 1, max: 1,
+          cost: 0, locked: !!locked, plain: true });
       }
 
       modes.appendChild(modeCard('glaive', 'STORIA', '10:00 · tre campioni', false, 'story'));
       modes.appendChild(modeCard('shadow', 'ENDLESS', endlessUnlocked ? 'mondi in rotazione' : 'vinci la storia prima',
         !endlessUnlocked, 'endless'));
+      modes.appendChild(modeCard('whirlwind', 'ASSEDIO', endlessUnlocked ? 'cinque campioni, uno dopo l altro'
+        : 'vinci la storia prima', !endlessUnlocked, 'boss'));
+      var dBest = dailyBest();
+      modes.appendChild(modeCard('holynova', 'SFIDA DEL GIORNO',
+        dBest > 0 ? 'oggi: ' + fmtTime(dBest) : 'stessa sfida per tutti', false, 'daily'));
       $stBody.appendChild(modes);
       $stBody.appendChild(stNote(endlessUnlocked
-        ? 'Cinque mondi in rotazione, nessuna fine.'
-        : 'Vinci la storia una volta per sbloccare Endless.'));
+        ? 'ASSEDIO: cinque campioni di fila, senza respiro. SFIDA DEL GIORNO: ordine dei campioni deciso dalla data, uguale per tutti.'
+        : 'Vinci la storia una volta per sbloccare Endless e Assedio. La sfida del giorno e sempre aperta.'));
       var rk2 = RACK[meta.pick] || RACK.glaive;
       $stBody.appendChild(stSection('PARTI CON'));
       $stBody.appendChild(stStat('Arma', rk2.name));
@@ -10225,6 +10481,19 @@
         P.y = worldEvent.y;
         return true;
       },
+      caravan: function () {
+        if (!worldEvent || !worldEvent.car) { return null; }
+        return { dir: worldEvent.car.dir, wagons: worldEvent.car.wagons.map(function (w) {
+          return { x: w.ox, y: w.oy, looted: !!w.looted };
+        }) };
+      },
+      moveToCaravan: function () {
+        if (!worldEvent || !worldEvent.car) { return false; }
+        var w0 = worldEvent.car.wagons[0];
+        P.x = w0.ox;
+        P.y = w0.oy;
+        return true;
+      },
       eventAnnounce: function () {
         if (!S.announce) { return null; }
         return { text: S.announce.text, sub: S.announce.sub, col: S.announce.col,
@@ -10233,7 +10502,8 @@
       eventMarker: function () {
         if (!worldEvent || worldEvent.done) { return null; }
         if (worldEvent.id !== 'altar' && worldEvent.id !== 'merchant' &&
-          worldEvent.id !== 'forge' && worldEvent.id !== 'ruin' && worldEvent.id !== 'pact') {
+          worldEvent.id !== 'forge' && worldEvent.id !== 'ruin' && worldEvent.id !== 'pact' &&
+          worldEvent.id !== 'caravan') {
           return null;
         }
         var m = eventMarkerInfo(worldEvent);
@@ -10411,7 +10681,9 @@
         var out = [];
         for (var i = 0; i < enemies.length; i++) {
           if (enemies[i].dead) { continue; }
-          out.push({ x: enemies[i].x, y: enemies[i].y, r: enemies[i].r });
+          out.push({ x: enemies[i].x, y: enemies[i].y, r: enemies[i].r,
+            type: enemies[i].type, champion: enemies[i].champion || null,
+            hp: enemies[i].hp, boss: !!enemies[i].boss });
         }
         return out;
       },
@@ -10684,8 +10956,35 @@
         var e = spawnChampion(id, P.x + 120, P.y);
         return e;
       },
+      runMode: function () { return S.runMode; },
+      bossQueue: function () { return (S.bossQueue || []).slice(); },
+      nextBossAt: function () { return S.nextBossAt; },
+      dailyOrder: function () { return dailyOrder(BOSS_ORDER); },
+      dayStamp: function () { return dayStamp(); },
+      dailyBest: function () { return dailyBest(); },
+      killChampions: function () {
+        var n = 0;
+        for (var i = 0; i < enemies.length; i++) {
+          var e = enemies[i];
+          if (e.type === 'champion' && !e.dead) {
+            damageEnemy(e, e.hp + 1, e.x, e.y, '#ffffff');
+            n++;
+          }
+        }
+        return n;
+      },
+      gateCards: function () {
+        var out = [];
+        for (var i = 0; i < stationTiles.length; i++) {
+          var inf = stationTiles[i].__info;
+          if (inf) { out.push(inf.name); }
+        }
+        return out;
+      },
       telegraphs: function () { return telegraphs; },
       elementFx: function () { return ELEMENT_FX; },
+      tracks: function () { return TRACKS; },
+      stageTheme: function (i) { musicStage(i); return MUSIC.id; },
       elementOf: function (col, fb) { return elementOf(col, fb); },
       burst: function (x, y, el, power) { burstParts(x, y, el, power || 1); return parts.length; },
       parts: function () { return parts; },
