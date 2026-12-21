@@ -69,6 +69,22 @@ ok('the queue shrinks as the rush goes on', dbg.bossQueue().length <= leftBefore
 ok('the rush never leaves the loop broken', dbg.frameStats().errors === 0,
   JSON.stringify(dbg.loopErrors()));
 
+console.log('i record restano scritti');
+dbg.noteRecords(93);
+const rec = dbg.records();
+ok('the daily record keeps the best time', rec.dailySecs === 93, JSON.stringify(rec));
+ok('the daily streak starts counting', rec.dailyStreak >= 1, JSON.stringify(rec));
+dbg.noteRecords(60);
+ok('a worse run does not overwrite the record', dbg.records().dailySecs === 93,
+  JSON.stringify(dbg.records()));
+ok('the rush record is tracked too', dbg.records().rushBest >= 93, JSON.stringify(dbg.records()));
+
+console.log('i colori si possono cambiare');
+ok('normal colours by default', dbg.colorblind() === false);
+ok('the colourblind switch sticks', dbg.setColorblind(true) === true && dbg.colorblind() === true);
+ok('the elites change colour with it', /S\.colorblind \? 'rgba\(120,200,255/.test(gameSrc));
+dbg.setColorblind(false);
+
 console.log('il codice racconta i due modi');
 ok('the rush ends the run when the queue is empty', /if \(!idb\) \{ endRun\(true\); return; \}/.test(gameSrc));
 ok('the daily stores its score', /azeroth\.daily\./.test(gameSrc));

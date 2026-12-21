@@ -2345,7 +2345,7 @@
   function applyMix() {
     if (!ac) { return; }
     if (master) { master.gain.value = S.muted ? 0 : MIX.master; }
-    if (musicBus) { musicBus.gain.value = MIX.music * (S.paused ? 0.35 : 1); }
+    applyMusicGain();
     if (sfxBus) { sfxBus.gain.value = MIX.sfx; }
   }
 
@@ -2364,9 +2364,22 @@
       ac = new AC();
       master = ac.createGain();
       master.gain.value = S.muted ? 0 : MIX.master;
-      master.connect(ac.destination);
+      var limiter = null;
+      if (ac.createDynamicsCompressor) {
+        try {
+          limiter = ac.createDynamicsCompressor();
+          limiter.threshold.value = -8;
+          limiter.knee.value = 6;
+          limiter.ratio.value = 6;
+          limiter.attack.value = 0.004;
+          limiter.release.value = 0.16;
+          master.connect(limiter);
+          limiter.connect(ac.destination);
+        } catch (e0) { limiter = null; }
+      }
+      if (!limiter) { master.connect(ac.destination); }
       musicBus = ac.createGain();
-      musicBus.gain.value = MIX.music * (S.paused ? 0.35 : 1);
+      applyMusicGain();
       musicBus.connect(master);
       sfxBus = ac.createGain();
       sfxBus.gain.value = MIX.sfx;
@@ -2461,8 +2474,35 @@
     w4: { bpm: 124, root: 103.8, scale: [0, 3, 6, 7, 10], bass: 'sawtooth', pad: 'triangle', lead: 'square',
       leadPat: [0, 4, 3, 1], drum: 1, tex: 'marsh', drumVol: 0.05 }
   };
-  var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0 };
+  var BOSS_THEME = {
+    default: { shift: 0, pad: 'sawtooth', drum: 148, drumWave: 'square', bell: 0 },
+    jaina: { shift: 3, pad: 'sine', drum: 132, drumWave: 'sine', bell: 1864 },
+    thrall: { shift: -2, pad: 'triangle', drum: 96, drumWave: 'sine', bell: 0 },
+    uther: { shift: 5, pad: 'sine', drum: 118, drumWave: 'triangle', bell: 1396 },
+    anduin: { shift: 7, pad: 'sine', drum: 124, drumWave: 'sine', bell: 1568 },
+    maiev: { shift: 1, pad: 'sawtooth', drum: 156, drumWave: 'square', bell: 1046 },
+    malfurion: { shift: -3, pad: 'triangle', drum: 104, drumWave: 'triangle', bell: 0 },
+    tyrande: { shift: 4, pad: 'sine', drum: 128, drumWave: 'sine', bell: 1760 },
+    varian: { shift: 2, pad: 'sawtooth', drum: 144, drumWave: 'square', bell: 0 },
+    khadgar: { shift: 6, pad: 'triangle', drum: 136, drumWave: 'sine', bell: 1976 },
+    velen: { shift: 8, pad: 'sine', drum: 116, drumWave: 'sine', bell: 2093 },
+    aman: { shift: 10, pad: 'sawtooth', drum: 88, drumWave: 'triangle', bell: 2637 }
+  };
+  var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0,
+    champion: null, duck: 0, duckT: 0 };
   var audioFaults = 0;
+
+  function duckMusic(amount, hold) {
+    MUSIC.duck = Math.max(MUSIC.duckT || 0, amount || 0.55);
+    MUSIC.duckT = hold || 0.5;
+    applyMusicGain();
+  }
+
+  function applyMusicGain() {
+    if (!musicBus) { return; }
+    var duck = (MUSIC.duckT > 0) ? (1 - (MUSIC.duck || 0)) : 1;
+    musicBus.gain.value = MIX.music * (S.paused ? 0.35 : 1) * duck;
+  }
 
   function musicSet(id) {
     if (!TRACKS[id] || MUSIC.id === id) { return; }
@@ -2554,8 +2594,13 @@
     if (tr.drum && beat % 2 === 0) { mtone(92, t, 0.1, 'sine', tr.drumVol || 0.075, 38); }
     textureBeat(tr, t, beat, beatDur, bar);
     if (MUSIC.boss) {
-      mtone(root * Math.pow(2, 6 / 12), t, beatDur * 1.6, 'sawtooth', 0.022);
-      if (beat % 2 === 1) { mtone(148, t, 0.07, 'square', 0.045, 66); }
+      var b = BOSS_THEME[MUSIC.champion] || BOSS_THEME.default;
+      mtone(root * Math.pow(2, (6 + b.shift) / 12), t, beatDur * 1.6, b.pad, 0.022);
+      if (beat % 2 === 1) { mtone(b.drum, t, 0.07, b.drumWave, 0.045, b.drum * 0.45); }
+      if (b.bell && beat % 8 === 0) {
+        mtone(b.bell, t, 2.2, 'sine', 0.016);
+        mtone(b.bell * 1.5, t + 0.03, 1.6, 'sine', 0.010);
+      }
     }
   }
 
@@ -2565,6 +2610,10 @@
     if (!tr) { return; }
     var now = ac.currentTime;
     var beatDur = 60 / tr.bpm;
+    if (MUSIC.duckT > 0) {
+      MUSIC.duckT -= 1 / 60;
+      if (MUSIC.duckT <= 0) { MUSIC.duckT = 0; MUSIC.duck = 0; applyMusicGain(); }
+    }
     if (!MUSIC.next || MUSIC.next < now) { MUSIC.next = now + 0.06; }
     var guard = 0;
     while (MUSIC.next < now + 0.22 && guard < 6) {
@@ -2767,6 +2816,34 @@
     return keys.map(function (o) { return o.id; });
   }
 
+  function recordBook() {
+    if (!meta.records || typeof meta.records !== 'object') {
+      meta.records = { dailyDate: 0, dailySecs: 0, dailyStreak: 0, rushBest: 0, rushWins: 0 };
+    }
+    return meta.records;
+  }
+
+  function noteDaily(seconds) {
+    var r = recordBook();
+    var day = dayStamp();
+    if (r.dailyDate !== day) {
+      r.dailyStreak = (r.dailyDate && day - r.dailyDate <= 1) ? (r.dailyStreak || 0) + 1 : 1;
+      r.dailyDate = day;
+      r.dailySecs = 0;
+    }
+    if (seconds > r.dailySecs) { r.dailySecs = Math.round(seconds); }
+    saveMeta();
+    return r;
+  }
+
+  function noteRush(cleared, seconds) {
+    var r = recordBook();
+    if (cleared) { r.rushWins = (r.rushWins || 0) + 1; }
+    if (seconds > r.rushBest) { r.rushBest = Math.round(seconds); }
+    saveMeta();
+    return r;
+  }
+
   function dailyBest() {
     try { return parseInt(localStorage.getItem('azeroth.daily.' + dayStamp()) || '0', 10) || 0; }
     catch (e) { return 0; }
@@ -2811,7 +2888,8 @@
       if (win) { parts.push('80 per la vittoria'); }
       $ovShardsNote.textContent = parts.join(' \u00b7 ');
     }
-    if (S.runMode === 'daily') { saveDailyBest(survived); }
+    if (S.runMode === 'daily') { saveDailyBest(survived); noteDaily(survived); }
+    if (S.runMode === 'boss') { noteRush(!!win, survived); }
     saveMeta();
     if (survived > best) {
       best = survived;
@@ -3078,6 +3156,7 @@
       S.bossKill = { id: e.champion, name: e.name, title: e.title, art: e.art, col: e.col,
         t: 3.1, max: 3.1, shards: reward, fresh: fresh, boon: lore.reward || '', wins: rec.wins };
       sfx.trophy();
+      duckMusic(0.62, 0.9);
       roomFx = null;
       if (S.runMode === 'story') {
         S.championAlive = false;
@@ -3183,6 +3262,7 @@
             size: 2, w: 1.6, h: 5, drag: 0.88 });
         }
         S.levelSurge = 0.5;
+        duckMusic(0.5, 0.45);
         if (P.lvl % 5 === 0) { S.extraPicks = (S.extraPicks || 0) + 1; }
       } else {
         P.xpNext = ascendCost();
@@ -3199,6 +3279,7 @@
     var def = BOSS_ROSTER[id];
     if (!def) { return null; }
     MUSIC.boss = true;
+    MUSIC.champion = id;
     var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.05) * 2.0;
     var e = {
       type: 'champion', champion: id, def: def, art: def.art,
@@ -6445,12 +6526,12 @@
     }
 
     if (e.elite) {
-      g2.strokeStyle = 'rgba(255,215,107,0.75)';
+      g2.strokeStyle = S.colorblind ? 'rgba(120,200,255,0.85)' : 'rgba(255,215,107,0.75)';
       g2.lineWidth = 2;
       g2.beginPath();
       g2.arc(sx, sy, e.r + 5, 0, TAU);
       g2.stroke();
-      g2.fillStyle = '#ffd76b';
+      g2.fillStyle = S.colorblind ? '#78c8ff' : '#ffd76b';
       g2.fillRect(sx - 2, sy - e.r - 12, 4, 3);
       g2.fillRect(sx - 4, sy - e.r - 10, 8, 2);
     }
@@ -6981,6 +7062,16 @@
       s3.textContent = S.lowFx ? 'EFFETTI: RIDOTTI' : 'EFFETTI: PIENI';
       s3.addEventListener('click', function () { S.lowFx = !S.lowFx; renderPauseSheet(); });
       $pauseSettings.appendChild(s3);
+
+      var s5 = document.createElement('button');
+      s5.className = 'toggle' + (S.colorblind ? ' on' : '');
+      s5.textContent = S.colorblind ? 'COLORI: DALTONICI' : 'COLORI: NORMALI';
+      s5.addEventListener('click', function () {
+        S.colorblind = !S.colorblind;
+        try { localStorage.setItem('azeroth.colorblind', S.colorblind ? '1' : '0'); } catch (e) {}
+        renderPauseSheet();
+      });
+      $pauseSettings.appendChild(s5);
 
       var s4 = document.createElement('button');
       s4.className = 'toggle';
@@ -10016,7 +10107,16 @@
         pantGrid.appendChild(codexRow('aman'));
         $stBody.appendChild(pantGrid);
       }
-      $stBody.appendChild(stNote('Vinci la storia per sbloccare nuovi campioni. Ogni campione sconfitto resta scritto qui per sempre.'));
+      var rb = recordBook();
+      $stBody.appendChild(stSection('I TUOI RECORD'));
+      $stBody.appendChild(stStat('Sfida del giorno',
+        rb.dailySecs > 0 ? fmtTime(rb.dailySecs) + ' (giorno ' + rb.dailyDate + ')' : 'mai giocata'));
+      $stBody.appendChild(stStat('Giorni di fila', String(rb.dailyStreak || 0)));
+      $stBody.appendChild(stStat('Assedio migliore',
+        rb.rushBest > 0 ? fmtTime(rb.rushBest) : 'mai corso'));
+      $stBody.appendChild(stStat('Assedi vinti', String(rb.rushWins || 0)));
+      $stBody.appendChild(stNote('Vinci la storia per sbloccare nuovi campioni. Qui restano i tuoi record: la sfida del giorno cambia all alba UTC.'));
+      $stBody.appendChild(stNote('Campioni sconfitti: ' + beaten + ' / ' + total + '.'));
     } else if (id === 'gate') {
       $stBody.appendChild(stSection('SCEGLI LA MODALITA'));
       var modes = document.createElement('div');
@@ -10365,6 +10465,7 @@
     try { S.muted = localStorage.getItem('azeroth.muted') === '1'; } catch (e) { S.muted = false; }
     try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
     try { S.lowFx = localStorage.getItem('azeroth.lowfx') === '1'; } catch (e) { S.lowFx = false; }
+    try { S.colorblind = localStorage.getItem('azeroth.colorblind') === '1'; } catch (e) { S.colorblind = false; }
     try {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       S.calm = !!(calm && calm.matches);
@@ -10983,6 +11084,12 @@
       dailyOrder: function () { return dailyOrder(BOSS_ORDER); },
       dayStamp: function () { return dayStamp(); },
       dailyBest: function () { return dailyBest(); },
+      records: function () { return recordBook(); },
+      noteRecords: function (seconds) {
+        return { daily: noteDaily(seconds), rush: noteRush(false, seconds) };
+      },
+      colorblind: function () { return !!S.colorblind; },
+      setColorblind: function (on) { S.colorblind = !!on; return S.colorblind; },
       killChampions: function () {
         var n = 0;
         for (var i = 0; i < enemies.length; i++) {

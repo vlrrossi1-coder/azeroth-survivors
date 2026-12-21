@@ -723,3 +723,10 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Assedio** respira: la folla di contorno cresce piu lenta e il picco nemici scende da 260 (tetto) a ~150, cosi il campione resta il fight.
 - **Test deterministici**: `bootGame({ seed })` semina `Math.random`, quindi tutta la suite (32 file) e il banco danno gli stessi numeri a ogni giro.
 - Pannello `?debug` piu utile: fps, nemici, particelle, anelli, gemme, e `stateDump()` per copiare lo stato in un bug report.
+
+## W23 — Record, audio e colori (v77)
+
+- **Record nel codex**: miglior tempo della sfida del giorno con la data, giorni di fila giocati, miglior assedio e assedi vinti. Si salvano nel profilo, non nella sessione.
+- **Audio**: limiter sul bus principale (compressore, se il browser lo offre), **ducking** della musica su level-up (0.5) e su campione abbattuto (0.62) che si rialza da solo.
+- **Tema boss per campione**: ogni campione sposta la tonalita e cambia tamburo e campana (Jaina fredda, Thrall tribale, Uther corale, Aman'Thul grave).
+- **Colori per daltonici**: interruttore nel menu di pausa che sposta elite e indicatori dal giallo al blu, con preferenza salvata.
