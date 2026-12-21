@@ -17,7 +17,7 @@ const dbg = h.dbg;
 
 console.log('four kinds of event exist');
 const table = dbg.eventTable();
-ok('the table lists eight events', table.length === 8, String(table.length));
+ok('the table lists nine events', table.length === 9, String(table.length));
 const ids = table.map((e) => e.id);
 ok('they are altar, merchant, wave, storm, forge, elite, ruin and pact',
   ['altar', 'merchant', 'wave', 'storm', 'forge', 'elite', 'ruin', 'pact']
@@ -182,6 +182,27 @@ dbg.moveToEvent();
 for (let i = 0; i < 6; i++) { h.step(FRAME); }
 ok('the pact paid', dbg.meta.shards > shardsPact, shardsPact + ' -> ' + dbg.meta.shards);
 ok('the run is cursed', dbg.zones().pacts >= 1, JSON.stringify(dbg.zones()));
+
+console.log('la carovana attraversa il campo e si saccheggia');
+dbg.startRun('illidan', 'story');
+for (let i = 0; i < 4; i++) { h.step(FRAME); }
+dbg.triggerEvent('caravan');
+const car0 = dbg.caravan();
+ok('three wagons roll in', !!car0 && car0.wagons.length === 3, JSON.stringify(car0));
+ok('no wagon starts looted', car0.wagons.every((w) => !w.looted));
+const pos0 = car0.wagons.map((w) => Math.round(w.x) + ',' + Math.round(w.y)).join('|');
+for (let i = 0; i < 40; i++) { h.step(FRAME); }
+const car1 = dbg.caravan();
+ok('the caravan actually moves',
+  pos0 !== car1.wagons.map((w) => Math.round(w.x) + ',' + Math.round(w.y)).join('|'));
+ok('the caravan is signposted', !!dbg.eventMarker(), JSON.stringify(dbg.eventMarker()));
+const carShards = dbg.meta.shards;
+dbg.moveToCaravan();
+for (let i = 0; i < 6; i++) { h.step(FRAME); }
+ok('touching a wagon loots it', dbg.caravan().wagons[0].looted === true);
+ok('the loot pays shards', dbg.meta.shards > carShards, carShards + ' -> ' + dbg.meta.shards);
+ok('the caravan never breaks the loop', dbg.frameStats().errors === 0,
+  JSON.stringify(dbg.frameStats()));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nEVENTS OK');
 process.exit(fails ? 1 : 0);

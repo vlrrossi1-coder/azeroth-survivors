@@ -119,5 +119,25 @@ ok('every scheduled frequency is audible and finite', freqs.length >= 20 && bad.
 const distinct = new Set(freqs.map((f) => Math.round(f)));
 ok('the score uses a real spread of pitches', distinct.size >= 6, String(distinct.size));
 
+console.log('ogni mondo ha la sua aria');
+const tracks = dbg.tracks();
+const worlds = ['w0', 'w1', 'w2', 'w3', 'w4'];
+ok('five world themes exist', worlds.every((k) => tracks[k]), worlds.filter((k) => !tracks[k]).join(','));
+const tex = worlds.map((k) => tracks[k].tex);
+ok('every world names its texture', tex.every(Boolean), tex.join(','));
+ok('the five textures are all different', new Set(tex).size === 5, tex.join(','));
+ok('the tempo differs between worlds',
+  new Set(worlds.map((k) => tracks[k].bpm)).size >= 4, worlds.map((k) => tracks[k].bpm).join(','));
+for (const k of worlds) {
+  const before = dbg.audio().notes;
+  dbg.startRun('illidan', 'endless');
+  dbg.S.stage = Number(k[1]);
+  dbg.stageTheme(Number(k[1]));
+  run(2.2);
+  ok('the ' + k + ' theme schedules its own notes',
+    dbg.audio().track === k && dbg.audio().notes > before,
+    dbg.audio().track + ' ' + before + ' -> ' + dbg.audio().notes);
+}
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL AUDIO TESTS PASSED');
 process.exit(fails ? 1 : 0);
