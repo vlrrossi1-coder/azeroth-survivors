@@ -708,3 +708,9 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 
 - Nuovo evento di mondo: tre carri coperti con ruote a raggi che girano davvero, buoi al traino, cassa e bottino. Attraversano l arena, rimbalzano sui muri e si **saccheggiano toccandoli**: frammenti, gemme, polvere e anello di luce. Quando sono aperti restano come relitti con le assi rotte.
 - La freccia a bordo schermo punta al carro piu vicino ancora carico.
+
+## W20 — Rispetto per chi gioca (v75)
+
+- Il gioco legge `prefers-reduced-motion`: se il sistema chiede meno movimento, al primo avvio effetti dimezzati e scossa spenta, senza toccare le scelte gia salvate.
+- Anche il lampo si calma (`k *= 0.6`) e la pioggia della tempesta scende da 26 a 12 gocce: meno lavoro per il telefono proprio quando costa.
+- Scossa ed effetti restano due interruttori nel menu di pausa.

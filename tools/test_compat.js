@@ -114,5 +114,15 @@ try {
 } catch (e) { runOk = false; console.log('  run error: ' + e.message); }
 ok('a run can start without the new sheets', runOk && dbg.S.mode === 'play', dbg.S.mode);
 
+console.log('chi chiede meno movimento lo ottiene');
+const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8');
+ok('the engine reads the reduced motion preference',
+  /prefers-reduced-motion: reduce/.test(src));
+ok('the calm mode halves the extra effects', /if \(S\.lowFx\) \{ n = Math\.ceil\(n \/ 2\); \}/.test(src));
+ok('the calm mode softens the flash', /if \(S\.lowFx\) \{ k \*= 0\.6; \}/.test(src));
+ok('the calm mode thins the storm rain', /var drops = S\.lowFx \? 12 : 26;/.test(src));
+ok('shake and effects stay switchable by hand',
+  /SCOSSA: SPENTA/.test(src) && /EFFETTI: RIDOTTI/.test(src));
+
 console.log(fails === 0 ? '\nCOMPATIBILITY OK' : '\n' + fails + ' FAILURES');
 process.exit(fails === 0 ? 0 : 1);
