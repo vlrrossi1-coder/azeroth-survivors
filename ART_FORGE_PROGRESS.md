@@ -631,6 +631,18 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuovo `tools/test_room.js`: 11 asserzioni su mappatura dei campioni, presenza di lastre e colonne,
   annuncio, pulizia e attivazione reale al passaggio di fase.
 
+## v67 - Il Crocevia ricorda (W16a)
+
+- Il Crocevia ora ha un **anello di trofei**: ogni campione sconfitto almeno una volta lascia una
+  statua su un plinto (sprite del campione, ombra, plinto in pietra con linea d'oro, torretta
+  luminosa sopra la testa).
+- Le statue si ordinano per numero di vittorie, si distribuiscono su un arco in fondo alla stanza e
+  mostrano fino a tre tacche d'oro per le uccisioni ripetute.
+- I trofei vengono dal salvataggio (`meta.bestiary[id].wins`), quindi restano fra una sessione e
+  l'altra e compaiono anche nel profilo importato.
+- Nuovo `tools/test_trophies.js`: 12 asserzioni su anello vuoto, comparsa, ordinamento per vittorie,
+  conteggio, posizioni distinte e rendering stabile.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

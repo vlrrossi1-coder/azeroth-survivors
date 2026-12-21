@@ -8904,6 +8904,57 @@
     pxText(label, bx + 4, by + 3, '#eaf2ff');
   }
 
+  function defeatedChampions() {
+    var out = [];
+    var b = meta.bestiary || {};
+    for (var id in BOSS_ROSTER) {
+      var rec = b[id];
+      if (rec && rec.wins > 0) { out.push({ id: id, wins: rec.wins, def: BOSS_ROSTER[id] }); }
+    }
+    out.sort(function (a, c) { return c.wins - a.wins; });
+    return out;
+  }
+
+  function hubTrophySpot(i, total) {
+    var span = Math.min(520, 90 * total);
+    var t = total <= 1 ? 0.5 : i / (total - 1);
+    return { x: -span / 2 + span * t, y: 168 };
+  }
+
+  function drawHubTrophies() {
+    var won = defeatedChampions();
+    if (!won.length) { return; }
+    var total = won.length;
+    for (var i = 0; i < total; i++) {
+      var spot = hubTrophySpot(i, total);
+      var x = spot.x, y = spot.y;
+      g2.fillStyle = 'rgba(0,0,0,0.40)';
+      g2.fillRect(x - 22, y + 16, 44, 8);
+      g2.fillStyle = '#2b2f3d';
+      g2.fillRect(x - 20, y + 8, 40, 12);
+      g2.fillStyle = '#3f4658';
+      g2.fillRect(x - 24, y + 4, 48, 6);
+      g2.fillStyle = '#ffd76b';
+      g2.fillRect(x - 14, y + 10, 28, 2);
+      var art = enemyPhoto(won[i].def.art) || enemyCanvas[won[i].def.art];
+      if (art) {
+        g2.drawImage(art, Math.round(x - 17), Math.round(y - 34), 34, 40);
+      } else {
+        g2.fillStyle = won[i].def.col || '#8a8fa0';
+        g2.fillRect(x - 9, y - 30, 18, 36);
+      }
+      g2.fillStyle = 'rgba(255,215,107,0.20)';
+      g2.fillRect(x - 26, y - 40, 52, 3);
+      var wins = won[i].wins;
+      if (wins > 1) {
+        for (var s = 0; s < Math.min(wins, 3); s++) {
+          g2.fillStyle = '#ffd76b';
+          g2.fillRect(x - 10 + s * 8, y + 24, 5, 3);
+        }
+      }
+    }
+  }
+
   function renderHubWorld() {
     g2.setTransform(1 / ART, 0, 0, 1 / ART, 0, 0);
     g2.imageSmoothingEnabled = false;
@@ -8924,6 +8975,7 @@
     list.push({ y: HUB.y, kind: 'hero', d: null });
     list.sort(function (a, b) { return a.y - b.y; });
 
+    drawHubTrophies();
     for (var k = 0; k < list.length; k++) {
       var it = list[k];
       if (it.kind === 'hero') { drawHubHero(); }
@@ -9716,6 +9768,19 @@
           }
         }
         return false;
+      },
+      trophies: function () {
+        return defeatedChampions().map(function (t) { return { id: t.id, wins: t.wins }; });
+      },
+      grantWin: function (id) {
+        if (!meta.bestiary[id]) { meta.bestiary[id] = { seen: 1, wins: 0 }; }
+        meta.bestiary[id].wins = (meta.bestiary[id].wins || 0) + 1;
+        saveMeta();
+        return meta.bestiary[id].wins;
+      },
+      trophySpots: function () {
+        var won = defeatedChampions();
+        return won.map(function (t, i) { return hubTrophySpot(i, won.length); });
       },
       roomFx: function () {
         if (!roomFx) { return null; }
