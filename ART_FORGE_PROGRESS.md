@@ -573,6 +573,19 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Eventi, portale e trappole vengono ora generati **dentro** l'arena, non oltre le mura.
 - Nuovo `tools/test_arena.js`: 17 asserzioni su limiti, camera, props, zona, cinque arene distinte.
 
+## v63 - Set piece: il muro di fel (W14b)
+
+- Prima "fuga" dentro l'arena: ogni ~95 s, se nessun campione e in campo e il portale e sigillato,
+  un **muro di fel** parte da un lato casuale dell'arena e attraversa la stanza a 92+7 per mondo.
+- Chi resta dietro brucia (16 danni al secondo), chi corre avanti e al sicuro. Avviso grande in alto
+  (`FUGGI >` con la freccia del lato giusto), banda verde con particelle e flash all'apparizione.
+- Ricompensa a fine attraversata: 55 frammenti se non ti ha toccato, 25 se ti ha bruciato, piu
+  esperienza nella fuga pulita, con annuncio dedicato.
+- Non parte durante il combattimento con un campione ne mentre il portale e aperto, quindi non
+  spezza mai un momento importante.
+- Nuovo `tools/test_escape.js`: 14 asserzioni su partenza dal bordo, avanzamento, danno dietro,
+  sicurezza davanti, uscita dall'arena, pagamento e lati diversi.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
