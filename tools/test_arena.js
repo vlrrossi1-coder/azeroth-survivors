@@ -87,21 +87,21 @@ dbg.startRun('illidan', 'story');
 step(4);
 const names = [];
 const kinds = [];
-for (let w = 0; w < 5; w++) {
+for (let w = 0; w < 7; w++) {
   dbg.setWorld(w);
   step(2);
   const aw = dbg.arena();
   names.push(aw.name);
   kinds.push(aw.kind);
 }
-ok('five distinct arena names', new Set(names).size === 5, names.join(' | '));
-ok('five distinct zone types', new Set(kinds).size === 5, kinds.join(' | '));
+ok('seven distinct arena names', new Set(names).size === 7, names.join(' | '));
+ok('six distinct zone types', new Set(kinds).size === 6, kinds.join(' | '));
 
 console.log('the arena never breaks the loop');
 ok('no frame errors', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
-console.log('il sesto mondo esiste e ha la sua faccia');
-ok('six worlds ship', dbg.worlds() === 6, String(dbg.worlds()));
+console.log('il settimo mondo esiste e ha la sua faccia');
+ok('seven worlds ship', dbg.worlds() === 7, String(dbg.worlds()));
 const worldsInfo = dbg.worldInfo ? dbg.worldInfo() : null;
 if (worldsInfo) {
   ok('every world has a name and a pool', worldsInfo.every((w) => w.name && w.pool.length >= 3),
@@ -112,7 +112,30 @@ if (worldsInfo) {
 }
 ok('the sixth world has its own arena', /SALA DEL PANTHEON/.test(require('fs')
   .readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
-ok('story still ends after five worlds', /function storyWorlds\(\) \{ return Math\.min\(5/.test(
+ok('the seventh world has its own arena', /RADURA DEL POZZO/.test(require('fs')
+  .readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
+if (worldsInfo) {
+  ok('the last world is Teldrassil', worldsInfo[6].name === 'TELDRESSIL', worldsInfo[6].name);
+  ok('the seventh world drinks the moon', worldsInfo[6].amb === 'petal', worldsInfo[6].amb);
+}
+console.log('il pozzo di luna cura chi resta dentro');
+dbg.startRun('illidan', 'story');
+dbg.setWorld(6);
+step(2);
+const moon = dbg.arena();
+ok('the seventh arena is the moon well', moon.kind === 'moon', moon.kind);
+dbg.setPos(moon.fx, moon.fy);
+step(2);
+ok('the moon well is detected', dbg.zones().moon === 1, JSON.stringify(dbg.zones()));
+dbg.P.hp = Math.max(1, dbg.P.maxHp * 0.4);
+const hp0 = dbg.P.hp;
+step(30);
+ok('the moon well heals inside the ring', dbg.P.hp > hp0, hp0 + ' -> ' + dbg.P.hp);
+dbg.setPos(moon.x0 + 60, moon.y0 + 60);
+step(4);
+ok('outside the moon well nothing is applied', dbg.zones().moon === 0, JSON.stringify(dbg.zones()));
+
+ok('story still ends after six worlds', /function storyWorlds\(\) \{ return Math\.min\(6/.test(
   require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nARENA OK');

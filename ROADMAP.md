@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W30 — Settimo mondo Teldrassil (FATTO in v84: Xavius, Pozzo di Luna, petali)
+- Campagna a sette mondi: Antorus non e piu l ultimo mondo, il Portale porta a Teldrassil contro Xavius.
+- Arena con pozza di luna che cura e accorcia le ricariche; petali lilla come aria del mondo.
+
 ### W21 — Release candidate (FATTO in v82: intro in tre passi e riepilogo di fine run)
 - Tutorial non invasivo (3 stanze), onboarding del portale, schermate di fine run con record.
 - Salvataggi versionati e migrabili, export/import, recupero da corruzione.

@@ -88,7 +88,7 @@ for (const id of ['footman', 'grunt', 'sentinel', 'rifleman', 'kirintor', 'druid
 }
 
 const enemyArt = dbg.enemyPhotoArt();
-ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 26, Object.keys(enemyArt).join(','));
+ok('the game knows ' + Object.keys(enemyArt).length + ' enemy sprites', Object.keys(enemyArt).length === 27, Object.keys(enemyArt).join(','));
 for (const id of ['imp', 'geist', 'bogbeast']) {
   ok('the ' + id + ' points at its own file', enemyArt[id] && enemyArt[id].src === 'assets/enemies/' + id + '.png',
     enemyArt[id] && enemyArt[id].src);
