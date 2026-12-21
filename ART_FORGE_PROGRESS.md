@@ -520,6 +520,28 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
   (`<NOME> POTENZIATA`, livello); a build completa paga esperienza e frammenti.
 - Cosi le evoluzioni hanno una strada fisica: si trova la Fucina nel mondo, non si spera nel dado del level-up.
 
+## v59 - Scala dei livelli, build a 10 pezzi, Ascensione disciplinata
+
+- **Livelli 1-60** (`MAX_LEVEL 60`), curva quadratica `xpForLevel = 4 + L + 0.3L^2`.
+  Misure con bot immortale: livello 16 a 1:30, 32 a 3:00, 54 a 5:00, tetto verso 6:30-7:00.
+  Prima il tetto si toccava a 2:30.
+- **Build fissa**: 6 abilita (`WEAPON_SLOTS`) + 4 talenti (`PASSIVE_SLOTS`) = 10 pezzi, slot separati
+  (prima i talenti consumavano gli slot delle armi).
+- **Abilita fino al livello 12** con scaling dedicato oltre il 6 (`lateSteps`): danno x1.14, area x1.06,
+  ricarica x0.96 per passo, cosi i livelli alti contano davvero.
+- **Forzieri**: prima davano un pick intero (2-3 pick per livello, build saturata al livello 18);
+  ora i forzieri di elite e nemici grossi danno un bonus di esperienza fisso, il pick lo danno solo
+  i campioni. Fine del circolo vizioso esperienza -> pick -> esperienza.
+- **Nemici piu duri col tempo** (`hpMul` con secondo fattore `1 + t/260`): il tasso di uccisioni non
+  esplode, quindi l'esperienza cresce in modo leggibile invece che a valanga.
+- **Ascensione**: compare solo al tetto (60) e solo a build completa; ogni grado costa sempre di piu
+  (`ascendCost`); dopo 4 gradi la carta mostra la casella **NON CHIEDERMELO PIU** che salva la scelta
+  nel profilo e da quel momento il grado si prende in automatico, senza aprire la schermata.
+- **HUD onesto**: `LV10` diventa `LV 10` fino al tetto e `LV60 MAX` dopo, con il grado a destra (`ASC n`);
+  la carta dell'Ascensione mostra `ASCENSIONE - GRADO n` invece di un livello che sembrava quello del
+  personaggio. La schermata di scelta mostra `MAX 60` al tetto.
+- Nuovo `tools/test_progress.js` (22 asserzioni) e `tools/test_pacing.js` aggiornato.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

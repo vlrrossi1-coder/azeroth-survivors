@@ -4,6 +4,9 @@
   var TAU = Math.PI * 2;
   var RUN_TIME = 600;
   var STAGE_TIME = 120;
+  var MAX_LEVEL = 60;
+  var WEAPON_SLOTS = 6;
+  var PASSIVE_SLOTS = 4;
   var BOSS_DELAY = 76;
   var PORTAL_W = 152;
   var PORTAL_H = 86;
@@ -1530,13 +1533,13 @@
   }
 
   var WEAPONS = {
-    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 8, cd: 0.95, dmg: 16, desc: 'Lame che inseguono il nemico piu vicino e tornano indietro trapassando la fila.' },
-    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 8, cd: 1.15, dmg: 16, desc: 'Orbe infuocato che esplode a impatto: danno ad area.' },
-    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 8, cd: 0.6, dmg: 11, desc: 'Turbine di lame attorno a te: colpisce tutti i nemici vicini.' },
-    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 8, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande e travolge i gruppi.' },
-    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 8, cd: 1.5, dmg: 17, desc: 'Fulmine che salta da un nemico all altro: il danno cala a ogni salto.' },
-    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 8, cd: 1.0, dmg: 14, desc: 'Dardo d ombra che perfora la fila senza fermarsi.' },
-    conse: { name: 'Consacrazione', col: '#ffd76b', max: 8, cd: 2.6, dmg: 9, desc: 'Terra consacrata: brucia chiunque ci passi sopra per 4 secondi.' }
+    glaive: { name: 'Warglaive', col: '#7ceb3a', max: 12, cd: 0.95, dmg: 16, desc: 'Lame che inseguono il nemico piu vicino e tornano indietro trapassando la fila.' },
+    fireball: { name: 'Palla di Fuoco', col: '#ff8a3d', max: 12, cd: 1.15, dmg: 16, desc: 'Orbe infuocato che esplode a impatto: danno ad area.' },
+    whirlwind: { name: 'Turbine', col: '#9fe8ff', max: 12, cd: 0.6, dmg: 11, desc: 'Turbine di lame attorno a te: colpisce tutti i nemici vicini.' },
+    holynova: { name: 'Nova Sacra', col: '#ffe89a', max: 12, cd: 1.7, dmg: 18, desc: 'Ondata di luce che si espande e travolge i gruppi.' },
+    chain: { name: 'Fulmine a Catena', col: '#7cc6ff', max: 12, cd: 1.5, dmg: 17, desc: 'Fulmine che salta da un nemico all altro: il danno cala a ogni salto.' },
+    shadow: { name: 'Dardo d\'Ombra', col: '#b58bff', max: 12, cd: 1.0, dmg: 14, desc: 'Dardo d ombra che perfora la fila senza fermarsi.' },
+    conse: { name: 'Consacrazione', col: '#ffd76b', max: 12, cd: 2.6, dmg: 9, desc: 'Terra consacrata: brucia chiunque ci passi sopra per 4 secondi.' }
   };
 
   var PASSIVES = {
@@ -2129,7 +2132,8 @@
   var SAVE_VERSION = 3;
   var meta = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
     paragon: { grade: 0, perks: {}, pending: 0 },
-    unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
+    unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {},
+    autoAscend: false, ascendSeen: 0 };
   var saveBroken = false;
 
   function clampInt(v, lo, hi) {
@@ -2141,8 +2145,11 @@
   function sanitizeMeta(raw) {
     var out = { shards: 0, weapon: 0, armor: 0, talents: {}, gear: {},
       paragon: { grade: 0, perks: {}, pending: 0 },
-      unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {} };
+      unlocked: { glaive: 1, chaos: 1 }, pick: 'glaive', bestiary: {}, boons: {},
+      autoAscend: false, ascendSeen: 0 };
     if (!raw || typeof raw !== 'object') { return out; }
+    out.autoAscend = !!raw.autoAscend;
+    out.ascendSeen = clampInt(raw.ascendSeen, 0, 9999);
     out.shards = clampInt(raw.shards, 0, 99999999);
     out.weapon = clampInt(raw.weapon, 0, ARM_MAX);
     out.armor = clampInt(raw.armor, 0, ARM_MAX);
@@ -2220,7 +2227,8 @@
   function serializeMeta() {
     var out = { v: SAVE_VERSION, shards: meta.shards, weapon: meta.weapon, armor: meta.armor,
       talents: meta.talents, unlocked: meta.unlocked, pick: meta.pick,
-      bestiary: meta.bestiary || {}, boons: meta.boons || {} };
+      bestiary: meta.bestiary || {}, boons: meta.boons || {},
+      autoAscend: !!meta.autoAscend, ascendSeen: meta.ascendSeen || 0 };
     return out;
   }
 
@@ -2261,6 +2269,8 @@
     meta.unlocked = clean.unlocked;
     meta.pick = clean.pick;
     meta.bestiary = clean.bestiary || {};
+    meta.autoAscend = !!clean.autoAscend;
+    meta.ascendSeen = clean.ascendSeen || 0;
     if (data && typeof data.best === 'number' && isFinite(data.best)) {
       best = Math.max(0, Math.round(data.best));
       try { localStorage.setItem('azeroth.best.v1', String(best)); } catch (e) {}
@@ -2546,7 +2556,10 @@
     for (var i = 0; i < P.weapons.length; i++) { if (P.weapons[i].id === id) { return true; } }
     return false;
   }
-  function slotCount() { return P.weapons.length + Object.keys(P.pass).length; }
+  function weaponCount() { return P.weapons.length; }
+  function passiveCount() { return Object.keys(P.pass).length; }
+  function slotCount() { return weaponCount() + passiveCount(); }
+  function atLevelCap() { return P.lvl >= MAX_LEVEL; }
 
   function recalc() {
     var p = P.pass;
@@ -2580,14 +2593,21 @@
     chain: 'wisdom', shadow: 'might', conse: 'area'
   };
 
+  function lateSteps(lvl) {
+    var l = lvl - 1;
+    return Math.max(0, Math.min(l, 11) - 5);
+  }
   function weaponCd(w) {
-    return WEAPONS[w.id].cd * Math.pow(0.9, Math.min(5, w.lvl - 1)) / P.haste / (w.evo ? 1.15 : 1);
+    return WEAPONS[w.id].cd * Math.pow(0.9, Math.min(5, w.lvl - 1)) *
+      Math.pow(0.96, lateSteps(w.lvl)) / P.haste / (w.evo ? 1.15 : 1);
   }
   function weaponDmg(w) {
-    return WEAPONS[w.id].dmg * Math.pow(1.3, Math.min(5, w.lvl - 1)) * P.might * (w.evo ? 1.45 : 1);
+    return WEAPONS[w.id].dmg * Math.pow(1.3, Math.min(5, w.lvl - 1)) *
+      Math.pow(1.14, lateSteps(w.lvl)) * P.might * (w.evo ? 1.45 : 1);
   }
   function weaponArea(w) {
-    return Math.pow(1.12, Math.min(5, w.lvl - 1)) * P.area * (P.sigArea || 1) * (w.evo ? 1.15 : 1);
+    return Math.pow(1.12, Math.min(5, w.lvl - 1)) * Math.pow(1.06, lateSteps(w.lvl)) *
+      P.area * (P.sigArea || 1) * (w.evo ? 1.15 : 1);
   }
 
   function startRun(clsKey, runMode) {
@@ -2923,6 +2943,7 @@
     }
     if (e.boss && e.champion) {
       MUSIC.boss = false;
+      gems.push({ x: e.x, y: e.y, val: 0, chest: true, pick: true, vx: 0, vy: 0, t: 0 });
       var rec = meta.bestiary[e.champion] || { seen: 1, wins: 0 };
       rec.wins = (rec.wins || 0) + 1;
       meta.bestiary[e.champion] = rec;
@@ -3002,22 +3023,32 @@
     if (P.hp <= 0) { P.hp = 0; endRun(false); }
   }
 
-  var XP_SCALE = 0.7;
-  var XP_STEP = 1.55;
-
   function xpForLevel(lvl) {
-    return Math.round(12 * Math.pow(XP_STEP, Math.max(0, lvl - 1)));
+    var l = Math.min(Math.max(1, lvl), MAX_LEVEL);
+    return Math.round(4 + l + 0.3 * l * l);
+  }
+
+  function ascendCost() {
+    return Math.round(xpForLevel(MAX_LEVEL) * 2 * (1 + 0.5 * (P.ascend || 0)));
   }
 
   function addXp(v) {
-    P.xp += v * P.xpMul * XP_SCALE;
-    while (P.xp >= P.xpNext) {
+    S.xpEarned = (S.xpEarned || 0) + v * P.xpMul;
+    P.xp += v * P.xpMul;
+    var guard = 0;
+    while (P.xp >= P.xpNext && guard++ < 40) {
       P.xp -= P.xpNext;
-      P.lvl++;
-      P.xpNext = xpForLevel(P.lvl);
-      S.pendingLevels++;
-      if (P.lvl % 5 === 0) { S.extraPicks = (S.extraPicks || 0) + 1; }
+      if (P.lvl < MAX_LEVEL) {
+        P.lvl++;
+        P.xpNext = xpForLevel(P.lvl);
+        S.pendingLevels++;
+        if (P.lvl % 5 === 0) { S.extraPicks = (S.extraPicks || 0) + 1; }
+      } else {
+        P.xpNext = ascendCost();
+        S.pendingLevels++;
+      }
     }
+    if (P.lvl >= MAX_LEVEL) { P.xpNext = ascendCost(); }
     if (S.pendingLevels > 0 && S.mode === 'play') { openLevelUp(); }
   }
 
@@ -3027,7 +3058,7 @@
     var def = BOSS_ROSTER[id];
     if (!def) { return null; }
     MUSIC.boss = true;
-    var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.15) * 2.0;
+    var hpMul = (1 + S.bossIdx * 1.2) * (1 + P.lvl * 0.05) * 2.0;
     var e = {
       type: 'champion', champion: id, def: def, art: def.art,
       x: x, y: y, r: def.r, artMul: 1.6, hp: def.hp * hpMul, maxHp: def.hp * hpMul,
@@ -3264,7 +3295,7 @@
     S.spawnCd -= dt;
     if (S.spawnCd <= 0) {
       var count = 1 + Math.floor(S.t / 28);
-      var hpMul = 1 + (S.t / 60) * 0.5;
+      var hpMul = (1 + (S.t / 60) * 0.5) * (1 + S.t / 260);
       for (var i = 0; i < count && enemies.length < 260; i++) {
         var p = spawnPoint();
         var kind = pickEnemyType();
@@ -4326,13 +4357,21 @@
       }
       if (d < P.r + 10) {
         gems.splice(i, 1);
-        if (g.chest) {
+        if (g.chest && g.pick) {
           S.pendingLevels++;
           S.flash = 0.28;
           S.flashCol = '#ffd76b';
           addParticle(g.x, g.y, '#ffd76b', 120, 10);
           sfx.pick();
           if (S.mode === 'play') { openLevelUp(); }
+        } else if (g.chest) {
+          var boost = 6 + Math.round(Math.min(S.t, 600) / 40);
+          addXp(boost);
+          popText(g.x, g.y - 8, '+' + boost + ' XP', '#ffd76b');
+          S.flash = Math.max(S.flash, 0.14);
+          S.flashCol = '#ffd76b';
+          addParticle(g.x, g.y, '#ffd76b', 120, 10);
+          sfx.pick();
         } else if (g.heal) {
           P.hp = Math.min(P.maxHp, P.hp + g.heal);
           addParticle(g.x, g.y, '#6cf48f', 90, 5);
@@ -5117,7 +5156,12 @@
     pxText(hpTxt, hpTx, 6, '#ffffff');
 
     hudFrame(3, 13, 26, 8, 'rgba(6,10,18,0.70)');
-    pxText('LV' + P.lvl, 5, 15, '#cfe0ff');
+    pxText(atLevelCap() ? ('LV' + MAX_LEVEL + ' MAX') : ('LV' + P.lvl), 5, 15,
+      atLevelCap() ? '#ffd76b' : '#cfe0ff');
+    if ((P.ascend || 0) > 0) {
+      var ascTxt = 'ASC ' + P.ascend;
+      pxText(ascTxt, Math.round(AW - 5 - textW(ascTxt)), 15, '#b58bff');
+    }
 
     var kt = String(S.kills);
     var kw = textW(kt) + 16;
@@ -5951,15 +5995,17 @@
         pool.push({ kind: 'evo', id: wq.id, lvl: 7 });
       }
     }
-    if (slotCount() < 6) {
+    if (weaponCount() < WEAPON_SLOTS) {
       for (id in WEAPONS) {
         if (!hasWeapon(id)) { pool.push({ kind: 'w', id: id, lvl: 1 }); }
       }
+    }
+    if (passiveCount() < PASSIVE_SLOTS) {
       for (id in PASSIVES) {
         if (!P.pass[id]) { pool.push({ kind: 'p', id: id, lvl: 1 }); }
       }
     }
-    if (pool.length === 0) {
+    if (pool.length === 0 && atLevelCap()) {
       pool.push({ kind: 'boon', id: 'ascend', lvl: (P.ascend || 0) + 1 });
     }
     return pool;
@@ -5976,7 +6022,31 @@
     return opts;
   }
 
+  function ascensionOnly(opts) {
+    return opts.length === 1 && opts[0].kind === 'boon';
+  }
+
+  function autoAscend() {
+    if (!atLevelCap() || !meta.autoAscend) { return false; }
+    var pool = upgradePool();
+    if (pool.length !== 1 || pool[0].kind !== 'boon') { return false; }
+    return true;
+  }
+
+  var lastOptions = [];
+
   function openLevelUp() {
+    if (autoAscend()) {
+      P.ascend = (P.ascend || 0) + 1;
+      meta.ascendSeen = (meta.ascendSeen || 0) + 1;
+      recalc();
+      saveMeta();
+      S.ascendFlash = 0.6;
+      popText(P.x, P.y - 26, 'ASCENSIONE ' + P.ascend, '#b58bff');
+      if (S.pendingLevels > 0) { S.pendingLevels--; }
+      if (S.pendingLevels > 0) { openLevelUp(); return; }
+      return;
+    }
     S.mode = 'levelup';
     if (joystick.active && !S.stickResume) {
       S.stickResume = { id: joystick.id, ox: joystick.ox, oy: joystick.oy,
@@ -5985,13 +6055,14 @@
     joystick.active = false;
     joystick.id = null;
     var opts = levelUpOptions();
+    lastOptions = opts;
     if (opts.length === 0) {
       S.pendingLevels = 0;
       S.mode = 'play';
       hideEl($levelup);
       return;
     }
-    $lvlNum.textContent = String(P.lvl);
+    $lvlNum.textContent = atLevelCap() ? ('MAX ' + MAX_LEVEL) : String(P.lvl);
     $cards.innerHTML = '';
     for (var i = 0; i < opts.length; i++) {
       (function (opt) {
@@ -6013,11 +6084,32 @@
         }
         var body = document.createElement('span');
         body.className = 'card-body';
+        var tag = isBoon ? ('GRADO ' + opt.lvl)
+          : (opt.kind === 'evo' ? 'MAX' : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl));
         body.innerHTML =
           '<b>' + meta.name + '</b>' +
-          '<em>' + (isBoon ? 'ASCENSIONE' : (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO'))) + ' &middot; ' +
-            (opt.kind === 'evo' ? 'MAX' : (opt.lvl === 1 ? 'NUOVO' : 'Liv. ' + opt.lvl)) + '</em>' +
+          '<em>' + (isBoon ? 'ASCENSIONE' : (opt.kind === 'evo' ? 'EVOLUZIONE' : (isW ? 'ABILITA' : 'TALENTO'))) +
+            ' &middot; ' + tag + '</em>' +
           '<span>' + meta.desc + '</span>';
+        if (isBoon && (meta.ascendSeen || 0) >= 4) {
+          var row = document.createElement('span');
+          row.className = 'card-auto';
+          var box = document.createElement('input');
+          box.type = 'checkbox';
+          box.id = 'auto-ascend';
+          box.checked = !!meta.autoAscend;
+          var lbl = document.createElement('span');
+          lbl.textContent = ' NON CHIEDERMELO PIU';
+          row.appendChild(box);
+          row.appendChild(lbl);
+          row.addEventListener('click', function (ev) {
+            if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+            meta.autoAscend = !meta.autoAscend;
+            box.checked = meta.autoAscend;
+            saveMeta();
+          });
+          body.appendChild(row);
+        }
         el.appendChild(body);
         el.addEventListener('click', function () { applyUpgrade(opt); });
         $cards.appendChild(el);
@@ -6033,10 +6125,13 @@
   function applyUpgrade(opt) {
     if (opt.kind === 'boon') {
       P.ascend = (P.ascend || 0) + 1;
+      meta.ascendSeen = (meta.ascendSeen || 0) + 1;
       recalc();
+      saveMeta();
       S.flash = 0.34;
       S.flashCol = '#ceff82';
       S.shake = 6;
+      S.ascendFlash = 0.6;
       sfx.boss();
     } else if (opt.kind === 'evo') {
       for (var k = 0; k < P.weapons.length; k++) {
@@ -8615,6 +8710,47 @@
       },
       warp: function () { return S.warp ? S.warp.t : 0; },
       worldIndex: function () { return S.stage; },
+      levelInfo: function () {
+        return { lvl: P.lvl, max: MAX_LEVEL, ascend: P.ascend || 0, xp: P.xp,
+          xpNext: P.xpNext, cap: atLevelCap(), pending: S.pendingLevels,
+          weapons: weaponCount(), weaponSlots: WEAPON_SLOTS,
+          passives: passiveCount(), passiveSlots: PASSIVE_SLOTS,
+          autoAscend: !!meta.autoAscend, ascendSeen: meta.ascendSeen || 0,
+          earned: Math.round(S.xpEarned || 0) };
+      },
+      setLevel: function (n) {
+        P.lvl = clamp(n | 0, 1, MAX_LEVEL);
+        P.xp = 0;
+        P.xpNext = xpForLevel(P.lvl);
+        return P.lvl;
+      },
+      setAutoAscend: function (v) { meta.autoAscend = !!v; saveMeta(); return meta.autoAscend; },
+      fillBuild: function () {
+        for (var id in WEAPONS) {
+          if (!hasWeapon(id) && P.weapons.length < WEAPON_SLOTS) {
+            P.weapons.push({ id: id, lvl: 12, cd: 0.2 });
+          }
+        }
+        for (var i = 0; i < P.weapons.length; i++) {
+          P.weapons[i].lvl = WEAPONS[P.weapons[i].id].max;
+          P.weapons[i].evo = true;
+        }
+        var n = 0;
+        for (var pid in PASSIVES) {
+          if (n >= PASSIVE_SLOTS) { break; }
+          P.pass[pid] = PASSIVES[pid].max;
+          n++;
+        }
+        recalc();
+        return { weapons: weaponCount(), passives: passiveCount() };
+      },
+      options: function () {
+        return lastOptions.map(function (o) { return o.kind + ':' + o.id + ':' + o.lvl; });
+      },
+      pool: function () {
+        return upgradePool().map(function (o) { return o.kind + ':' + o.id; });
+      },
+      ascendCost: function () { return ascendCost(); },
       setWorld: function (n) {
         S.stage = clamp(n | 0, 0, STAGES.length - 1);
         S.worldStart = S.t;
@@ -8625,7 +8761,7 @@
       championAlive: function () { return !!S.championAlive; },
       xpCurve: function () {
         var out = [];
-        for (var i = 1; i <= 12; i++) { out.push(xpForLevel(i)); }
+        for (var i = 1; i <= MAX_LEVEL; i++) { out.push(xpForLevel(i)); }
         return out;
       },
       hazards: function () {

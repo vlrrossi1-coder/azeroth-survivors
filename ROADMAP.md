@@ -76,7 +76,8 @@ Progressione **visibile**, non solo numeri.
 - I venditori commentano i progressi; il codicex passa da "silhouette" a ritratto, poi a ritratto con ferite.
 - Il portale del Crocevia mostra i mondi conquistati come archi accesi.
 
-### W17 — Identita di build e reliquie
+### W17 — Identita di build e reliquie (parzialmente fatto in v59)
+Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Ascensione solo al tetto.
 - Le **evoluzioni** non si comprano col level-up: si sbloccano nei nodi `Fucina`, cosi la run ha una
   direzione scelta e non un dado.
 - 20 reliquie con effetti strani, non percentuali: "Occhio di Sargeras" (i critici esplodono),
