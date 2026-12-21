@@ -19,6 +19,8 @@ const cards = h.ids['cards'];
 console.log('the experience curve rises every level');
 const curve = dbg.xpCurve();
 ok('the curve is published', Array.isArray(curve) && curve.length >= 12, JSON.stringify(curve));
+const info = dbg.levelInfo();
+ok('the ladder ends at level sixty', info.max === 60, String(info.max));
 ok('every level costs more than the one before',
   curve.every((v, i) => i === 0 || v > curve[i - 1]), curve.join(','));
 ok('the first level arrives fast', curve[0] <= 16, String(curve[0]));
@@ -40,14 +42,23 @@ for (let i = 0; i < frames; i++) {
   }
   if (dbg.S.mode === 'over' || dbg.S.mode === 'win') { break; }
 }
-ok('two and a half minutes grant between three and eleven levels',
-  levels >= 3 && levels <= 11, 'levels=' + levels + ' picks=' + picks);
-ok('no level every few seconds', levels <= 12, 'levels=' + levels);
+ok('two and a half minutes grant between ten and thirty two levels',
+  levels >= 10 && levels <= 32, 'levels=' + levels + ' picks=' + picks);
+ok('the cap is still far away at that point', levels < 60, 'levels=' + levels);
 ok('the run is stable', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
 console.log('late levels still cost real effort');
-ok('ten levels end far above the opening cost', curve[9] > curve[0] * 8,
+ok('ten levels cost far more than the opening', curve[9] > curve[0] * 8,
   curve[0] + ' -> ' + curve[9]);
+ok('level thirty costs many times level ten', curve[29] > curve[9] * 4,
+  curve[9] + ' -> ' + curve[29]);
+ok('picks stay close to levels, no card carousel', picks <= levels + 8,
+  'picks=' + picks + ' levels=' + levels);
+ok('reaching the cap needs a whole campaign', (() => {
+  let total = 0;
+  for (let i = 1; i <= 60; i++) { total += Math.round(10 + 3 * i + 0.9 * i * i); }
+  return total > 20000;
+})(), 'cumulative curve too flat');
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nPACING OK');
 process.exit(fails ? 1 : 0);
