@@ -29,6 +29,7 @@ def main():
         name = key + '_anim.png'
         sheet.save(os.path.join(OUT, name))
         meta['sheets'][key] = name
+        build(FRAME, pose={'bob': 0.0}).image().save(os.path.join(OUT, key + '.png'))
         print(name, sheet.size)
     with open(os.path.join(OUT, 'npc_anim.json'), 'w') as fh:
         json.dump(meta, fh, indent=2)

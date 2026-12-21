@@ -676,3 +676,9 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - **I colpi non sbiancano i nemici**: il flash e una tinta al 42% sopra la posa normale, non la sagoma bianca che la sostituiva.
 - **Nova ed esplosioni**: l anello ora e un onda a piu strati con denti perimetrali e nucleo luminoso; la Consacrazione brucia sul bordo con fiammelle e braci che salgono.
 - **Nemici dentro l arena**: spinti dai colpi non escono piu dai muri, e l ondata speciale non genera piu orchi fuori dalla mappa.
+
+## AF10 — I due vendor del Crocevia (v72)
+
+- **Garrosh**: armatura rossa e nera con tabardo, cintura nera e borchie, Gorehowl **in mezzo al corpo** con due crescenti larghe e filo luminoso, piedi separati dal basamento. Prima la ascia stava di lato e la piastra leggeva marrone.
+- **Re dei Lich**: Frostmourne con filo chiaro e rune che brillano lungo la lama, piastra piu staccata dalla spalla. La posa resta quella iconica.
+- `tools/forge/npc_anim.py` ora scrive anche lo sprite fermo accanto alla striscia di respiro, cosi i due file non si disallineano piu.
