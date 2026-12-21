@@ -542,6 +542,21 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
   personaggio. La schermata di scelta mostra `MAX 60` al tetto.
 - Nuovo `tools/test_progress.js` (22 asserzioni) e `tools/test_pacing.js` aggiornato.
 
+## v60 - Passata sugli effetti
+
+- **Particelle a scia**: sopra una certa velocita la particella disegna una linea orientata al moto
+  invece di un quadratino, piu nucleo bianco sulle particelle luminose: lame, fulmini e schegge ora
+  leggono come movimento.
+- **Impatto**: ogni colpo genera una croce di scintille orientata, i critici aggiungono due anelli
+  (oro + elemento) e i colpi su campioni ed elite lasciano un anello elementale.
+- **Morte**: anello dell'elemento del nemico, secondo anello scuro sui grossi, cosi le ondate si
+  leggono anche con 200 nemici a schermo.
+- **Gemme**: alone pulsante, nucleo bianco, scintille periodiche, e un piccolo anello al momento
+  della raccolta.
+- **Livello**: anello dorato + anello bianco sottile + 10 raggi dal personaggio, aura sul corpo e
+  bagliore sui bordi dello schermo per mezzo secondo.
+- **Ascensione**: onda viola, 14 raggi viola e bianchi, aura persistente sul personaggio.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
