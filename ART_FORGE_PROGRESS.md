@@ -586,6 +586,21 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuovo `tools/test_escape.js`: 14 asserzioni su partenza dal bordo, avanzamento, danno dietro,
   sicurezza davanti, uscita dall'arena, pagamento e lati diversi.
 
+## v64 - Set piece: il duello (W14b)
+
+- Secondo set piece: ogni ~140 s, se non ci sono campioni in campo, nessun muro di fel attivo e il
+  portale e sigillato, parte un **duello**. Il campo si svuota con un'onda di morte, le ondate si
+  fermano e resta un solo nemico potenziato (vita x45 + 6 per secondo di run, danno x1.35, taglia +25%).
+- **Cerchio che si stringe**: parte da 210 unita e chiude di 5.4 al secondo fino a 74. Fuori dal
+  cerchio si brucia (13 danni al secondo), dentro si e al sicuro: il duello diventa un problema di
+  posizione, non solo di danno.
+- HUD dedicato: placca `DUELO` con barra vita del nemico; vignetta scura fuori dal cerchio.
+- Vittoria: 40 frammenti, esperienza pari al 30% del livello successivo, annuncio `DUELO VINTO`.
+- I due set piece non si sovrappongono mai e nessuno dei due parte durante un combattimento con un
+  campione o con il portale aperto.
+- Nuovo `tools/test_duel.js`: 21 asserzioni su campo vuoto, ondate ferme, chiusura del cerchio,
+  danno solo fuori, pavimento del cerchio, vittoria pagata, ritorno delle ondate, mutua esclusione.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.

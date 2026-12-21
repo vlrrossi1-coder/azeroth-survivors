@@ -2556,6 +2556,12 @@
     for (var i = 0; i < P.weapons.length; i++) { if (P.weapons[i].id === id) { return true; } }
     return false;
   }
+  function dbgEnemyCount() {
+    var n = 0;
+    for (var i = 0; i < enemies.length; i++) { if (!enemies[i].dead) { n++; } }
+    return n;
+  }
+
   function weaponCount() { return P.weapons.length; }
   function passiveCount() { return Object.keys(P.pass).length; }
   function slotCount() { return weaponCount() + passiveCount(); }
@@ -2661,6 +2667,8 @@
     S.zoneBuff = 0; S.zoneSlow = 0; S.zoneBurn = 0; S.zoneCurse = 0;
     escape = null;
     escapeTimer = 55;
+    duel = null;
+    duelTimer = 140;
     useArena(0);
     S.championAlive = false;
     S.warp = null;
@@ -3342,6 +3350,7 @@
 
 
   function updateSpawn(dt) {
+    if (duel) { return; }
     S.spawnCd -= dt;
     if (S.spawnCd <= 0) {
       var count = 1 + Math.floor(S.t / 28);
@@ -4642,6 +4651,7 @@
     updateGems(dt);
     updateArenaFeatures(dt);
     updateEscape(dt);
+    updateDuel(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -5104,6 +5114,114 @@
       col: clean ? '#ffe066' : '#9fd6ff' });
     escape = null;
     escapeTimer = 95;
+  }
+
+  var duel = null;
+  var duelTimer = 140;
+
+  function clearFieldForDuel() {
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (e.dead) { continue; }
+      e.dead = true;
+      addDeathFx(e);
+    }
+    S.deadFlag = true;
+    eproj = [];
+    telegraphs = [];
+  }
+
+  function startDuel(forceType) {
+    if (!arena || duel || escape) { return null; }
+    var pool = STAGES[S.stage].pool;
+    var type = forceType || pool[Math.floor(Math.random() * pool.length)];
+    clearFieldForDuel();
+    var cx = P.x + rand(-40, 40);
+    var cy = P.y + rand(-40, 40);
+    var spot = clampToArena(cx, cy, 200);
+    var foe = spawnEnemyAt(spot.x, spot.y, type, 1);
+    if (!foe) { return null; }
+    var duelScale = 45 + S.t * 6;
+    foe.hp = foe.maxHp * duelScale;
+    foe.maxHp = foe.hp;
+    foe.dmg = Math.round(foe.dmg * 1.35);
+    foe.spd = foe.spd * 1.1;
+    foe.elite = true;
+    foe.duel = true;
+    foe.xp = foe.xp * 6;
+    foe.r = foe.r * 1.25;
+    duel = { foe: foe, cx: spot.x, cy: spot.y, r: 210, minR: 74, shrink: 5.4, t: 0, hits: 0 };
+    S.announce = { text: 'DUELO', sub: 'RESTA NEL CERCHIO', col: '#ff5c7a', t: 2.6, max: 2.6 };
+    S.flash = Math.max(S.flash, 0.3);
+    S.flashCol = '#ff5c7a';
+    if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
+    rings.push({ x: spot.x, y: spot.y, r: 10, grow: 420, maxR: 220, dmg: 0, hit: [], col: '#ff5c7a' });
+    sfx.boss();
+    return duel;
+  }
+
+  function endDuel(win) {
+    if (!duel) { return; }
+    if (win) {
+      var gain = Math.round(40 * metaMods().greed);
+      meta.shards += gain;
+      saveMeta();
+      addXp(Math.max(12, Math.round(P.xpNext * 0.3)));
+      S.announce = { text: 'DUELO VINTO', sub: '+' + gain + ' FRAMMENTI', col: '#ffe066',
+        t: 2.4, max: 2.4 };
+      popText(P.x, P.y - 24, '+' + gain, '#ffd76b');
+      rings.push({ x: P.x, y: P.y, r: 8, grow: 320, maxR: 160, dmg: 0, hit: [], col: '#ffe066' });
+    }
+    duel = null;
+    duelTimer = 140;
+  }
+
+  function updateDuel(dt) {
+    if (!arena) { return; }
+    if (!duel) {
+      duelTimer -= dt;
+      if (duelTimer <= 0 && S.mode === 'play' && !S.championAlive && !escape &&
+        (!portal || portal.state === 'dormant')) {
+        duelTimer = 140;
+        startDuel();
+      }
+      return;
+    }
+    duel.t += dt;
+    if (duel.r > duel.minR) { duel.r -= duel.shrink * dt; }
+    var foe = duel.foe;
+    if (!foe || foe.dead) { endDuel(true); return; }
+    var dx = P.x - duel.cx, dy = P.y - duel.cy;
+    var outside = dx * dx + dy * dy > duel.r * duel.r;
+    if (outside) {
+      duel.hits += dt;
+      if (Math.random() < 0.2) { addParticle(P.x, P.y, '#ff5c7a', 110, 1); }
+      if (P.invuln <= 0) {
+        P.hp -= 13 * dt;
+        if (P.hp <= 0) { P.hp = 0; endRun(false); }
+      }
+    }
+  }
+
+  function drawDuel() {
+    if (!duel) { return; }
+    var x = duel.cx - cam.x, y = duel.cy - cam.y;
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
+    g2.globalAlpha = 0.30;
+    g2.fillStyle = '#0a0408';
+    g2.beginPath();
+    g2.rect(0, 0, W, H);
+    g2.arc(x, y, duel.r, 0, TAU, true);
+    g2.fill();
+    g2.globalAlpha = 0.75 + pulse * 0.25;
+    g2.strokeStyle = '#ff5c7a';
+    g2.lineWidth = 3;
+    g2.beginPath(); g2.arc(x, y, duel.r, 0, TAU); g2.stroke();
+    g2.lineWidth = 1;
+    g2.globalAlpha = 0.4;
+    g2.strokeStyle = '#ffd0d8';
+    g2.beginPath(); g2.arc(x, y, duel.r - 7, 0, TAU); g2.stroke();
+    g2.globalAlpha = 1;
   }
 
   function drawEscape() {
@@ -5697,6 +5815,19 @@
       g2.globalAlpha = 1;
     }
 
+    if (duel && duel.foe && !duel.foe.dead) {
+      var dw = Math.min(AW - 24, 150);
+      var dx0 = Math.round(AW / 2 - dw / 2);
+      var dyy = Math.round(AH * 0.13);
+      hudFrame(dx0, dyy, dw, 15, 'rgba(24,6,12,0.80)', 'rgba(255,92,122,0.5)');
+      pxText('DUELO', dx0 + Math.round(dw / 2 - textW('DUELO') / 2), dyy + 2, '#ff8ea3');
+      var frac = clamp(duel.foe.hp / duel.foe.maxHp, 0, 1);
+      g2.fillStyle = 'rgba(0,0,0,0.6)';
+      g2.fillRect(dx0 + 3, dyy + 10, dw - 6, 4);
+      g2.fillStyle = '#ff5c7a';
+      g2.fillRect(dx0 + 3, dyy + 10, Math.round((dw - 6) * frac), 4);
+    }
+
     if (escape) {
       var arrow = escape.dir === 0 ? '>' : (escape.dir === 1 ? '<' : (escape.dir === 2 ? 'v' : '^'));
       var warn = 'FUGGI ' + arrow;
@@ -6105,6 +6236,7 @@
     drawArenaFeature();
     drawArenaWalls();
     drawEscape();
+    drawDuel();
 
     var i, p;
 
@@ -9254,6 +9386,34 @@
       },
       setPos: function (x, y) { P.x = x; P.y = y; return { x: P.x, y: P.y }; },
       playerPos: function () { return { x: P.x, y: P.y }; },
+      duel: function () {
+        if (!duel) { return null; }
+        return { r: duel.r, minR: duel.minR, cx: duel.cx, cy: duel.cy,
+          foeHp: duel.foe ? duel.foe.hp : 0, foeMax: duel.foe ? duel.foe.maxHp : 0,
+          foeDead: !duel.foe || !!duel.foe.dead, hits: duel.hits };
+      },
+      triggerDuel: function (type) { duelTimer = 0; return !!startDuel(type); },
+      setDuelTimer: function (n) { duelTimer = n; return duelTimer; },
+      setDuelRing: function (r) {
+        if (!duel) { return 0; }
+        duel.r = Math.max(duel.minR, r);
+        return duel.r;
+      },
+      parkDuelFoe: function () {
+        if (!duel || !duel.foe) { return false; }
+        duel.foe.x = duel.cx + 900;
+        duel.foe.y = duel.cy + 900;
+        duel.foe.spd = 0;
+        return true;
+      },
+      enemiesInField: function () { return dbgEnemyCount(); },
+      killDuelFoe: function () {
+        if (!duel || !duel.foe) { return false; }
+        duel.foe.hp = 0;
+        duel.foe.dead = true;
+        updateDuel(0.016);
+        return true;
+      },
       escape: function () {
         if (!escape) { return null; }
         return { dir: escape.dir, pos: escape.pos, speed: escape.speed,
