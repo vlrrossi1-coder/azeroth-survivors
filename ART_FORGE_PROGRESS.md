@@ -614,6 +614,23 @@ Nessuna regressione di frame: 180 frame di run con sprite forzati, `errors: 0`.
 - Nuovo `tools/test_siege.js`: 16 asserzioni su breccia sul bordo, arcieri che sparano, integrita che
   cala, vittoria pagata, caduta che libera rinforzi, mutua esclusione con duello e muro di fel.
 
+## v66 - Il boss cambia la stanza (W15a)
+
+- In fase 2 il campione **modifica l'arena** invece di limitarsi a picchiare piu forte:
+  `roomEffect(champion)` mappa ogni campione su un effetto di stanza.
+- **Jaina** ghiaccia il pavimento: 4 lastre di ghiaccio, chi ci sta dentro si muove al 72%, con crepe
+  animate e bordo luminoso.
+- **Thrall** solleva 4 colonne di pietra: fanno da riparo e **fermano i proiettili nemici** (le palle
+  si rompono in schegge all impatto).
+- **Maiev** spegne la luce: vignetta quasi totale con un alone di 190 unita attorno al personaggio,
+  i telegrafi restano leggibili.
+- **Malfurion** fa crescere radici attorno al giocatore, **Tyrande, Velen e Anduin** accendono la
+  stanza di luce, gli altri campioni fanno tremare il suolo.
+- Annuncio `LA STANZA CAMBIA` con il sottotitolo dell effetto; l effetto dura 45 s e si spegne quando
+  il campione muore o si cambia mondo.
+- Nuovo `tools/test_room.js`: 11 asserzioni su mappatura dei campioni, presenza di lastre e colonne,
+  annuncio, pulizia e attivazione reale al passaggio di fase.
+
 ## Prossime azioni
 
 1. Portale Oscuro come uscita di mondo (sbloccato dal boss) - vedi ROADMAP.md, W13.
