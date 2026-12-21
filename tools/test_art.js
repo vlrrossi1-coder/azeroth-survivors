@@ -13,7 +13,7 @@ const dbg = h.dbg;
 const roster = Object.keys(dbg.enemyRoster);
 const art = dbg.enemyArtKeys();
 
-ok('the roster has its archetypes', roster.length === 12, String(roster.length));
+ok('the roster has its archetypes', roster.length === 15, String(roster.length));
 
 const missing = roster.filter((k) => art.indexOf(k) < 0);
 ok('every enemy has its own sprite', missing.length === 0, missing.join(','));

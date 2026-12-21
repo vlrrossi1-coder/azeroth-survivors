@@ -24,6 +24,7 @@ ENEMIES = os.path.join(ROOT, 'assets', 'enemies')
 ENEMY_SIZES = {
     'footman': 64, 'grunt': 64, 'sentinel': 64, 'rifleman': 64, 'kirintor': 64,
     'druid': 64, 'priest': 64, 'huntress': 64, 'knight': 64, 'paladin': 64,
+    'imp': 64, 'geist': 64, 'bogbeast': 64,
     'treant': 96, 'elemental': 96,
 }
 

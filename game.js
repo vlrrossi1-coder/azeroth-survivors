@@ -1104,6 +1104,146 @@
         '..................',
         '..................'
       ]
+    },
+    imp: {
+      w: 16, h: 19, scale: 1,
+      pal: { 'K': '#12101a', 'A': '#843a1e', 'Z': '#be5042', 'Y': '#331c05', 'X': '#88ec49', 'W': '#128618', 'V': '#dbcfbd', 'U': '#220b10', 'T': '#eaffd0' },
+      rows: [
+        '.....KKKKKK.....',
+        '.....KKYYKK.....',
+        '.KK..KKAAKK..KK.',
+        '.KUK.KYAAYK.KUK.',
+        '.KUUKKYAZYKKUUK.',
+        'KUUUUKUYYYKUUUUK',
+        'KKUUUUKYYKUUUUUK',
+        '.KUUUUYAAYUUUUK.',
+        '.KKUUUAAAAUUUKK.',
+        '..KKUYAAAAYUKK..',
+        '...KKAAZZAAKK...',
+        '....KAAXXYAK....',
+        '....YYYAAYYY....',
+        '....KKYYYAKK....',
+        '....KKAYYAKKK...',
+        '.....KAUKAK.....',
+        '.....KYKKYK.....',
+        '.....KUKKUK.....',
+        '......K..K......'
+      ],
+      rows2: [
+        '.....KKYYKK.....',
+        '.KK..KKAAKK..KK.',
+        '.KUK.KYAAYK.KUK.',
+        '.KUUKKYZXYKKUUK.',
+        '.UUUUKUYYYKKUUUK',
+        'KUUUUUKYYKKUUUUK',
+        '.KUUUUYYYYUUUUK.',
+        '.KKUUUAAAAUUUKK.',
+        '..KKUYAAAAYUKK..',
+        '...KKAAAAAAKK...',
+        '....KAAXXYAK....',
+        '....YYYZZYYY....',
+        '....UUYAYYUU....',
+        '....KKAUYAKKK...',
+        '.....KYKUAK.....',
+        '.....KKKKAK.....',
+        '........KUK.....',
+        '........KKK.....',
+        '................'
+      ],
+    },
+    geist: {
+      w: 16, h: 20, scale: 1,
+      pal: { 'K': '#12101a', 'A': '#6b798a', 'Z': '#b2bfc8', 'Y': '#323b4c', 'X': '#292f3c', 'W': '#c5fffa', 'V': '#597ea9', 'U': '#ffffff' },
+      rows: [
+        '................',
+        '.....KKKKKK.....',
+        '.....KKYAKK.....',
+        '.....KXYZXK.....',
+        '......KAAK......',
+        '.....KKXXKK.....',
+        '.....KYXXYX.....',
+        '.....XAAYYY.....',
+        '.....YAAYYYK....',
+        '....KYYXXXAK....',
+        '....KYXXXXYK....',
+        '.....YXXXXY.....',
+        '.....XYYYYY.....',
+        '....KKYYYYKK....',
+        '......YYYY......',
+        '......YXXY......',
+        '......YXKY......',
+        '......XKKX......',
+        '.....KXKKXK.....',
+        '.....KKKKKK.....'
+      ],
+      rows2: [
+        '......KKKK......',
+        '.....KKYYKK.....',
+        '.....KXYAXK.....',
+        '.....KXYAXK.....',
+        '.....KKYYKK.....',
+        '.....KYXXYK.....',
+        '.....XAZAYX.....',
+        '.....YAAYYY.....',
+        '....KYYXXXAK....',
+        '....KYXXXKYK....',
+        '.....YXXXXY.....',
+        '.....YXXXYY.....',
+        '....KKYYYYKK....',
+        '.....KYXYYK.....',
+        '......YXXY......',
+        '......XKXY......',
+        '.....KXKKX......',
+        '......KKKX......',
+        '......KKKKK.....',
+        '.....KKK........'
+      ],
+    },
+    bogbeast: {
+      w: 20, h: 19, scale: 1,
+      pal: { 'K': '#12101a', 'A': '#3c5829', 'Z': '#69804b', 'Y': '#0e1f0b', 'X': '#8eab4e', 'W': '#abffdc', 'V': '#ffe066' },
+      rows: [
+        '....................',
+        '......KK...KK.......',
+        '......KZYKKAZK......',
+        '.....KKXZWXZZK......',
+        '.....KAZAYYAZAK.....',
+        '...KKKAAZAAZAAKKK...',
+        '...KYAAAAAAZYAAYK...',
+        '...KAAZAYYYAYAAAK...',
+        '..KYAZAAXAAXYAZAAK..',
+        '..KAAZAAAAAAYYZAAK..',
+        '..KAZAAAAAAYYYAZAK..',
+        '.KYAAAAAAAYYYYYAAYK.',
+        '.KYYKYAAYYYYYYYKYYK.',
+        '.KAZKKYYYYYYYYKKZAK.',
+        '..KKK.KAAKKAAY.KKK..',
+        '..KKK.YAY..KAY..KK..',
+        '.....KYAK..KAYK.....',
+        '.....KYYK..KYYK.....',
+        '.....KKKK..KKKK.....'
+      ],
+      rows2: [
+        '......KK...KK.......',
+        '......KAKKKKAK......',
+        '.....KKXZXZZXK......',
+        '.....KAXAYYAZYK.....',
+        '....KKAAAAAAAAKK....',
+        '...KKAAAZAAZYYAKK...',
+        '...KAAAAYYYAYAAAK...',
+        '..KYAZAAXYYXYAZAYK..',
+        '..KAAZAAZAAZYYZAAK..',
+        '..KAZAAAAAAYYYAZAK..',
+        '.KYYKKYYYYAYYYYZAYK.',
+        '.KAXKKKAYKYYYYYYYYK.',
+        '..KKK.YAAKYYYYKKZAK.',
+        '..KK..YAK.KYAKKKZAK.',
+        '.....KYAK..KAY..KK..',
+        '.....KYYK..KAYK.....',
+        '.....KKKKK.KYYK.....',
+        '....KKKKKK.KYYK.....',
+        '....KKKKKKKKKKK.....'
+      ],
     }
   };
 
@@ -1648,7 +1788,13 @@
     treant: { name: 'Antico Treant', r: 24, hp: 180, spd: 40, dmg: 16, xp: 6,
       col: '#5a8a3a', dark: '#22300f', role: 'tank', tough: true },
     elemental: { name: 'Elementale d Acqua', r: 18, hp: 70, spd: 56, dmg: 10, xp: 5,
-      col: '#6ec8ff', dark: '#1a3a5c', ranged: true, role: 'caster', splashes: true }
+      col: '#6ec8ff', dark: '#1a3a5c', ranged: true, role: 'caster', splashes: true },
+    imp: { name: 'Imp Felo', r: 10, hp: 18, spd: 108, dmg: 8, xp: 3,
+      col: '#7ceb3a', dark: '#1f4a12', ranged: true, role: 'caster', splashes: false },
+    geist: { name: 'Geist di Ghiaccio', r: 12, hp: 22, spd: 96, dmg: 8, xp: 3,
+      col: '#9ff0ff', dark: '#20404a', role: 'runner' },
+    bogbeast: { name: 'Bestia della Palude', r: 16, hp: 78, spd: 50, dmg: 14, xp: 4,
+      col: '#7ba83c', dark: '#22300f', role: 'tank', tough: true }
   };
 
   var BOSS_LORE = {
@@ -1791,7 +1937,7 @@
     {
       name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#22303f', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: '#2f4152',
       tileDim: '#1f2c3a', accent: 'rgba(160,220,255,0.55)',
-      pool: ['kirintor', 'elemental', 'treant']
+      pool: ['kirintor', 'geist', 'treant']
     },
     {
       name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#271c33', 'propDark': '#332347', 'propLight': '#4a3266', tile: '#362646',
@@ -1801,12 +1947,12 @@
     {
       name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#172d33', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: '#22424a',
       tileDim: '#142b31', accent: 'rgba(120,230,210,0.55)',
-      pool: ['druid', 'priest', 'huntress']
+      pool: ['druid', 'bogbeast', 'huntress']
     },
     {
       name: 'ANTORUS', boss: 'IL PANTHEON', floor: '#2a1a1a', 'propDark': '#3a2020', 'propLight': '#6a3028',
       tile: '#3c1f1c', tileDim: '#25120f', accent: 'rgba(255,120,90,0.55)',
-      pool: ['paladin', 'treant', 'elemental']
+      pool: ['imp', 'paladin', 'elemental']
     }
   ];
   (function () {
@@ -2661,11 +2807,22 @@
   }
 
   function weaponCount() { return P.weapons.length; }
-  function passiveCount() { return Object.keys(P.pass).length; }
+  var passCountCache = -1;
+
+  function passiveCount() {
+    if (passCountCache >= 0) { return passCountCache; }
+    var n = 0;
+    for (var k in P.pass) { if (P.pass[k]) { n++; } }
+    passCountCache = n;
+    return n;
+  }
+
+  function dirtyPass() { passCountCache = -1; }
   function slotCount() { return weaponCount() + passiveCount(); }
   function atLevelCap() { return P.lvl >= MAX_LEVEL; }
 
   function recalc() {
+    dirtyPass();
     var p = P.pass;
     var mm = metaMods();
     var asc = P.ascend || 0;
@@ -2823,6 +2980,18 @@
     return keys.map(function (o) { return o.id; });
   }
 
+  function setBigText(on) {
+    S.bigText = !!on;
+    try { localStorage.setItem('azeroth.bigtext', S.bigText ? '1' : '0'); } catch (e) {}
+    try {
+      if (document.body && document.body.classList) {
+        if (S.bigText) { document.body.classList.add('ui-large'); }
+        else { document.body.classList.remove('ui-large'); }
+      }
+    } catch (e2) {}
+    return S.bigText;
+  }
+
   function recordBook() {
     if (!meta.records || typeof meta.records !== 'object') {
       meta.records = { dailyDate: 0, dailySecs: 0, dailyStreak: 0, rushBest: 0, rushWins: 0 };
@@ -2930,6 +3099,7 @@
   }
 
   function addDamageNumber(x, y, val, crit) {
+    if (S.lowFxDeep) { return; }
     if (enemies.length > 140 && !crit) { return; }
     dmgNumbers.push({ x: x + rand(-5, 5), y: y - 6, val: val, life: crit ? 0.95 : 0.7, vy: crit ? -62 : -48, crit: !!crit });
     var numCap = enemies.length > 120 ? 26 : 60;
@@ -6913,7 +7083,7 @@
     var gap = 2;
     var ix = 4;
     var iy = AH - 30;
-    var stripW = Math.min(AW - 8, (P.weapons.length + Object.keys(P.pass).length) * (ico + gap) + 4);
+    var stripW = Math.min(AW - 8, (P.weapons.length + passiveCount()) * (ico + gap) + 4);
     hudFrame(2, iy - 2, stripW, ico + 6, 'rgba(6,9,16,0.62)', 'rgba(90,120,170,0.22)');
     for (var i = 0; i < P.weapons.length; i++) {
       var wp = P.weapons[i];
@@ -7039,7 +7209,7 @@
         meta.name + (w.evo ? ' · EVOLUTA' : (w.lvl >= meta.max ? ' · MAX' : '')), meta.desc,
         Math.min(w.lvl, meta.max), meta.max));
     }
-    if (Object.keys(P.pass).length) {
+    if (passiveCount()) {
       var head2 = document.createElement('div');
       head2.className = 'sec';
       head2.textContent = 'TALENTI';
@@ -7074,6 +7244,15 @@
       s3.textContent = S.lowFx ? 'EFFETTI: RIDOTTI' : 'EFFETTI: PIENI';
       s3.addEventListener('click', function () { S.lowFx = !S.lowFx; renderPauseSheet(); });
       $pauseSettings.appendChild(s3);
+
+      var s6 = document.createElement('button');
+      s6.className = 'toggle' + (S.bigText ? ' on' : '');
+      s6.textContent = S.bigText ? 'TESTO: GRANDE' : 'TESTO: NORMALE';
+      s6.addEventListener('click', function () {
+        setBigText(!S.bigText);
+        renderPauseSheet();
+      });
+      $pauseSettings.appendChild(s6);
 
       var s5 = document.createElement('button');
       s5.className = 'toggle' + (S.colorblind ? ' on' : '');
@@ -8381,7 +8560,10 @@
     anduin: 'assets/enemies/anduin.png',
     khadgar: 'assets/enemies/khadgar.png',
     velen: 'assets/enemies/velen.png',
-    aman: 'assets/enemies/aman.png'
+    aman: 'assets/enemies/aman.png',
+    imp: 'assets/enemies/imp.png',
+    geist: 'assets/enemies/geist.png',
+    bogbeast: 'assets/enemies/bogbeast.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
@@ -8389,7 +8571,8 @@
 
   var ENEMY_WALK = { cols: 4, fps: 7, keys: {
     footman: 1, grunt: 1, sentinel: 1, rifleman: 1, kirintor: 1, druid: 1,
-    priest: 1, huntress: 1, knight: 1, paladin: 1, treant: 1, elemental: 1
+    priest: 1, huntress: 1, knight: 1, paladin: 1, treant: 1, elemental: 1,
+    imp: 1, geist: 1, bogbeast: 1
   } };
   var walkImg = {}, walkReady = {};
 
@@ -10372,7 +10555,11 @@
     S.fps = S.fpsAcc;
     if (S.mode === 'play' && S.fps > 0 && S.fps < 46) {
       S.lowT = (S.lowT || 0) + dt;
-      if (S.lowT > 1.5) { S.lowFx = true; }
+      if (S.lowT > 1.5 && !S.lowFxAuto) { S.lowFx = true; S.lowFxAuto = true; }
+      if (S.lowT > 4 && !S.lowFxDeep) {
+        S.lowFxDeep = true;
+        S.shakeOff = true;
+      }
     } else {
       S.lowT = 0;
     }
@@ -10478,6 +10665,8 @@
     try { S.shakeOff = localStorage.getItem('azeroth.shake') === '0'; } catch (e) { S.shakeOff = false; }
     try { S.lowFx = localStorage.getItem('azeroth.lowfx') === '1'; } catch (e) { S.lowFx = false; }
     try { S.colorblind = localStorage.getItem('azeroth.colorblind') === '1'; } catch (e) { S.colorblind = false; }
+    try { S.bigText = localStorage.getItem('azeroth.bigtext') === '1'; } catch (e) { S.bigText = false; }
+    if (S.bigText) { setBigText(true); }
     try {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       S.calm = !!(calm && calm.matches);
@@ -11107,6 +11296,8 @@
       },
       colorblind: function () { return !!S.colorblind; },
       setColorblind: function (on) { S.colorblind = !!on; return S.colorblind; },
+      bigText: function () { return !!S.bigText; },
+      setBigText: function (on) { return setBigText(on); },
       killChampions: function () {
         var n = 0;
         for (var i = 0; i < enemies.length; i++) {

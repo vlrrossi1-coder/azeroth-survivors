@@ -164,7 +164,7 @@ ok('the champion is still on the field', !!champ && !champ.dead);
 console.log('the standard enemies walk');
 const walk = dbg.walkArt();
 const walkIds = Object.keys(walk);
-ok('all twelve walkers have a sheet slot', walkIds.length === 12, String(walkIds.length));
+ok('all fifteen walkers have a sheet slot', walkIds.length === 15, String(walkIds.length));
 let noWalk = null, badWalk = null, flatWalk = null;
 for (const id of walkIds) {
   const slot = walk[id];
@@ -209,7 +209,7 @@ ok('the evolved consecration keeps a rune zone alive', ed.counts().evo.zone > 0,
 console.log('the enemies strike, not just walk');
 const atk = dbg.atkArt();
 const atkIds = Object.keys(atk);
-ok('all twelve walkers have a strike strip', atkIds.length === 12, String(atkIds.length));
+ok('all fifteen walkers have a strike strip', atkIds.length === 15, String(atkIds.length));
 let noAtk = null, badAtk = null;
 for (const id of atkIds) {
   const slot = atk[id];
