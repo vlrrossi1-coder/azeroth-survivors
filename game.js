@@ -1927,32 +1927,32 @@
     {
       name: 'DUROTAR', boss: 'SIGNORE DEL TERRORE', floor: '#3b2a1e', 'propDark': '#4a3222', 'propLight': '#6b4a2f', tile: '#4b3626',
       tileDim: '#33251a', accent: 'rgba(255,170,80,0.55)',
-      pool: ['footman', 'rifleman', 'grunt']
+      pool: ['footman', 'rifleman', 'grunt'], amb: 'dust'
     },
     {
       name: 'FEL OUTLAND', boss: 'INFERNALE ANTICO', floor: '#22321b', 'propDark': '#2c3d22', 'propLight': '#3f5a2c', tile: '#2f4523',
       tileDim: '#1e2e17', accent: 'rgba(124,235,58,0.55)',
-      pool: ['huntress', 'sentinel', 'elemental']
+      pool: ['huntress', 'sentinel', 'elemental'], amb: 'ember'
     },
     {
       name: 'CORONA DI GHIACCIO', boss: 'RE LICH', floor: '#22303f', 'propDark': '#2a3a4d', 'propLight': '#4a6480', tile: '#2f4152',
       tileDim: '#1f2c3a', accent: 'rgba(160,220,255,0.55)',
-      pool: ['kirintor', 'geist', 'treant']
+      pool: ['kirintor', 'geist', 'treant'], amb: 'snow'
     },
     {
       name: 'TEMPIO NERO', boss: 'SIGNORE DELL_ORRORE', floor: '#271c33', 'propDark': '#332347', 'propLight': '#4a3266', tile: '#362646',
       tileDim: '#241a30', accent: 'rgba(190,130,255,0.55)',
-      pool: ['knight', 'paladin', 'priest']
+      pool: ['knight', 'paladin', 'priest'], amb: 'void'
     },
     {
       name: 'ZANGARMARSH', boss: 'IDRA DELLE PALUDI', floor: '#172d33', 'propDark': '#1f3a3d', 'propLight': '#2f5a5e', tile: '#22424a',
       tileDim: '#142b31', accent: 'rgba(120,230,210,0.55)',
-      pool: ['druid', 'bogbeast', 'huntress']
+      pool: ['druid', 'bogbeast', 'huntress'], amb: 'spore'
     },
     {
       name: 'ANTORUS', boss: 'IL PANTHEON', floor: '#2a1a1a', 'propDark': '#3a2020', 'propLight': '#6a3028',
       tile: '#3c1f1c', tileDim: '#25120f', accent: 'rgba(255,120,90,0.55)',
-      pool: ['imp', 'paladin', 'elemental']
+      pool: ['imp', 'paladin', 'elemental'], amb: 'ash'
     }
   ];
   (function () {
@@ -4434,6 +4434,118 @@
     g2.globalAlpha = 1;
   }
 
+  var AMB_KINDS = {
+    dust: { col: '#f2dcb0', hot: '#fff6dc', spd: 30, sway: 34, alpha: 0.80, shape: 'streak' },
+    ember: { col: '#c6ff62', hot: '#ffffff', spd: -54, sway: 20, alpha: 0.88, shape: 'ember' },
+    snow: { col: '#eaf7ff', hot: '#ffffff', spd: 44, sway: 26, alpha: 0.80, shape: 'flake' },
+    void: { col: '#e2d2ff', hot: '#ffffff', spd: -20, sway: 12, alpha: 0.88, shape: 'mote' },
+    spore: { col: '#b6ffe4', hot: '#f2fffb', spd: -14, sway: 18, alpha: 0.80, shape: 'spore' },
+    ash: { col: '#e0d2c2', hot: '#ffab6a', spd: 56, sway: 28, alpha: 0.62, shape: 'ash' }
+  };
+  var ambParts = [];
+  var ambKind = '';
+  var ambWind = 0;
+
+  function stageAmb() {
+    var st = STAGES[clamp(S.stage, 0, STAGES.length - 1)];
+    return (st && st.amb) || 'dust';
+  }
+
+  function ambientCount(kind) {
+    var base = kind === 'snow' ? 210 : (kind === 'ash' ? 190 : (kind === 'ember' ? 130 : 160));
+    return S.lowFx ? Math.round(base * 0.38) : base;
+  }
+
+  function resetAmbient() {
+    ambKind = stageAmb();
+    ambParts.length = 0;
+    var n = ambientCount(ambKind);
+    for (var i = 0; i < n; i++) {
+      ambParts.push({
+        x: rand(-10, W + 10),
+        y: rand(-10, H + 10),
+        front: i % 6 === 0,
+        ph: rand(0, TAU),
+        hot: i % 7 === 0
+      });
+    }
+  }
+
+  function updateAmbient(dt) {
+    var kind = stageAmb();
+    if (kind !== ambKind || !ambParts.length) { resetAmbient(); }
+    var conf = AMB_KINDS[ambKind] || AMB_KINDS.dust;
+    ambWind = Math.sin(S.t * 0.40) * 30 + Math.sin(S.t * 0.17 + 2.1) * 16;
+    var gust = 0.82 + 0.30 * (0.5 + 0.5 * Math.sin(S.t * 0.9));
+    for (var i = 0; i < ambParts.length; i++) {
+      var p = ambParts[i];
+      var z = p.front ? 1.3 : 0.8;
+      p.x += (ambWind * z + Math.sin(S.t * 1.3 + p.ph) * conf.sway) * dt;
+      p.y += conf.spd * z * gust * dt;
+      if (p.x < -12) { p.x += W + 24; }
+      else if (p.x > W + 12) { p.x -= W + 24; }
+      if (p.y < -12) { p.y += H + 24; }
+      else if (p.y > H + 12) { p.y -= H + 24; }
+    }
+  }
+
+  function drawAmbient(front) {
+    if (!ambParts.length) { return; }
+    var conf = AMB_KINDS[ambKind] || AMB_KINDS.dust;
+    var px = ART;
+    var i, p, x, y, a, sz;
+    for (i = 0; i < ambParts.length; i++) {
+      p = ambParts[i];
+      if (!!p.front !== !!front) { continue; }
+      x = Math.round(p.x);
+      y = Math.round(p.y);
+      sz = px * (p.front ? 2 : 1);
+      a = conf.alpha * (p.front ? 1 : 0.78);
+      g2.fillStyle = p.hot ? conf.hot : conf.col;
+      if (conf.shape === 'flake') {
+        g2.globalAlpha = a;
+        if (p.front) {
+          g2.fillRect(x - sz, y, sz * 3, sz);
+          g2.fillRect(x, y - sz, sz, sz * 3);
+        } else {
+          g2.fillRect(x, y, sz, sz * 2);
+        }
+      } else if (conf.shape === 'ember') {
+        g2.globalAlpha = a * (0.70 + 0.30 * Math.sin(S.t * 7 + p.ph));
+        g2.fillRect(x, y, sz, sz * 3);
+        g2.fillStyle = conf.hot;
+        g2.fillRect(x, y + sz * 2, sz, sz);
+      } else if (conf.shape === 'streak') {
+        g2.globalAlpha = a;
+        g2.fillRect(x, y, sz * (p.front ? 3 : 2), sz);
+        if (p.hot) { g2.fillStyle = conf.hot; g2.fillRect(x + sz, y, sz, sz); }
+      } else if (conf.shape === 'mote') {
+        g2.globalAlpha = a * (0.58 + 0.42 * Math.sin(S.t * 2.4 + p.ph));
+        g2.fillRect(x, y, sz * 2, sz * 2);
+        g2.fillStyle = conf.hot;
+        g2.fillRect(x + sz, y + sz, sz, sz);
+      } else if (conf.shape === 'spore') {
+        g2.globalAlpha = a * 0.10;
+        g2.fillRect(x - sz * 2, y - sz * 2, sz * 5, sz * 5);
+        g2.globalAlpha = a * 0.22;
+        g2.fillRect(x - sz, y - sz, sz * 3, sz * 3);
+        g2.globalAlpha = a;
+        g2.fillStyle = p.hot ? conf.hot : conf.col;
+        g2.fillRect(x, y, sz, sz);
+        g2.globalAlpha = a * 0.55;
+        g2.fillRect(x + sz, y, sz, sz);
+      } else {
+        g2.globalAlpha = a;
+        g2.fillRect(x, y, sz, sz);
+        if (p.hot) {
+          g2.fillStyle = conf.hot;
+          g2.fillRect(x, y, sz * 2, sz);
+        }
+      }
+    }
+    g2.globalAlpha = 1;
+  }
+
   function eventMarkerInfo(ev) {
     var ex = ev.x - cam.x, ey = ev.y - cam.y;
     var pad = 30;
@@ -5475,6 +5587,7 @@
     updateDuel(dt);
     updateSiege(dt);
     updateRoomFx(dt);
+    updateAmbient(dt);
     sweepDead();
 
     cam.x += (P.x - W / 2 - cam.x) * Math.min(1, dt * 9);
@@ -7475,6 +7588,7 @@
     drawArenaFeature();
     drawArenaWalls();
     drawRoomFxGround();
+    drawAmbient(false);
     drawEscape();
     drawDuel();
     drawSiege();
@@ -7580,6 +7694,7 @@
     for (i = 0; i < enemies.length; i++) { drawEnemy(enemies[i]); }
 
     drawHero();
+    drawAmbient(true);
 
     for (i = 0; i < deaths.length; i++) {
       var dth = deaths[i];
@@ -11013,9 +11128,24 @@
       worlds: function () { return STAGES.length; },
       worldInfo: function () {
         return STAGES.map(function (st) {
-          return { name: st.name, pool: st.pool.slice(), accent: st.accent };
+          return { name: st.name, pool: st.pool.slice(), accent: st.accent, amb: st.amb };
         });
       },
+      ambient: function () {
+        var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, front = 0, i;
+        for (i = 0; i < ambParts.length; i++) {
+          var p = ambParts[i];
+          if (p.x < minX) { minX = p.x; }
+          if (p.x > maxX) { maxX = p.x; }
+          if (p.y < minY) { minY = p.y; }
+          if (p.y > maxY) { maxY = p.y; }
+          if (p.front) { front++; }
+        }
+        return { kind: ambKind, n: ambParts.length, front: front, wind: ambWind,
+          minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+          sample: ambParts[0] ? { x: ambParts[0].x, y: ambParts[0].y } : null };
+      },
+      ambKinds: function () { return Object.keys(AMB_KINDS); },
       championAlive: function () { return !!S.championAlive; },
       xpCurve: function () {
         var out = [];

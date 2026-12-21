@@ -743,3 +743,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Bestia della Palude** (Zangarmarsh): bruto curvo con schiena muschiata e funghi luminosi, pugni enormi, tank lento. Entra nel trio di Zangarmarsh al posto del sacerdote.
 - Tutti e tre forgiati con lo stesso kit degli altri: 64 px, contorno a un pixel, rim light a sinistra, palette ridotta. Hanno anche `_walk.png` e `_atk.png` a quattro frame, quindi camminano e colpiscono come il resto del roster.
 - Ogni nemico ha il suo disegno di riserva a bassa risoluzione, ricavato dal proprio sprite forgiato (`tools/forge/fallback_rows.py`) invece di riciclare quello di un altro, cosi non appare mai un buco prima che la foto arrivi.
+
+## W26 — Il meteo dei mondi (v80)
+
+- **Ogni mondo ha la sua aria**, disegnata a pixel e non a cerchi: sabbia che scorre di lato a Durotar, braci Fel che salgono a Fel Outland, neve a fiocchi e croci a Corona di Ghiaccio, moti di vuoto nel Tempio Nero, spore con alone a Zangarmarsh, cenere con qualche brace ad Antorus.
+- **Due strati di profondita**: uno dietro gli eroi e uno davanti, piu grande e piu acceso, cosi il meteo passa davanti al combattimento invece di restare un fondale piatto.
+- **Vento**: la corrente cambia nel tempo (due sinusoidi) e le raffiche cambiano la cadenza della caduta, cosi la scena non e mai un loop perfetto.
+- **Costo**: 130-210 rettangoli per fotogramma, nessuna allocazione per frame; con EFFETTI RIDOTTI la quantita scende al 38 per cento.
+- Ogni mondo dichiara la sua aria nei dati di tappa (`amb`), quindi aggiungere un mondo nuovo vuol dire una riga.
