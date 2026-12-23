@@ -825,3 +825,11 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - Ogni seconda fase deve portare **almeno una mossa mai vista** in prima fase, non solo una versione piu grossa della stessa. Aggiunte: Maiev un ventaglio di pugnali che si apre (`shockwave`), Tyrande una freccia di Elune (`beam`), Malfurion radici che tremano (`quake`), Jaina una bufera che gira (`whirl`), Thrall una catena che rimbalza (`shockwave`), Varian un salto che spacca (`quake`), Uther una nova sacra (`shockwave`), Anduin una lama di luce (`beam`), Khadgar una pioggia arcana (`meteor`), Velen una trappola di Vuoto (`trap`).
 - Xavius ripeteva il ventaglio anche in fase due: sostituito con un'onda di spine, cosi la sua seconda fase e davvero un'altra cosa.
 - **Test nuovo in `test_boss`**: "turns angrier in phase two" (almeno due mosse) e "brings a move it never used before" (almeno una della seconda fase non compare nella prima).
+
+## W36 — La Rovina diventa una scommessa (v90)
+
+- Prima la Rovina era un regalo con gli interessi: tre casse identiche, tutte e tre apribili, tutte e tre esperienza gratis, piu una reliquia garantita. Non c'era nessuna scelta da fare: si passava sopra e si prendeva tutto.
+- Ora la Rovina posa **tre casse chiuse e identiche** e se ne apre **una sola**. Dentro ci sono due regali diversi e **una trappola**, mescolati: shard, un potenziamento d arma, una reliquia a terra, oppure ventidue per cento della vita massima in meno piu due trappole nuove sul campo.
+- Le casse non dicono niente: stesso legno, stessa luce a terra, stesso lucchetto. L unica informazione e il sottotitolo dell annuncio, TRE CASSE UNA E TRAPPOLA, quindi la decisione e davvero alla cieca.
+- Appena ne apri una, le altre due si sbriciolano in fumo: niente ritorno, niente ripensamenti. Se non scegli entro venti secondi le perdi tutte.
+- **Test nuovo `test_ruin.js`**: tre casse, una e la trappola, gli altri due regali sono diversi, aprire una chiude le altre, la trappola toglie vita davvero (12 tentativi su 12), le casse non si accumulano e non rompono il frame.

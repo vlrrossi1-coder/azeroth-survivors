@@ -3131,6 +3131,7 @@
     S.bossKill = null;
     S.bossQueue = [];
     forgeOrbs.length = 0;
+    ruinChests.length = 0;
     var bpool = BOSS_ORDER.slice();
     if (S.runMode === 'daily') {
       bpool = dailyOrder(bpool);
@@ -4781,12 +4782,7 @@
       for (var hz = 0; hz < 3; hz++) {
         spawnHazard(Math.floor(Math.random() * HAZARDS.length));
       }
-      for (var ch = 0; ch < 3; ch++) {
-        var ca = Math.random() * TAU;
-        var csp = clampToArena(ev.x + Math.cos(ca) * 60, ev.y + Math.sin(ca) * 60, 100);
-        gems.push({ x: csp.x, y: csp.y, val: 0, chest: true, vx: 0, vy: 0, t: 0 });
-      }
-      spawnRelicDrop(ev.x, ev.y);
+      openRuinWager(ev.x, ev.y);
     }
     if (def.id === 'caravan') {
       var ca = Math.random() * TAU;
@@ -4973,6 +4969,116 @@
       g2.fillRect(Math.round(x - lw / 2) - 3, Math.round(y + sz / 2) + 2, lw + 6, 12);
       pxText((orb.label || '').toUpperCase(), Math.round(x - lw / 2), Math.round(y + sz / 2) + 5,
         orb.col, 2);
+    }
+  }
+
+  var ruinChests = [];
+
+  function openRuinWager(x, y) {
+    var bag = ['loot', 'weapon', 'relic'];
+    var gifts = [];
+    for (var i = 0; i < 2; i++) {
+      gifts.push(bag.splice((Math.random() * bag.length) | 0, 1)[0]);
+    }
+    var kinds = [gifts[0], gifts[1], 'trap'];
+    for (var j = kinds.length - 1; j > 0; j--) {
+      var k = (Math.random() * (j + 1)) | 0;
+      var tmp = kinds[j]; kinds[j] = kinds[k]; kinds[k] = tmp;
+    }
+    ruinChests.length = 0;
+    for (var c = 0; c < kinds.length; c++) {
+      var a = (c / kinds.length) * TAU + 0.7;
+      ruinChests.push({
+        x: x + Math.cos(a) * 64, y: y + Math.sin(a) * 64,
+        kind: kinds[c], ph: c * 2.2, t: 20, max: 20, open: false
+      });
+    }
+    S.announce = { text: 'ROVINA', sub: 'TRE CASSE, UNA E TRAPPOLA', col: '#c9a06a', t: 3, max: 3 };
+    return { chests: ruinChests.length };
+  }
+
+  function ruinOpen(chest) {
+    var out = { kind: chest.kind };
+    if (chest.kind === 'loot') {
+      var paid = Math.round(rand(90, 150) * metaMods().greed);
+      meta.shards += paid;
+      S.lastGain = paid;
+      saveMeta();
+      popText(chest.x, chest.y - 18, '+' + paid, '#ffd76b');
+      out.shards = paid;
+      if (sfx.coin) { sfx.coin(); }
+    } else if (chest.kind === 'weapon') {
+      out.upgrade = forgeUpgrade();
+    } else if (chest.kind === 'relic') {
+      spawnRelicDrop(chest.x, chest.y);
+      popText(chest.x, chest.y - 18, 'RELIQUIA', '#b58bff');
+      out.relic = true;
+    } else {
+      hurtPlayer(Math.round(P.maxHp * 0.22), null);
+      popText(chest.x, chest.y - 18, 'TRAPPOLA', '#ff5c7a');
+      for (var i = 0; i < 2; i++) { spawnHazard(Math.floor(Math.random() * HAZARDS.length)); }
+      S.flash = Math.max(S.flash, 0.34);
+      S.flashCol = '#ff5c7a';
+      if (!S.shakeOff) { S.shake = Math.max(S.shake, 8); }
+      if (sfx.boss) { sfx.boss(); }
+      out.damage = true;
+    }
+    burstParts(chest.x, chest.y, chest.kind === 'trap' ? 'fire' : 'holy', 1.6);
+    rings.push({ x: chest.x, y: chest.y, r: 6, grow: 220, maxR: 72, dmg: 0, hit: [],
+      col: chest.kind === 'trap' ? '#ff5c7a' : '#ffd76b' });
+    for (var r = 0; r < ruinChests.length; r++) {
+      if (ruinChests[r] !== chest) { burstParts(ruinChests[r].x, ruinChests[r].y, 'shadow', 0.8); }
+    }
+    ruinChests.length = 0;
+    return out;
+  }
+
+  function updateRuinChests(dt) {
+    for (var i = ruinChests.length - 1; i >= 0; i--) {
+      var ch = ruinChests[i];
+      ch.t -= dt;
+      if (ch.t <= 0) {
+        popText(ch.x, ch.y - 10, 'PERDUTA', '#8a8a96');
+        ruinChests.splice(i, 1);
+        continue;
+      }
+      if (len2(P.x - ch.x, P.y - ch.y) < 26 * 26) {
+        ruinOpen(ch);
+        return;
+      }
+    }
+  }
+
+  function drawRuinChests() {
+    for (var i = 0; i < ruinChests.length; i++) {
+      var ch = ruinChests[i];
+      var x = ch.x - cam.x;
+      var y = ch.y - cam.y + Math.sin(S.t * 2.4 + ch.ph) * 2;
+      if (x < -60 || y < -60 || x > W + 60 || y > H + 60) { continue; }
+      var fade = Math.min(1, ch.t / 2.5);
+      var pulse = 0.5 + 0.5 * Math.sin(S.t * 3.1 + ch.ph);
+      g2.globalAlpha = (0.20 + 0.18 * pulse) * fade;
+      g2.fillStyle = '#c9a06a';
+      g2.fillRect(Math.round(x - 18), Math.round(ch.y - cam.y) - 3, 36, 8);
+      g2.globalAlpha = fade;
+      g2.fillStyle = 'rgba(8,6,12,0.55)';
+      g2.fillRect(Math.round(x - 11), Math.round(y) - 2, 22, 4);
+      g2.fillStyle = '#4a3a26';
+      g2.fillRect(Math.round(x - 11), Math.round(y) - 12, 22, 11);
+      g2.fillStyle = '#6b5638';
+      g2.fillRect(Math.round(x - 11), Math.round(y) - 15, 22, 4);
+      g2.fillStyle = '#8a6a3c';
+      g2.fillRect(Math.round(x - 11), Math.round(y) - 12, 22, 1);
+      for (var b = 0; b < 3; b++) {
+        g2.fillStyle = '#2f2416';
+        g2.fillRect(Math.round(x - 9 + b * 7), Math.round(y) - 8, 1, 6);
+      }
+      g2.fillStyle = '#e8d8a8';
+      g2.fillRect(Math.round(x - 2), Math.round(y) - 10, 4, 4);
+      g2.globalAlpha = fade * (0.35 + 0.4 * pulse);
+      g2.fillStyle = '#ffffff';
+      g2.fillRect(Math.round(x + Math.cos(S.t * 2.2 + ch.ph) * 12), Math.round(y) - 18, 2, 2);
+      g2.globalAlpha = 1;
     }
   }
 
@@ -6520,6 +6626,7 @@
     updateRelics(dt);
     updateRelicDrops(dt);
     updateForgeChoice(dt);
+    updateRuinChests(dt);
     updatePacts(dt);
     sweepDead();
 
@@ -8743,6 +8850,7 @@
     drawWorldEvent();
     drawRelicDrops();
     drawForgeChoice();
+    drawRuinChests();
     drawPortal();
 
     for (i = 0; i < gems.length; i++) {
@@ -12495,6 +12603,12 @@
         });
       },
       forgeOpen: function (x, y) { return spawnForgeChoice(x || P.x, y || P.y); },
+      ruinChests: function () {
+        return ruinChests.map(function (c) {
+          return { x: c.x, y: c.y, kind: c.kind, t: c.t };
+        });
+      },
+      ruinWager: function (x, y) { return openRuinWager(x || P.x, y || P.y); },
       hazardTable: function () {
         return HAZARDS.map(function (h) { return { id: h.id, warn: h.warn, r: h.r }; });
       },

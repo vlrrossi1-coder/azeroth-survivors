@@ -182,6 +182,12 @@ dbg.triggerEvent('ruin');
 ok('traps appeared', dbg.hazards().length >= hazardsBefore + 1,
   hazardsBefore + ' -> ' + dbg.hazards().length);
 ok('the ruin is signposted', !!dbg.eventMarker(), JSON.stringify(dbg.eventMarker()));
+dbg.moveToEvent();
+for (let i = 0; i < 6; i++) { h.step(FRAME); }
+const wager = dbg.ruinChests();
+ok('the ruin turns into three closed chests', wager.length === 3, JSON.stringify(wager));
+ok('one of the three is a trap', wager.filter((c) => c.kind === 'trap').length === 1,
+  wager.map((c) => c.kind).join(','));
 
 console.log('the pact pays and curses');
 dbg.startRun('illidan', 'story');
