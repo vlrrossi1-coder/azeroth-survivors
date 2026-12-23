@@ -20,7 +20,7 @@ ENEMIES = os.path.join(ROOT, 'assets', 'enemies')
 CHAMPIONS = {
     'maiev': 192, 'tyrande': 192, 'malfurion': 192, 'jaina': 192, 'thrall': 192,
     'varian': 192, 'uther': 192, 'anduin': 192, 'khadgar': 192, 'velen': 192,
-    'xavius': 128, 'sylvanas': 128, 'aman': 384,
+    'xavius': 128, 'sylvanas': 128, 'grommash': 128, 'aman': 384,
 }
 
 # name -> the colour its magic burns in (BOSS_ROSTER.col in game.js)
@@ -28,7 +28,7 @@ GLOW = {
     'maiev': '#b58bff', 'tyrande': '#c8e8ff', 'malfurion': '#4aa826', 'jaina': '#8fd7ff',
     'thrall': '#7cc6ff', 'varian': '#aab6c8', 'uther': '#ffd76b', 'anduin': '#ffe89a',
     'khadgar': '#b58bff', 'velen': '#8ff0ff', 'xavius': '#7cf03a',
-    'sylvanas': '#a86ae0', 'aman': '#ffd76b',
+    'sylvanas': '#a86ae0', 'grommash': '#ff7a3a', 'aman': '#ffd76b',
 }
 
 COLS = 4

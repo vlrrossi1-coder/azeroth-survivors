@@ -557,6 +557,47 @@
         '.........KlK.KlK........',
         '.........KKK.KKK........'
       ]
+    },
+    grommash: {
+      w: 24, h: 32, scale: 1.08,
+      pal: { K: '#0d0a12', S: '#7f9a3c', s: '#57682a', h: '#8fae4a', H: '#241a14',
+        Y: '#ffd85c', B: '#e8e0c8', a: '#2a1a16', L: '#6a4a2c', l: '#3a2716',
+        R: '#a8302a', r: '#8a2622', T: '#9aa3b6', t: '#4d5563', W: '#6a4a2c',
+        A: '#b8c2d4' },
+      rows: [
+        '...........KK...........',
+        '...........KK...........',
+        '..........KHHK..........',
+        '..........KHHK.KKK......',
+        '........KKSSSSKAAAKK....',
+        '........KSSSSSaAAAAK....',
+        '........KSSSSSaAAAtK....',
+        '........KssssssAAAAK....',
+        '........KSYSSYSSAAAAW...',
+        '.......KSSSSSSSSKAKKW...',
+        '......K.KSSSSSSK.K..W...',
+        '.....K..KBSaaSBK....W...',
+        '......K.KBSSSSBK....W...',
+        '...KKKSKSSSSSSSSKKK.W...',
+        '...KTTTLSssssssSLSK.W...',
+        '...KTTTSLssssssLSSK.W...',
+        '...KKKttSLSSSSLSSSK.W...',
+        '......KSSSLSSLSSSK..W...',
+        '......KSSSSSSSSSSK..W...',
+        '......KSSSSSSSSSSK.KK...',
+        '......KSSSSSSSSSSK.KW...',
+        '.......KLLLBBLLLK...W...',
+        '.......KRRRRRRRRK...W...',
+        '.......KrrrrrrrrK.......',
+        '.......KrrrrrrrrK.......',
+        '.......KrrrrrrrrK.......',
+        '.......KrrrKKrrrK.......',
+        '........KSK..KSK........',
+        '........KSK..KSK........',
+        '........KSK..KSK........',
+        '........KllKKllK........',
+        '........KKKKKKKK........'
+      ]
     }
   };
 
@@ -1891,7 +1932,8 @@
     velen: { shards: 220, boon: 'dmg', val: 0.02, lore: 'Vede ogni tua morte prima che accada. Le ha contate tutte.', reward: '220 frammenti, +2% danno permanente' },
     aman: { shards: 500, boon: 'hp', val: 12, lore: 'Il Padre del Pantheon. Il tempo e la sua mano destra.', reward: '500 frammenti, +12 vita massima' },
     xavius: { shards: 240, boon: 'crit', val: 0.02, lore: 'Il primo satiro. Ti ha sognato mentre bruciavi Teldrassil.', reward: '240 frammenti, +2% critico permanente' },
-    sylvanas: { shards: 260, boon: 'speed', val: 0.02, lore: 'E morta difendendo la sua citta. Nessuno le ha detto che era finita.', reward: '260 frammenti, +2% velocita' }
+    sylvanas: { shards: 260, boon: 'speed', val: 0.02, lore: 'E morta difendendo la sua citta. Nessuno le ha detto che era finita.', reward: '260 frammenti, +2% velocita' },
+    grommash: { shards: 280, boon: 'might', val: 0.02, lore: 'Ha liberato il suo popolo dal sangue di Mannoroth. Poi ha guardato te.', reward: '280 frammenti, +2% potenza' }
   };
 
   var BOSS_PHASE = {
@@ -1907,7 +1949,8 @@
     velen: ['', 'AUREOLA SACRA', 'MANIFESTAZIONE'],
     aman: ['', 'LA MANO DEL TEMPO', 'IL PANTHEON'],
     xavius: ['', 'IL SOGNO CORROTTO', 'INCUBO ETERNO'],
-    sylvanas: ['', 'LAMENTO DELLA BANSHEE', 'LA REGINA NERA']
+    sylvanas: ['', 'LAMENTO DELLA BANSHEE', 'LA REGINA NERA'],
+    grommash: ['', 'FURIA DI GUERRA', 'URLO SENZA FINE']
   };
 
   var BOSS_ROSTER = {
@@ -2020,11 +2063,20 @@
         { kind: 'summon', cd: 9, type: 'geist', n: 3 }
       ],
       phase2: [{ kind: 'aimed', cd: 1.5, count: 8, dmg: 15, spd: 340, col: '#e0c8ff' },
-        { kind: 'slow', cd: 6, dur: 3 }] }
+        { kind: 'slow', cd: 6, dur: 3 }] },
+    grommash: { name: 'Grommash Hellscream', title: 'Capo Guerrafondaio', hp: 2900, spd: 104, dmg: 30, xp: 330,
+      art: 'grommash', col: '#ff7a3a', r: 29,
+      attacks: [
+        { kind: 'aimed', cd: 2.4, count: 4, dmg: 20, spd: 300, col: '#ffb07a' },
+        { kind: 'charge', cd: 5.5, dmg: 26, spd: 470 },
+        { kind: 'quake', cd: 7.5, r: 104, dmg: 24, col: '#ff9a4a' }
+      ],
+      phase2: [{ kind: 'whirl', cd: 5, r: 86, dmg: 22, col: '#ff7a3a' },
+        { kind: 'shockwave', cd: 3.2, n: 7, dmg: 18, col: '#ffc47a' }] }
   };
 
   var BOSS_ORDER = ['maiev', 'tyrande', 'malfurion', 'jaina', 'thrall', 'varian',
-    'uther', 'anduin', 'khadgar', 'velen', 'xavius', 'sylvanas'];
+    'uther', 'anduin', 'khadgar', 'velen', 'xavius', 'sylvanas', 'grommash'];
 
   var STAGES = [
     {
@@ -2068,6 +2120,12 @@
       propLight: '#4e4368', tile: '#382f4e', tileDim: '#241d33',
       accent: 'rgba(190,150,255,0.55)',
       pool: ['geist', 'priest', 'knight'], amb: 'miasma'
+    },
+    {
+      name: 'NAGRAND', boss: 'CAPO GUERRAFONDAIO', floor: '#4a3a24', propDark: '#5a4629',
+      propLight: '#8a6a3c', tile: '#5c482c', tileDim: '#3a2c1a',
+      accent: 'rgba(255,200,120,0.55)',
+      pool: ['grunt', 'rifleman', 'elemental'], amb: 'gust'
     }
   ];
   (function () {
@@ -2751,7 +2809,9 @@
     w6: { bpm: 88, root: 117.4, scale: [0, 2, 5, 7, 9], bass: 'triangle', pad: 'sine', lead: 'sine',
       leadPat: [0, 3, 2, 4], drum: 0, tex: 'moon', drumVol: 0.03 },
     w7: { bpm: 78, root: 98.0, scale: [0, 2, 3, 7, 8], bass: 'sine', pad: 'triangle', lead: 'sine',
-      leadPat: [0, 4, 2, 1], drum: 0, tex: 'grave', drumVol: 0.02 }
+      leadPat: [0, 4, 2, 1], drum: 0, tex: 'grave', drumVol: 0.02 },
+    w8: { bpm: 104, root: 110.0, scale: [0, 2, 3, 7, 10], bass: 'triangle', pad: 'sawtooth',
+      lead: 'triangle', leadPat: [0, 2, 4, 3], drum: 96, tex: 'wind', drumVol: 0.05 }
   };
   var BOSS_THEME = {
     default: { shift: 0, pad: 'sawtooth', drum: 148, drumWave: 'square', bell: 0 },
@@ -2767,7 +2827,8 @@
     velen: { shift: 8, pad: 'sine', drum: 116, drumWave: 'sine', bell: 2093 },
     aman: { shift: 10, pad: 'sawtooth', drum: 88, drumWave: 'triangle', bell: 2637 },
     xavius: { shift: -5, pad: 'triangle', drum: 108, drumWave: 'sawtooth', bell: 1568 },
-    sylvanas: { shift: -4, pad: 'sine', drum: 120, drumWave: 'triangle', bell: 1174 }
+    sylvanas: { shift: -4, pad: 'sine', drum: 120, drumWave: 'triangle', bell: 1174 },
+    grommash: { shift: -2, pad: 'sawtooth', drum: 132, drumWave: 'square', bell: 1397 }
   };
   var MUSIC = { id: 'hub', next: 0, beat: 0, boss: false, notes: 0, bad: 0,
     champion: null, duck: 0, duckT: 0 };
@@ -2794,7 +2855,8 @@
 
   function musicStage(i) {
     var n = clamp(i | 0, 0, STAGES.length - 1);
-    musicSet(n >= 7 ? 'w7' : (n >= 6 ? 'w6' : ('w' + clamp(n, 0, 4) + (n >= 5 ? 'b' : ''))));
+    musicSet(n >= 8 ? 'w8' : (n >= 7 ? 'w7' : (n >= 6 ? 'w6'
+      : ('w' + clamp(n, 0, 4) + (n >= 5 ? 'b' : '')))));
   }
 
   function musicStop() {
@@ -3073,7 +3135,7 @@
     S.stage = 0;
     S.worldStart = 0;
     S.zoneBuff = 0; S.zoneSlow = 0; S.zoneBurn = 0; S.zoneCurse = 0; S.zoneMoon = 0;
-    S.zoneBlight = 0;
+    S.zoneBlight = 0; S.zoneGust = 0;
     escape = null;
     escapeTimer = 55;
     duel = null;
@@ -4136,7 +4198,9 @@
     { w: 1420, h: 1580, name: 'RADURA DEL POZZO', feature: 'moon',
       prop: 'reed', note: 'Il Pozzo di Luna cura chi resta dentro il cerchio' },
     { w: 1300, h: 1620, name: 'CORTILE DEI LAMENTI', feature: 'blight',
-      prop: 'brazier', note: 'La peste rode tutti quelli che stanno nella pozza' }
+      prop: 'brazier', note: 'La peste rode tutti quelli che stanno nella pozza' },
+    { w: 1560, h: 1500, name: 'ALTURE DEL VENTO', feature: 'gust',
+      prop: 'reed', note: 'Il vento ti spinge: cavalcalo o finisci sui bordi' }
   ];
 
   var arena = null;
@@ -4162,7 +4226,8 @@
       kind: def.feature,
       x: (hash2(seed + 91, world + 17) - 0.5) * def.w * 0.42,
       y: (hash2(world + 51, seed + 77) - 0.5) * def.h * 0.42,
-      r: 92
+      r: 92,
+      ph: hash2(seed + 5, world + 9) * TAU
     };
     return {
       world: world, def: def, x0: x0, x1: x1, y0: y0, y1: y1,
@@ -4211,6 +4276,7 @@
     S.zoneBurn = 0;
     S.zoneMoon = 0;
     S.zoneBlight = 0;
+    S.zoneGust = 0;
     if (!inside) { return; }
     if (f.kind === 'totem') {
       S.zoneBuff = 1;
@@ -4232,6 +4298,15 @@
       S.zoneMoon = 1;
       P.hp = Math.min(P.maxHp, P.hp + 2.0 * dt);
       if (P.cdAll > 0) { P.cdAll = Math.max(0, P.cdAll - 1.1 * dt); }
+    } else if (f.kind === 'gust') {
+      S.zoneGust = 1;
+      var ga = S.t * 0.62 + (f.ph || 0);
+      var gin = 1 - Math.min(1, Math.sqrt(len2(P.x - f.x, P.y - f.y)) / f.r);
+      P.x += Math.cos(ga) * 96 * dt * (0.55 + gin * 0.75);
+      P.y += Math.sin(ga) * 96 * dt * (0.55 + gin * 0.75);
+      if (Math.random() < dt * 6) {
+        addParticle(P.x + rand(-16, 16), P.y + rand(-16, 16), '#ffe2a8', 60, 5);
+      }
     } else if (f.kind === 'blight') {
       S.zoneBlight = 1;
       if (P.invuln <= 0) {
@@ -5224,7 +5299,8 @@
     spore: { col: '#b6ffe4', hot: '#f2fffb', spd: -14, sway: 18, alpha: 0.80, shape: 'spore' },
     ash: { col: '#e0d2c2', hot: '#ffab6a', spd: 56, sway: 28, alpha: 0.62, shape: 'ash' },
     petal: { col: '#edd6ff', hot: '#ffffff', spd: 34, sway: 44, alpha: 0.80, shape: 'petal' },
-    miasma: { col: '#b8e07a', hot: '#f0ffd0', spd: -11, sway: 26, alpha: 0.55, shape: 'fog' }
+    miasma: { col: '#b8e07a', hot: '#f0ffd0', spd: -11, sway: 26, alpha: 0.55, shape: 'fog' },
+    gust: { col: '#ffe2a8', hot: '#fff6d8', spd: 210, sway: 8, alpha: 0.62, shape: 'streak' }
   };
   var ambParts = [];
   var ambKind = '';
@@ -5546,7 +5622,7 @@
     return STAGES[clamp(world, 0, STAGES.length - 1)].name;
   }
 
-  function storyWorlds() { return Math.min(7, STAGES.length); }
+  function storyWorlds() { return Math.min(8, STAGES.length); }
 
   function enterNextWorld() {
     var next = S.stage + 1;
@@ -6843,7 +6919,7 @@
 
   var ZONE_COL = {
     totem: '#ffb347', fel: '#7ceb3a', ice: '#9fe8ff', curse: '#b58bff', marsh: '#78e6d2',
-    moon: '#bfe9ff', blight: '#a8e04a'
+    moon: '#bfe9ff', blight: '#a8e04a', gust: '#ffe2a8'
   };
 
   var ROOM_KIND = {
@@ -7504,7 +7580,7 @@
     var live = (f.kind === 'totem' && S.zoneBuff) || (f.kind === 'fel' && S.zoneBurn) ||
       (f.kind === 'ice' && S.zoneSlow) || (f.kind === 'curse' && S.zoneCurse) ||
       (f.kind === 'marsh' && S.zoneSlow) || (f.kind === 'moon' && S.zoneMoon) ||
-      (f.kind === 'blight' && S.zoneBlight);
+      (f.kind === 'blight' && S.zoneBlight) || (f.kind === 'gust' && S.zoneGust);
     g2.globalAlpha = 0.12 + pulse * 0.1 + (live ? 0.12 : 0);
     g2.fillStyle = col;
     g2.beginPath(); g2.arc(x, y, f.r, 0, TAU); g2.fill();
@@ -7579,6 +7655,31 @@
       g2.globalAlpha = 0.45 + pulse * 0.3;
       g2.fillRect(mx0 + 2, my0 + 14, 8, 3);
       g2.fillRect(mx0 + 4, my0 + 19, 4, 2);
+      g2.globalAlpha = 1;
+    } else if (f.kind === 'gust') {
+      var gr = f.r * 0.86;
+      var gph = f.ph || 0;
+      g2.globalAlpha = 0.26;
+      g2.fillStyle = '#4a3a24';
+      g2.beginPath(); g2.arc(x, y, gr, 0, TAU); g2.fill();
+      for (var gi = 0; gi < 5; gi++) {
+        var ga2 = S.t * 0.62 + gph + gi * 0.9;
+        var grr = gr * (0.28 + gi * 0.14);
+        g2.globalAlpha = 0.42 - gi * 0.05;
+        g2.fillStyle = gi % 2 ? '#ffe2a8' : '#d8b878';
+        for (var gg = 0; gg < 9; gg++) {
+          var gaa = ga2 + (gg / 9) * TAU;
+          g2.fillRect(Math.round(x + Math.cos(gaa) * grr), Math.round(y + Math.sin(gaa) * grr),
+            Math.round(5 - gi * 0.5), 2);
+        }
+      }
+      g2.globalAlpha = 0.55;
+      g2.fillStyle = '#ffe2a8';
+      for (var gs = 0; gs < 7; gs++) {
+        var gsa = S.t * 1.4 + gs * 0.9 + gph;
+        var gsr = gr * (0.15 + 0.75 * (0.5 + 0.5 * Math.sin(S.t * 0.9 + gs)));
+        g2.fillRect(Math.round(x + Math.cos(gsa) * gsr), Math.round(y + Math.sin(gsa) * gsr), 6, 2);
+      }
       g2.globalAlpha = 1;
     } else if (f.kind === 'blight') {
       var br = f.r * 0.84;
@@ -9668,7 +9769,7 @@
     { x: 196, y: 376, w: 22, h: 16 }, { x: 404, y: 376, w: 22, h: 16 }
   ];
 
-  var CHAMP_FRAME = { aman: 384, xavius: 128, sylvanas: 128 };
+  var CHAMP_FRAME = { aman: 384, xavius: 128, sylvanas: 128, grommash: 128 };
   var CHAMP_ANIM = { cols: 4, fps: 2.6, frame: (function () {
     var f = {};
     for (var id in BOSS_ROSTER) { f[id] = CHAMP_FRAME[id] || 192; }
@@ -9745,7 +9846,8 @@
     geist: 'assets/enemies/geist.png',
     bogbeast: 'assets/enemies/bogbeast.png',
     xavius: 'assets/enemies/xavius.png',
-    sylvanas: 'assets/enemies/sylvanas.png'
+    sylvanas: 'assets/enemies/sylvanas.png',
+    grommash: 'assets/enemies/grommash.png'
   };
   var enemyPhotoImg = {};
   var enemyPhotoReady = {};
@@ -12210,7 +12312,7 @@
       zones: function () {
         return { buff: S.zoneBuff || 0, slow: S.zoneSlow || 0, burn: S.zoneBurn || 0,
           curse: S.zoneCurse || 0, moon: S.zoneMoon || 0,
-          blight: S.zoneBlight || 0, pacts: S.curse || 0 };
+          blight: S.zoneBlight || 0, gust: S.zoneGust || 0, pacts: S.curse || 0 };
       },
       levelInfo: function () {
         return { lvl: P.lvl, max: MAX_LEVEL, ascend: P.ascend || 0, xp: P.xp,

@@ -87,21 +87,21 @@ dbg.startRun('illidan', 'story');
 step(4);
 const names = [];
 const kinds = [];
-for (let w = 0; w < 8; w++) {
+for (let w = 0; w < 9; w++) {
   dbg.setWorld(w);
   step(2);
   const aw = dbg.arena();
   names.push(aw.name);
   kinds.push(aw.kind);
 }
-ok('eight distinct arena names', new Set(names).size === 8, names.join(' | '));
-ok('seven distinct zone types', new Set(kinds).size === 7, kinds.join(' | '));
+ok('nine distinct arena names', new Set(names).size === 9, names.join(' | '));
+ok('eight distinct zone types', new Set(kinds).size === 8, kinds.join(' | '));
 
 console.log('the arena never breaks the loop');
 ok('no frame errors', dbg.frameStats().errors === 0, JSON.stringify(dbg.frameStats()));
 
 console.log('il settimo mondo esiste e ha la sua faccia');
-ok('eight worlds ship', dbg.worlds() === 8, String(dbg.worlds()));
+ok('nine worlds ship', dbg.worlds() === 9, String(dbg.worlds()));
 const worldsInfo = dbg.worldInfo ? dbg.worldInfo() : null;
 if (worldsInfo) {
   ok('every world has a name and a pool', worldsInfo.every((w) => w.name && w.pool.length >= 3),
@@ -117,8 +117,32 @@ ok('the seventh world has its own arena', /RADURA DEL POZZO/.test(require('fs')
 if (worldsInfo) {
   ok('the seventh world is Teldrassil', worldsInfo[6].name === 'TELDRESSIL', worldsInfo[6].name);
   ok('the seventh world drinks the moon', worldsInfo[6].amb === 'petal', worldsInfo[6].amb);
-  ok('the last world is Lordaeron', worldsInfo[7].name === 'LORD AERON', worldsInfo[7].name);
+  ok('the eighth world is Lordaeron', worldsInfo[7].name === 'LORD AERON', worldsInfo[7].name);
+  ok('the last world is Nagrand', worldsInfo[8].name === 'NAGRAND', worldsInfo[8].name);
+  ok('the ninth world rides the wind', worldsInfo[8].amb === 'gust', worldsInfo[8].amb);
 }
+console.log('il vento di Nagrand spinge chi ci sta dentro');
+dbg.startRun('illidan', 'story');
+dbg.setWorld(8);
+step(2);
+const gust = dbg.arena();
+ok('the ninth arena is the wind heights', gust.kind === 'gust', gust.kind);
+dbg.setPos(gust.fx, gust.fy);
+step(2);
+ok('the wind is detected', dbg.zones().gust === 1, JSON.stringify(dbg.zones()));
+const gx0 = dbg.P.x, gy0 = dbg.P.y;
+step(12);
+const gpush = Math.hypot(dbg.P.x - gx0, dbg.P.y - gy0);
+ok('the wind moves the player with no input', gpush > 4, String(Math.round(gpush)));
+dbg.setPos(gust.x0 + 70, gust.y0 + 70);
+step(4);
+ok('outside the wind nothing is applied', dbg.zones().gust === 0, JSON.stringify(dbg.zones()));
+const ox = dbg.P.x, oy = dbg.P.y;
+step(12);
+ok('outside the wind the player stays put',
+  Math.hypot(dbg.P.x - ox, dbg.P.y - oy) < 4,
+  String(Math.round(Math.hypot(dbg.P.x - ox, dbg.P.y - oy))));
+
 console.log('la pozza di peste rode chi ci sta dentro');
 dbg.startRun('illidan', 'story');
 dbg.setWorld(7);
@@ -160,7 +184,7 @@ dbg.setPos(moon.x0 + 60, moon.y0 + 60);
 step(4);
 ok('outside the moon well nothing is applied', dbg.zones().moon === 0, JSON.stringify(dbg.zones()));
 
-ok('story still ends after seven worlds', /function storyWorlds\(\) \{ return Math\.min\(7/.test(
+ok('story still ends after eight worlds', /function storyWorlds\(\) \{ return Math\.min\(8/.test(
   require('fs').readFileSync(require('path').join(__dirname, '..', 'game.js'), 'utf8')));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nARENA OK');

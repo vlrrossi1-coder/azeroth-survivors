@@ -809,3 +809,12 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **Non ferma il gioco**: nessuna schermata modale, nessuna pausa. I pezzi restano quattordici secondi, poi svaniscono con la scritta SVANITA, quindi non puoi accumularli per il boss.
 - **Si legge**: cornice nel colore del pezzo, scintille che orbitano, disco di luce a terra, etichetta a due pixel. Quando lo prendi: anello di luce, scintille di fuoco, annuncio con il nome e la scritta FORGIATA o EVOLUZIONE.
 - **Test nuovo `test_forge.js`**: tre pezzi distinti con nome, lontani dal centro, annuncio FUCINA; prenderne uno lo consuma e cambia davvero la build; gli altri due restano; se non li prendi svaniscono; nessun frame rotto.
+
+## W34 — Nono mondo: Nagrand e Grommash (v88)
+
+- **Grommash Hellscream** a 128 px (`tools/forge/grommash.py`): orco verde con topknot nero, zanne bianche fuori dalla bocca, occhi gialli con alone caldo, cicatrici sul petto nudo, cinghie di cuoio incrociate, spallaccio chiodato su una spalla sola e **Gorehowl** tenuta a terra nella destra, testa larga in alto e manico fino al pugno.
+- Prima stesura arrabbiata e illeggibile: le zanne sparivano sotto la bocca (disegnate prima), il manico copriva il braccio destro e lo spallaccio era una macchia grigia. Correzioni: zanne ridisegnate **dopo** la bocca, ascia spostata di sei unita a destra, tre chiodi veri sullo spallaccio.
+- **NAGRAND** come nono mondo: terra rossa, trio grunt/fuciliere/elementale, tema `w8` (104 bpm, frigio, con la cassa) e tema del campione dedicato. Seconda fase con turbine e onda d urto.
+- **ALTURE DEL VENTO**: nuova meccanica d arena `gust`. Un vortice ruota al centro e **ti spinge davvero**: dentro il cerchio il vento ti trascina di lato senza che tu tocchi nulla, e piu sei vicino al centro piu spinge. Non fa danno: ti sposta, quindi va cavalcato.
+- **Vento in aria**: nuova aria del mondo con scie orizzontali veloci, riusando la forma `streak` che gia serviva la polvere.
+- **Ritratto del codex a 24x32** con ascia impugnata (manico che finisce nel pugno, non un bastone appoggiato).
