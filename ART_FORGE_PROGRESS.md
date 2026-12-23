@@ -818,3 +818,10 @@ Ognuno ha ora una sagoma che si riconosce a colpo d occhio a 64 px, non piu lo s
 - **ALTURE DEL VENTO**: nuova meccanica d arena `gust`. Un vortice ruota al centro e **ti spinge davvero**: dentro il cerchio il vento ti trascina di lato senza che tu tocchi nulla, e piu sei vicino al centro piu spinge. Non fa danno: ti sposta, quindi va cavalcato.
 - **Vento in aria**: nuova aria del mondo con scie orizzontali veloci, riusando la forma `streak` che gia serviva la polvere.
 - **Ritratto del codex a 24x32** con ascia impugnata (manico che finisce nel pugno, non un bastone appoggiato).
+
+## W35 — La seconda fase di tutti (v89)
+
+- Le quattro campagne piu recenti avevano **due** mosse in seconda fase, le prime dieci una sola: dopo la meta della vita i vecchi campioni diventavano prevedibili. Ora ognuno ne ha due.
+- Ogni seconda fase deve portare **almeno una mossa mai vista** in prima fase, non solo una versione piu grossa della stessa. Aggiunte: Maiev un ventaglio di pugnali che si apre (`shockwave`), Tyrande una freccia di Elune (`beam`), Malfurion radici che tremano (`quake`), Jaina una bufera che gira (`whirl`), Thrall una catena che rimbalza (`shockwave`), Varian un salto che spacca (`quake`), Uther una nova sacra (`shockwave`), Anduin una lama di luce (`beam`), Khadgar una pioggia arcana (`meteor`), Velen una trappola di Vuoto (`trap`).
+- Xavius ripeteva il ventaglio anche in fase due: sostituito con un'onda di spine, cosi la sua seconda fase e davvero un'altra cosa.
+- **Test nuovo in `test_boss`**: "turns angrier in phase two" (almeno due mosse) e "brings a move it never used before" (almeno una della seconda fase non compare nella prima).
