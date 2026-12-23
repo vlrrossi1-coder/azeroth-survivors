@@ -116,7 +116,7 @@ step(10);
 
 const roster = dbg.bossRoster;
 const order = dbg.bossOrder;
-ok('roster has twelve champions plus the secret one', order.length === 12 && Object.keys(roster).length === 13,
+ok('roster has thirteen champions plus the secret one', order.length === 13 && Object.keys(roster).length === 14,
   order.length + '/' + Object.keys(roster).length);
 
 const ids = order.slice();

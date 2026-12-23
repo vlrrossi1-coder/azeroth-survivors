@@ -22,9 +22,9 @@ const S = dbg.S;
 console.log('every world has its own air');
 const worlds = dbg.worldInfo();
 const kinds = worlds.map((w) => w.amb);
-ok('eight worlds name an ambient layer', kinds.every((k) => typeof k === 'string' && k.length > 2),
+ok('nine worlds name an ambient layer', kinds.every((k) => typeof k === 'string' && k.length > 2),
   kinds.join(','));
-ok('no two worlds share the same air', new Set(kinds).size === 8, kinds.join(','));
+ok('no two worlds share the same air', new Set(kinds).size === 9, kinds.join(','));
 const known = dbg.ambKinds();
 ok('every named layer has a renderer', kinds.every((k) => known.indexOf(k) >= 0),
   kinds.join(',') + ' vs ' + known.join(','));

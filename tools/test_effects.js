@@ -135,7 +135,7 @@ ok('the hub still renders with forged tiles', dbg.frameStats().errors === 0,
 console.log('every champion breathes from its own sheet');
 const champAnim = dbg.champAnimArt();
 const champIds = Object.keys(champAnim);
-ok('all thirteen champions have an idle sheet slot', champIds.length === 13, String(champIds.length));
+ok('all fourteen champions have an idle sheet slot', champIds.length === 14, String(champIds.length));
 let missingSheet = null, wrongSize = null, plainPng = null;
 for (const id of champIds) {
   const slot = champAnim[id];
@@ -176,7 +176,7 @@ ok('no champion floats above its shadow', floating.length === 0, floating.join('
 console.log('every champion throws its attack from its own strip');
 const champAtkSlots = dbg.champAtkArt();
 const champAtkSlotsIds = Object.keys(champAtkSlots);
-ok('all thirteen champions have an attack sheet slot', champAtkSlotsIds.length === 13, String(champAtkSlotsIds.length));
+ok('all fourteen champions have an attack sheet slot', champAtkSlotsIds.length === 14, String(champAtkSlotsIds.length));
 let noChampAtk = null, badChampAtk = null, flatChampAtk = null, bigChampAtk = null;
 for (const id of champAtkSlotsIds) {
   const slot = champAtkSlots[id];

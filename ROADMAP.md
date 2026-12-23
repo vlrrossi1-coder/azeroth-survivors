@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W34 — Nono mondo Nagrand (FATTO in v88: Grommash, vortice di vento, scie d aria)
+- Campagna a nove mondi costruiti, otto giocabili; Grommash con carica, tremito e seconda fase a turbine.
+- Arena `gust`: il vortice spinge il giocatore senza input, quindi si attraversa cavalcando il vento.
+
 ### W33 — Fucina con scelta (FATTO in v87: tre pezzi a terra, prendi quello che vuoi)
 - La Fucina non potenzia piu da sola l arma piu debole: posa tre pezzi (abilita, talento, evoluzione) e li scegli camminandoci sopra.
 - Quattordici secondi per decidere, nessuna pausa: la scelta resta dentro il combattimento.
