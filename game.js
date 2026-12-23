@@ -1961,7 +1961,8 @@
         { kind: 'trap', cd: 7.5, r: 52, dmg: 10, root: 1.6, col: '#8f7ad8' },
         { kind: 'summon', cd: 11, type: 'huntress', n: 3 }
       ],
-      phase2: [{ kind: 'summon', type: 'huntress', n: 5 }] },
+      phase2: [{ kind: 'summon', type: 'huntress', n: 5 },
+        { kind: 'shockwave', cd: 3.2, n: 6, dmg: 16, col: '#b58bff' }] },
     tyrande: { name: 'Tyrande Whisperwind', title: 'La Guerriera Notturna', hp: 1400, spd: 70, dmg: 24, xp: 200,
       art: 'tyrande', col: '#c8e8ff', r: 26,
       attacks: [
@@ -1969,7 +1970,8 @@
         { kind: 'zone', cd: 6.5, r: 78, dmg: 12, life: 4, col: '#8fd7ff' },
         { kind: 'meteor', cd: 9, n: 4, r: 46, dmg: 26, col: '#cfe8ff' }
       ],
-      phase2: [{ kind: 'meteor', n: 7, r: 52, dmg: 30, col: '#ffffff' }] },
+      phase2: [{ kind: 'meteor', n: 7, r: 52, dmg: 30, col: '#ffffff' },
+        { kind: 'beam', cd: 5, dmg: 24, col: '#c8e8ff' }] },
     malfurion: { name: 'Malfurion Stormrage', title: 'L Arcidruido', hp: 1600, spd: 64, dmg: 22, xp: 210,
       art: 'malfurion', col: '#4aa826', r: 27,
       attacks: [
@@ -1977,7 +1979,8 @@
         { kind: 'summon', cd: 9, type: 'treant', n: 2 },
         { kind: 'zone', cd: 7, r: 90, dmg: 10, life: 5, col: '#7ceb3a', moving: true }
       ],
-      phase2: [{ kind: 'summon', type: 'treant', n: 4 }] },
+      phase2: [{ kind: 'summon', type: 'treant', n: 4 },
+        { kind: 'quake', cd: 5.5, r: 96, dmg: 20, col: '#4aa826' }] },
     jaina: { name: 'Jaina Proudmoore', title: 'Figlia del Mare', hp: 1500, spd: 66, dmg: 25, xp: 215,
       art: 'jaina', col: '#8fd7ff', r: 26,
       attacks: [
@@ -1985,7 +1988,8 @@
         { kind: 'aimed', cd: 2.2, count: 5, dmg: 14, spd: 300, col: '#cfe8ff' },
         { kind: 'summon', cd: 10, type: 'elemental', n: 2 }
       ],
-      phase2: [{ kind: 'zone', cd: 6, r: 110, dmg: 14, life: 6, col: '#a8e8ff' }] },
+      phase2: [{ kind: 'zone', cd: 6, r: 110, dmg: 14, life: 6, col: '#a8e8ff' },
+        { kind: 'whirl', cd: 4.6, r: 78, dmg: 15, col: '#8fd7ff' }] },
     thrall: { name: 'Thrall', title: 'Lo Sciamano del Mondo', hp: 1700, spd: 68, dmg: 26, xp: 220,
       art: 'thrall', col: '#7cc6ff', r: 27,
       attacks: [
@@ -1993,7 +1997,8 @@
         { kind: 'quake', cd: 8, r: 120, dmg: 30, col: '#c9a94a' },
         { kind: 'summon', cd: 10, type: 'huntress', n: 4 }
       ],
-      phase2: [{ kind: 'fan', cd: 4, count: 16, dmg: 16, spd: 200, col: '#b8f0ff' }] },
+      phase2: [{ kind: 'fan', cd: 4, count: 16, dmg: 16, spd: 200, col: '#b8f0ff' },
+        { kind: 'shockwave', cd: 3.2, n: 6, dmg: 16, col: '#7cc6ff' }] },
     varian: { name: 'Varian Wrynn', title: 'Il Leone di Roccavento', hp: 1800, spd: 96, dmg: 30, xp: 230,
       art: 'varian', col: '#aab6c8', r: 28,
       attacks: [
@@ -2001,7 +2006,8 @@
         { kind: 'whirl', cd: 4.2, r: 92, dmg: 18, col: '#c8d4e4' },
         { kind: 'shockwave', cd: 7, n: 3, dmg: 22, col: '#8fd7ff' }
       ],
-      phase2: [{ kind: 'charge', cd: 3, dmg: 40, spd: 720 }] },
+      phase2: [{ kind: 'charge', cd: 3, dmg: 40, spd: 720 },
+        { kind: 'quake', cd: 6, r: 100, dmg: 22, col: '#aab6c8' }] },
     uther: { name: 'Uther Lightbringer', title: 'Il Primo Paladino', hp: 2000, spd: 58, dmg: 28, xp: 240,
       art: 'uther', col: '#ffd76b', r: 28,
       attacks: [
@@ -2009,7 +2015,8 @@
         { kind: 'hammer', cd: 4, count: 1, dmg: 30, spd: 240, col: '#ffe89a' },
         { kind: 'heal', cd: 12, pct: 0.12 }
       ],
-      phase2: [{ kind: 'conse', cd: 3.5, r: 130, dmg: 22, col: '#ffffff' }] },
+      phase2: [{ kind: 'conse', cd: 3.5, r: 130, dmg: 22, col: '#ffffff' },
+        { kind: 'shockwave', cd: 4, n: 7, dmg: 18, col: '#ffd76b' }] },
     anduin: { name: 'Anduin Wrynn', title: 'L Alto Re', hp: 1900, spd: 62, dmg: 24, xp: 240,
       art: 'anduin', col: '#ffe89a', r: 27,
       attacks: [
@@ -2017,7 +2024,8 @@
         { kind: 'summon', cd: 9, type: 'priest', n: 3 },
         { kind: 'heal', cd: 10, pct: 0.08 }
       ],
-      phase2: [{ kind: 'meteor', n: 8, r: 56, dmg: 28, col: '#ffffff' }] },
+      phase2: [{ kind: 'meteor', n: 8, r: 56, dmg: 28, col: '#ffffff' },
+        { kind: 'beam', cd: 6, dmg: 20, col: '#ffe89a' }] },
     khadgar: { name: 'Khadgar', title: 'Guardiano dell Arcano', hp: 2000, spd: 60, dmg: 26, xp: 250,
       art: 'khadgar', col: '#b58bff', r: 27,
       attacks: [
@@ -2025,7 +2033,8 @@
         { kind: 'clone', cd: 11, n: 3 },
         { kind: 'zone', cd: 6, r: 86, dmg: 14, life: 4, col: '#d8c8ff' }
       ],
-      phase2: [{ kind: 'fan', cd: 2, count: 24, dmg: 14, spd: 230, col: '#e8dcff' }] },
+      phase2: [{ kind: 'fan', cd: 2, count: 24, dmg: 14, spd: 230, col: '#e8dcff' },
+        { kind: 'meteor', cd: 5, n: 4, r: 54, dmg: 20, col: '#b58bff' }] },
     velen: { name: 'Profeta Velen', title: 'Il Profeta della Luce', hp: 2200, spd: 56, dmg: 26, xp: 260,
       art: 'velen', col: '#8ff0ff', r: 28,
       attacks: [
@@ -2033,7 +2042,8 @@
         { kind: 'conse', cd: 7, r: 120, dmg: 18, col: '#c8ffff' },
         { kind: 'summon', cd: 10, type: 'paladin', n: 3 }
       ],
-      phase2: [{ kind: 'beam', cd: 3, dmg: 42, col: '#ffffff' }] },
+      phase2: [{ kind: 'beam', cd: 3, dmg: 42, col: '#ffffff' },
+        { kind: 'trap', cd: 5.5, r: 78, dmg: 18, col: '#8ff0ff' }] },
     aman: { name: "Aman'Thul", title: 'Padre del Pantheon', hp: 12000, spd: 52, dmg: 40, xp: 1200,
       art: 'aman', col: '#ffd76b', r: 40, secret: true, phases: 3,
       attacks: [
@@ -2054,7 +2064,7 @@
         { kind: 'summon', cd: 10, type: 'imp', n: 3 }
       ],
       phase2: [{ kind: 'meteor', cd: 5.5, n: 6, r: 50, dmg: 26, col: '#7cf03a' },
-        { kind: 'fan', cd: 2.4, count: 16, dmg: 15, spd: 225, col: '#c8ff8a' }] },
+        { kind: 'shockwave', cd: 3.4, n: 8, dmg: 15, col: '#c8ff8a' }] },
     sylvanas: { name: 'Sylvanas Windrunner', title: 'Regina Banshee', hp: 2600, spd: 92, dmg: 26, xp: 300,
       art: 'sylvanas', col: '#a86ae0', r: 27,
       attacks: [

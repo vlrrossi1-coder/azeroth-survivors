@@ -107,6 +107,10 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W35 — Seconda fase per tutti (FATTO in v89: due mosse a testa, una sempre nuova)
+- Le prime dieci campionesse/campioni passavano alla fase due con una sola mossa: ora ne hanno due e almeno una non si vedeva in fase uno.
+- Test: ogni campione deve portare una mossa inedita nella seconda fase.
+
 ### W34 — Nono mondo Nagrand (FATTO in v88: Grommash, vortice di vento, scie d aria)
 - Campagna a nove mondi costruiti, otto giocabili; Grommash con carica, tremito e seconda fase a turbine.
 - Arena `gust`: il vortice spinge il giocatore senza input, quindi si attraversa cavalcando il vento.

@@ -128,6 +128,12 @@ for (const id of ids) {
   ok(id + ' spawns as a champion', !!e && e.type === 'champion' && e.boss === true);
   ok(id + ' has three or more attacks', def.attacks.length >= 3, String(def.attacks.length));
 
+  const firstKinds = def.attacks.map((a) => a.kind);
+  const secondKinds = (def.phase2 || []).map((a) => a.kind);
+  ok(id + ' turns angrier in phase two', secondKinds.length >= 2, String(secondKinds.length));
+  ok(id + ' brings a move it never used before',
+    secondKinds.some((k) => firstKinds.indexOf(k) < 0), secondKinds.join(','));
+
   const intro = dbg.S.bossIntro;
   ok(id + ' enters with a cinematic card', !!intro && intro.kind === 'enter' && intro.t > 0 && !!intro.art,
     JSON.stringify(intro && { kind: intro.kind, t: intro.t }));
