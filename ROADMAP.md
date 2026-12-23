@@ -107,6 +107,9 @@ Build fissa: 6 abilita (fino al livello 12) + 4 talenti, livello massimo 60, Asc
 - Accessibilita: outline nemici alternativo per daltonici, scala testo, riduzione shake e flash,
   modalita "poca luce" per arene buie.
 
+### W36 — Rovina come scommessa (FATTO in v90: tre casse, una sola si apre, una e trappola)
+- Non piu bottino gratis: due regali e una trappola mescolati, scegli alla cieca, le altre due si sbriciolano.
+
 ### W35 — Seconda fase per tutti (FATTO in v89: due mosse a testa, una sempre nuova)
 - Le prime dieci campionesse/campioni passavano alla fase due con una sola mossa: ora ne hanno due e almeno una non si vedeva in fase uno.
 - Test: ogni campione deve portare una mossa inedita nella seconda fase.
